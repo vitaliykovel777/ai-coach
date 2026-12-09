@@ -13,16 +13,19 @@ import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.RadioButton
+import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import ua.softstep.tracker.R
 import ua.softstep.tracker.data.AiPromptBuilder
 import ua.softstep.tracker.data.AppRepository
 import ua.softstep.tracker.data.JsonImportResult
+import ua.softstep.tracker.health.HealthConnectSync
 import ua.softstep.tracker.model.ImportMode
 import ua.softstep.tracker.notification.NotificationHelper
 import ua.softstep.tracker.notification.ReminderScheduler
 import ua.softstep.tracker.widget.TodayWidgetProvider
+import kotlin.math.roundToInt
 
 class SettingsTabController(
     private val context: Context,
@@ -31,6 +34,8 @@ class SettingsTabController(
     private val onRequestExportFile: (jsonContent: String) -> Unit,
     private val onRequestImportFile: (onLoaded: (String) -> Unit) -> Unit,
     private val onRequestNotificationPermissions: () -> Unit,
+    private val onRequestHealthConnect: () -> Unit,
+    private val onOpenHealthConnectSettings: () -> Unit,
     private val onConfigUpdated: () -> Unit,
     private val onThemeChanged: () -> Unit
 ) {
@@ -51,6 +56,22 @@ class SettingsTabController(
     private val btnExportCopy: TextView = rootView.findViewById(R.id.btn_export_copy)
     private val btnExportFile: TextView = rootView.findViewById(R.id.btn_export_file)
     private val btnImportJson: TextView = rootView.findViewById(R.id.btn_import_json)
+
+    private val cardHealthConnect: View = rootView.findViewById(R.id.card_health_connect)
+    private val tvHcTitle: TextView = rootView.findViewById(R.id.tv_hc_title)
+    private val tvHcDesc: TextView = rootView.findViewById(R.id.tv_hc_desc)
+    private val tvHcStatus: TextView = rootView.findViewById(R.id.tv_hc_status)
+    private val tvHcLastSync: TextView = rootView.findViewById(R.id.tv_hc_last_sync)
+    private val swHcEnabled: Switch = rootView.findViewById(R.id.sw_hc_enabled)
+    private val swHcCalories: Switch = rootView.findViewById(R.id.sw_hc_calories)
+    private val llHcWeightRow: View = rootView.findViewById(R.id.ll_hc_weight_row)
+    private val tvHcWeightLabel: TextView = rootView.findViewById(R.id.tv_hc_weight_label)
+    private val etHcWeight: EditText = rootView.findViewById(R.id.et_hc_weight)
+    private val btnHcSaveWeight: TextView = rootView.findViewById(R.id.btn_hc_save_weight)
+    private val btnHcConnect: TextView = rootView.findViewById(R.id.btn_hc_connect)
+    private val btnHcSyncHistory: TextView = rootView.findViewById(R.id.btn_hc_sync_history)
+    private var bindingHealthSwitches = false
+    private var syncingHistory = false
 
     private val cardNotifications: View = rootView.findViewById(R.id.card_notifications)
     private val tvNotifTitle: TextView = rootView.findViewById(R.id.tv_notif_title)
@@ -87,6 +108,86 @@ class SettingsTabController(
             showImportDialog()
         }
 
+        swHcEnabled.setOnCheckedChangeListener { _, isChecked ->
+            if (bindingHealthSwitches) return@setOnCheckedChangeListener
+            if (!HealthConnectSync.isSupported()) {
+                HealthConnectSync.setEnabled(context, false)
+                render()
+                Toast.makeText(context, "Health Connect доступний на Android 14+", Toast.LENGTH_SHORT).show()
+                return@setOnCheckedChangeListener
+            }
+            if (isChecked) {
+                HealthConnectSync.setEnabled(context, true)
+                if (!HealthConnectSync.hasExerciseWritePermission(context)) {
+                    onRequestHealthConnect()
+                } else {
+                    Toast.makeText(context, "Автопередачу в Health Connect увімкнено", Toast.LENGTH_SHORT).show()
+                }
+            } else {
+                HealthConnectSync.setEnabled(context, false)
+                Toast.makeText(context, "Автопередачу в Health Connect вимкнено", Toast.LENGTH_SHORT).show()
+            }
+            render()
+        }
+
+        swHcCalories.setOnCheckedChangeListener { _, isChecked ->
+            if (bindingHealthSwitches) return@setOnCheckedChangeListener
+            HealthConnectSync.setIncludeCalories(context, isChecked)
+            if (isChecked && HealthConnectSync.isSupported()) {
+                if (!HealthConnectSync.hasCaloriesWritePermission(context)) {
+                    onRequestHealthConnect()
+                } else {
+                    HealthConnectSync.refreshWeightFromHealthConnect(context) { render() }
+                }
+            }
+            render()
+        }
+
+        btnHcSaveWeight.setOnClickListener {
+            val kg = etHcWeight.text.toString().trim().replace(',', '.').toFloatOrNull()
+            if (kg == null || kg !in 30f..250f) {
+                Toast.makeText(context, "Введіть коректну вагу від 30 до 250 кг", Toast.LENGTH_SHORT).show()
+            } else {
+                HealthConnectSync.setWeightKg(context, kg, fromHealthConnect = false)
+                Toast.makeText(context, "Вагу збережено: ${kg.roundToInt()} кг", Toast.LENGTH_SHORT).show()
+                render()
+            }
+        }
+
+        btnHcConnect.setOnClickListener {
+            if (!HealthConnectSync.isSupported()) {
+                Toast.makeText(context, "Health Connect вбудовано в Android 14+", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            if (!HealthConnectSync.hasExerciseWritePermission(context)) {
+                HealthConnectSync.setEnabled(context, true)
+                onRequestHealthConnect()
+            } else {
+                onOpenHealthConnectSettings()
+            }
+        }
+
+        btnHcSyncHistory.setOnClickListener {
+            if (syncingHistory) return@setOnClickListener
+            val data = repository.loadData()
+            val count = HealthConnectSync.countCompletedHistoryEntries(data)
+            if (count == 0) {
+                Toast.makeText(context, "В історії ще немає завершених вправ", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            syncingHistory = true
+            btnHcSyncHistory.text = "Синхронізація ($count)…"
+            HealthConnectSync.syncAllHistory(context, data) { synced, err ->
+                syncingHistory = false
+                if (err != null) {
+                    Toast.makeText(context, "Помилка: $err", Toast.LENGTH_LONG).show()
+                } else {
+                    Toast.makeText(context, "Передано в Health Connect: $synced вправ ✓", Toast.LENGTH_LONG).show()
+                }
+                render()
+            }
+        }
+
         btnRequestNotifPerm.setOnClickListener {
             onRequestNotificationPermissions()
         }
@@ -121,16 +222,17 @@ class SettingsTabController(
         tvSectionLabel.setTextColor(c.accent)
         tvTitle.setTextColor(c.textPrimary)
 
-        for (card in listOf(cardAppearance, cardJson, cardNotifications, cardWidget, cardReset)) {
+        for (card in listOf(cardAppearance, cardJson, cardHealthConnect, cardNotifications, cardWidget, cardReset)) {
             card.background = ThemeManager.cardBg(context, c)
         }
-        for (title in listOf(tvAppearanceTitle, tvJsonTitle, tvNotifTitle, tvWidgetTitle, tvResetTitle)) {
+        for (title in listOf(tvAppearanceTitle, tvJsonTitle, tvHcTitle, tvNotifTitle, tvWidgetTitle, tvResetTitle)) {
             title.setTextColor(c.textPrimary)
         }
-        for (desc in listOf(tvAppearanceModeLabel, tvAppearanceAccentLabel, tvJsonDesc, tvExactAlarmStatus, tvWidgetDesc, tvResetDesc)) {
+        for (desc in listOf(tvAppearanceModeLabel, tvAppearanceAccentLabel, tvJsonDesc, tvHcDesc, tvHcWeightLabel, tvExactAlarmStatus, tvWidgetDesc, tvResetDesc)) {
             desc.setTextColor(c.textSecondary)
         }
         ThemeManager.tintCompoundButton(cbIncludeHistory, c)
+        renderHealthConnectSection(c)
 
         btnExportCopy.background = ThemeManager.pillPrimaryBg(context, c)
         btnExportCopy.setTextColor(c.onAccent)
@@ -168,6 +270,87 @@ class SettingsTabController(
             Build.VERSION.SDK_INT < 31 -> "Точні нагадування: активні"
             canExact -> "Точний розклад будильників: дозволено ✓"
             else -> "Точний розклад: стандартний режим (натисніть «Дозволи» для точності до хвилини)"
+        }
+    }
+
+    private fun renderHealthConnectSection(c: ThemeColors) {
+        val supported = HealthConnectSync.isSupported()
+        val hasPerm = HealthConnectSync.hasExerciseWritePermission(context)
+        val enabled = HealthConnectSync.isEnabled(context)
+        val includeCal = HealthConnectSync.isIncludeCalories(context)
+
+        bindingHealthSwitches = true
+        swHcEnabled.isEnabled = supported
+        swHcEnabled.isChecked = supported && enabled
+        swHcCalories.isEnabled = supported
+        swHcCalories.isChecked = supported && includeCal
+        bindingHealthSwitches = false
+
+        ThemeManager.tintSwitch(swHcEnabled, c)
+        ThemeManager.tintSwitch(swHcCalories, c)
+
+        tvHcStatus.text = when {
+            !supported -> "Недоступно на цій версії Android (потрібен Android 14+)"
+            hasPerm && enabled -> "Підключено · завершені вправи передаються автоматично ✓"
+            hasPerm -> "Дозволи надано · автопередачу вимкнено"
+            enabled -> "Потрібно надати дозвіл у Health Connect"
+            else -> "Не підключено"
+        }
+        tvHcStatus.setTextColor(
+            when {
+                !supported -> c.textMuted
+                hasPerm && enabled -> c.accent
+                enabled && !hasPerm -> c.easyAccent
+                else -> c.textSecondary
+            }
+        )
+
+        val lastSync = HealthConnectSync.getLastSyncInfo(context)
+        if (lastSync.isNotBlank()) {
+            tvHcLastSync.visibility = View.VISIBLE
+            tvHcLastSync.text = "Остання передача: $lastSync"
+            tvHcLastSync.setTextColor(c.textMuted)
+        } else {
+            tvHcLastSync.visibility = View.GONE
+        }
+
+        llHcWeightRow.visibility = if (supported && includeCal) View.VISIBLE else View.GONE
+        val weightKg = HealthConnectSync.getWeightKg(context).roundToInt()
+        val fromHc = HealthConnectSync.isWeightFromHealthConnect(context)
+        tvHcWeightLabel.text = if (fromHc) {
+            "Вага з Health Connect (кг)"
+        } else {
+            "Вага для розрахунку (кг)"
+        }
+        if (!etHcWeight.hasFocus()) {
+            etHcWeight.setText(weightKg.toString())
+        }
+        etHcWeight.background = ThemeManager.inputBg(context, c)
+        etHcWeight.setTextColor(c.textPrimary)
+        btnHcSaveWeight.background = ThemeManager.pillOutlineBg(context, c)
+        btnHcSaveWeight.setTextColor(c.accent)
+
+        btnHcConnect.visibility = if (supported) View.VISIBLE else View.GONE
+        if (hasPerm) {
+            btnHcConnect.text = "Керувати дозволами Health Connect"
+            btnHcConnect.background = ThemeManager.pillOutlineBg(context, c)
+            btnHcConnect.setTextColor(c.textPrimary)
+        } else {
+            btnHcConnect.text = "Підключити Health Connect"
+            btnHcConnect.background = ThemeManager.pillDoneBg(context, c)
+            btnHcConnect.setTextColor(c.accent)
+        }
+
+        val histCount = HealthConnectSync.countCompletedHistoryEntries(repository.loadData())
+        btnHcSyncHistory.visibility = if (supported && hasPerm) View.VISIBLE else View.GONE
+        btnHcSyncHistory.background = ThemeManager.pillDoneBg(context, c)
+        btnHcSyncHistory.setTextColor(c.accent)
+        if (!syncingHistory) {
+            btnHcSyncHistory.text = if (histCount > 0) {
+                "Синхронізувати всю історію ($histCount)"
+            } else {
+                "Синхронізувати всю історію"
+            }
         }
     }
 

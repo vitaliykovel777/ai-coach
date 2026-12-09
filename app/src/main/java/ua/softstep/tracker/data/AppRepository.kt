@@ -1,6 +1,7 @@
 package ua.softstep.tracker.data
 
 import android.content.Context
+import ua.softstep.tracker.health.HealthConnectSync
 import ua.softstep.tracker.model.*
 import java.io.File
 import java.time.LocalDate
@@ -276,6 +277,11 @@ class AppRepository private constructor(private val appContext: Context) {
         }
 
         saveLocked(data.copy(exercises = updatedExercises, history = updatedHistory))
+        if (entry.isCompleted) {
+            HealthConnectSync.syncCompletedExercise(appContext, ex, entry, date)
+        } else if (existingEntry?.isCompleted == true) {
+            HealthConnectSync.deleteSyncedExercise(appContext, ex.id, date)
+        }
         ActionFeedback(feedbackMessage)
     }
 
@@ -337,6 +343,7 @@ class AppRepository private constructor(private val appContext: Context) {
         updatedHistory[dateKey] = currentRecord.copy(entries = updatedEntries)
 
         saveLocked(data.copy(exercises = updatedExercises, history = updatedHistory))
+        HealthConnectSync.syncCompletedExercise(appContext, newEx, calEntry, date)
         ActionFeedback(
             "Замір «${newEx.name}» (${newEx.formatValue(safeMax)}) зараховано! З наступного разу: ${newEx.formatNorm(nextTarget, newEx.sets)}"
         )
@@ -377,6 +384,7 @@ class AppRepository private constructor(private val appContext: Context) {
         }
 
         saveLocked(data.copy(exercises = updatedExercises, history = updatedHistory))
+        HealthConnectSync.deleteSyncedExercise(appContext, exerciseId, date)
         ActionFeedback("Замір скасовано — можна записати максимум заново")
     }
 

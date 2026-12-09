@@ -18,6 +18,7 @@ import android.widget.TextView
 import android.widget.Toast
 import ua.softstep.tracker.R
 import ua.softstep.tracker.data.AppRepository
+import ua.softstep.tracker.health.HealthConnectSync
 import ua.softstep.tracker.notification.NotificationHelper
 import ua.softstep.tracker.notification.ReminderScheduler
 import ua.softstep.tracker.widget.TodayWidgetProvider
@@ -100,6 +101,8 @@ class MainActivity : Activity() {
             onRequestExportFile = { json -> launchCreateJsonDocument(json) },
             onRequestImportFile = { cb -> launchOpenJsonDocument(cb) },
             onRequestNotificationPermissions = { requestNotificationAndAlarmPermissions() },
+            onRequestHealthConnect = { HealthConnectSync.requestPermissions(this, REQ_HEALTH_CONNECT) },
+            onOpenHealthConnectSettings = { HealthConnectSync.openHealthConnectSettings(this) },
             onConfigUpdated = { onAppStateChanged(rescheduleAlarms = true) },
             onThemeChanged = {
                 TodayWidgetProvider.requestUpdate(this)
@@ -135,6 +138,7 @@ class MainActivity : Activity() {
         repository.reloadFromDisk()
         renderCurrentTab()
         TodayWidgetProvider.requestUpdate(this)
+        maybeOfferInitialHealthHistorySync()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -269,7 +273,56 @@ class MainActivity : Activity() {
             if (currentTab == TAB_SETTINGS) {
                 settingsController.render()
             }
+        } else if (requestCode == REQ_HEALTH_CONNECT) {
+            if (HealthConnectSync.hasExerciseWritePermission(this)) {
+                HealthConnectSync.setEnabled(this, true)
+                HealthConnectSync.refreshWeightFromHealthConnect(this) {
+                    if (currentTab == TAB_SETTINGS) settingsController.render()
+                }
+                Toast.makeText(this, "Health Connect підключено ✓", Toast.LENGTH_SHORT).show()
+                maybeOfferInitialHealthHistorySync()
+            } else {
+                Toast.makeText(
+                    this,
+                    "Дозвіл Health Connect не надано — можна надати в системних налаштуваннях",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+            if (currentTab == TAB_SETTINGS) {
+                settingsController.render()
+            }
         }
+    }
+
+    private fun maybeOfferInitialHealthHistorySync() {
+        if (!HealthConnectSync.isSupported() || !HealthConnectSync.isEnabled(this)) return
+        if (!HealthConnectSync.hasExerciseWritePermission(this)) return
+        if (HealthConnectSync.hasPromptedHistorySync(this)) return
+
+        val data = repository.loadData()
+        val count = HealthConnectSync.countCompletedHistoryEntries(data)
+        HealthConnectSync.setPromptedHistorySync(this, true)
+        if (count <= 0) return
+
+        val c = ThemeManager.resolve(this)
+        val dialog = android.app.AlertDialog.Builder(this)
+            .setTitle("Синхронізувати попередні вправи?")
+            .setMessage("Знайдено виконаних вправ в історії: $count. Передати їх у Health Connect зараз? Повторні записи не створюють дублікатів.")
+            .setPositiveButton("Передати ($count)") { _, _ ->
+                Toast.makeText(this, "Передаю історію в Health Connect…", Toast.LENGTH_SHORT).show()
+                HealthConnectSync.syncAllHistory(this, data) { synced, err ->
+                    if (err != null) {
+                        Toast.makeText(this, "Помилка синхронізації: $err", Toast.LENGTH_LONG).show()
+                    } else {
+                        Toast.makeText(this, "Передано в Health Connect: $synced вправ ✓", Toast.LENGTH_LONG).show()
+                    }
+                    if (currentTab == TAB_SETTINGS) settingsController.render()
+                }
+            }
+            .setNegativeButton("Тільки нові", null)
+            .create()
+        dialog.setOnShowListener { ThemeManager.styleDialog(dialog, c) }
+        dialog.show()
     }
 
     private fun launchCreateJsonDocument(jsonContent: String) {
@@ -350,5 +403,6 @@ class MainActivity : Activity() {
         private const val REQ_POST_NOTIFICATIONS = 2001
         private const val REQ_CREATE_JSON_FILE = 2002
         private const val REQ_OPEN_JSON_FILE = 2003
+        private const val REQ_HEALTH_CONNECT = 2004
     }
 }
