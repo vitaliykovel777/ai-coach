@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.SoftStep" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:colorPrimary">@color/accent_primary</item>
+        <item name="android:colorPrimaryDark">@color/accent_primary_dark</item>
+        <item name="android:colorAccent">@color/accent_primary</item>
+        <item name="android:windowBackground">@color/bg_canvas</item>
+        <item name="android:statusBarColor">@color/bg_canvas</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">@color/bg_surface</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="android:textColorHint">@color/text_muted</item>
+    </style>
+
+    <style name="Theme.SoftStep.Light" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+        <item name="android:colorPrimary">#2E7D63</item>
+        <item name="android:colorPrimaryDark">#22634D</item>
+        <item name="android:colorAccent">#2E7D63</item>
+        <item name="android:windowBackground">#F6F5F0</item>
+        <item name="android:statusBarColor">#F6F5F0</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:textColorPrimary">#1F2925</item>
+        <item name="android:textColorSecondary">#5B6863</item>
+        <item name="android:textColorHint">#8A9590</item>
+    </style>
+</resources>

@@ -1,0 +1,260 @@
+package ua.softstep.tracker.ui
+
+import android.content.Context
+import android.graphics.Typeface
+import android.view.Gravity
+import android.view.View
+import android.widget.LinearLayout
+import android.widget.TextView
+import ua.softstep.tracker.R
+import ua.softstep.tracker.data.AppRepository
+import ua.softstep.tracker.data.ExerciseHistoryPoint
+import ua.softstep.tracker.model.DayNamesUa
+import ua.softstep.tracker.model.Exercise
+
+class ChartsTabController(
+    private val context: Context,
+    rootView: View,
+    private val repository: AppRepository
+) {
+    private val tvSectionLabel: TextView = rootView.findViewById(R.id.charts_section_label)
+    private val tvTitle: TextView = rootView.findViewById(R.id.charts_title)
+    private val chipsContainer: LinearLayout = rootView.findViewById(R.id.charts_exercise_chips)
+
+    private val emptyState: View = rootView.findViewById(R.id.charts_empty_state)
+    private val tvEmptyTitle: TextView = rootView.findViewById(R.id.charts_empty_title)
+    private val tvEmptyDesc: TextView = rootView.findViewById(R.id.charts_empty_desc)
+    private val contentGroup: View = rootView.findViewById(R.id.charts_content_group)
+
+    private val statBoxNorm: View = rootView.findViewById(R.id.stat_box_norm)
+    private val statBoxMax: View = rootView.findViewById(R.id.stat_box_max)
+    private val statBoxSessions: View = rootView.findViewById(R.id.stat_box_sessions)
+    private val tvStatNormLabel: TextView = rootView.findViewById(R.id.stat_norm_label)
+    private val tvStatNormVal: TextView = rootView.findViewById(R.id.stat_norm_value)
+    private val tvStatMaxLabel: TextView = rootView.findViewById(R.id.stat_max_label)
+    private val tvStatMaxVal: TextView = rootView.findViewById(R.id.stat_max_value)
+    private val tvStatSessLabel: TextView = rootView.findViewById(R.id.stat_sessions_label)
+    private val tvStatSessVal: TextView = rootView.findViewById(R.id.stat_sessions_value)
+
+    private val graphCard: View = rootView.findViewById(R.id.charts_graph_card)
+    private val tvSelectedName: TextView = rootView.findViewById(R.id.charts_selected_name)
+    private val tvDeltaBadge: TextView = rootView.findViewById(R.id.charts_delta_badge)
+    private val btnMetricPerSet: TextView = rootView.findViewById(R.id.btn_metric_per_set)
+    private val btnMetricVolume: TextView = rootView.findViewById(R.id.btn_metric_volume)
+    private val chartView: ProgressChartView = rootView.findViewById(R.id.progress_chart_view)
+    private val legendNormal: TextView = rootView.findViewById(R.id.chart_legend_normal)
+    private val legendEasy: TextView = rootView.findViewById(R.id.chart_legend_easy)
+    private val legendCal: TextView = rootView.findViewById(R.id.chart_legend_cal)
+
+    private val historyCard: View = rootView.findViewById(R.id.charts_history_card)
+    private val tvHistoryTitle: TextView = rootView.findViewById(R.id.charts_history_title)
+    private val historyList: LinearLayout = rootView.findViewById(R.id.charts_history_list)
+
+    private var selectedExerciseId: String? = null
+    private var showTotalVolume: Boolean = false
+
+    init {
+        btnMetricPerSet.setOnClickListener {
+            if (showTotalVolume) {
+                showTotalVolume = false
+                render()
+            }
+        }
+        btnMetricVolume.setOnClickListener {
+            if (!showTotalVolume) {
+                showTotalVolume = true
+                render()
+            }
+        }
+    }
+
+    fun render() {
+        val c = ThemeManager.resolve(context)
+        val exercises = repository.getExercises()
+
+        tvSectionLabel.setTextColor(c.accent)
+        tvTitle.setTextColor(c.textPrimary)
+
+        if (exercises.isEmpty()) {
+            chipsContainer.removeAllViews()
+            emptyState.visibility = View.VISIBLE
+            contentGroup.visibility = View.GONE
+            emptyState.background = ThemeManager.cardBg(context, c)
+            tvEmptyTitle.setTextColor(c.textPrimary)
+            tvEmptyDesc.setTextColor(c.textSecondary)
+            return
+        }
+
+        emptyState.visibility = View.GONE
+        contentGroup.visibility = View.VISIBLE
+
+        val selected = exercises.firstOrNull { it.id == selectedExerciseId } ?: exercises.first()
+        selectedExerciseId = selected.id
+
+        renderExerciseChips(exercises, selected, c)
+        renderSelectedExercise(selected, c)
+    }
+
+    private fun renderExerciseChips(exercises: List<Exercise>, selected: Exercise, c: ThemeColors) {
+        chipsContainer.removeAllViews()
+        val gap = UiHelpers.dp(context, 8)
+        val hPad = UiHelpers.dp(context, 14)
+        val vPad = UiHelpers.dp(context, 9)
+        val radius = UiHelpers.dp(context, 12).toFloat()
+
+        exercises.forEachIndexed { idx, ex ->
+            val active = ex.id == selected.id
+            val chip = TextView(context).apply {
+                text = ex.name
+                textSize = 13f
+                setTypeface(typeface, if (active) Typeface.BOLD else Typeface.NORMAL)
+                setPadding(hPad, vPad, hPad, vPad)
+                setTextColor(if (active) c.onAccent else c.textPrimary)
+                background = if (active) {
+                    UiHelpers.roundedBg(c.accent, radius)
+                } else {
+                    UiHelpers.roundedBg(c.surface, radius, c.border, UiHelpers.dp(context, 1))
+                }
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    if (idx > 0) marginStart = gap
+                }
+                setOnClickListener {
+                    selectedExerciseId = ex.id
+                    render()
+                }
+            }
+            chipsContainer.addView(chip)
+        }
+    }
+
+    private fun renderSelectedExercise(ex: Exercise, c: ThemeColors) {
+        val history = repository.getExerciseHistory(ex.id)
+
+        // Stat boxes
+        for (box in listOf(statBoxNorm, statBoxMax, statBoxSessions, graphCard, historyCard)) {
+            box.background = ThemeManager.cardBg(context, c)
+        }
+        tvStatNormLabel.setTextColor(c.textSecondary)
+        tvStatMaxLabel.setTextColor(c.textSecondary)
+        tvStatSessLabel.setTextColor(c.textSecondary)
+
+        tvStatNormVal.text = if (ex.needsCalibration) "Замір" else ex.formatNorm()
+        tvStatNormVal.setTextColor(c.accent)
+
+        tvStatMaxVal.text = if (ex.needsCalibration) "—" else "${ex.comfortableMax} ${ex.type.unitShortUa}"
+        tvStatMaxVal.setTextColor(c.textPrimary)
+
+        tvStatSessVal.text = history.size.toString()
+        tvStatSessVal.setTextColor(c.textPrimary)
+
+        tvSelectedName.text = ex.name
+        tvSelectedName.setTextColor(c.textPrimary)
+
+        // Delta badge from first non-calibration workout to latest
+        val workingPoints = history.filterNot { it.isCalibration }
+        val deltaPoints = if (workingPoints.size >= 2) workingPoints else history
+        if (deltaPoints.size >= 2) {
+            val firstVal = if (showTotalVolume) deltaPoints.first().totalVolume else deltaPoints.first().targetPerSet
+            val lastVal = if (showTotalVolume) deltaPoints.last().totalVolume else deltaPoints.last().targetPerSet
+            val diff = lastVal - firstVal
+            val sign = if (diff > 0) "+" else ""
+            tvDeltaBadge.visibility = View.VISIBLE
+            tvDeltaBadge.text = "$sign$diff ${ex.type.unitShortUa}"
+            tvDeltaBadge.setTextColor(if (diff >= 0) c.accent else c.easyAccent)
+            tvDeltaBadge.background = UiHelpers.roundedBg(
+                if (diff >= 0) c.accentSoft else c.easySoft,
+                UiHelpers.dp(context, 8).toFloat()
+            )
+        } else {
+            tvDeltaBadge.visibility = View.GONE
+        }
+
+        // Metric mode toggle buttons
+        val radius = UiHelpers.dp(context, 10).toFloat()
+        if (!showTotalVolume) {
+            btnMetricPerSet.background = UiHelpers.roundedBg(c.accent, radius)
+            btnMetricPerSet.setTextColor(c.onAccent)
+            btnMetricVolume.background = UiHelpers.roundedBg(c.surfaceSubtle, radius, c.border, UiHelpers.dp(context, 1))
+            btnMetricVolume.setTextColor(c.textSecondary)
+        } else {
+            btnMetricPerSet.background = UiHelpers.roundedBg(c.surfaceSubtle, radius, c.border, UiHelpers.dp(context, 1))
+            btnMetricPerSet.setTextColor(c.textSecondary)
+            btnMetricVolume.background = UiHelpers.roundedBg(c.accent, radius)
+            btnMetricVolume.setTextColor(c.onAccent)
+        }
+
+        chartView.setData(history, showTotalVolume, ex.type.unitShortUa, c)
+
+        legendNormal.setTextColor(c.accent)
+        legendEasy.setTextColor(c.easyAccent)
+        legendCal.setTextColor(c.optionalText)
+
+        // Recent history rows (newest first)
+        tvHistoryTitle.setTextColor(c.textPrimary)
+        historyList.removeAllViews()
+
+        if (history.isEmpty()) {
+            historyList.addView(TextView(context).apply {
+                text = "Ще немає виконаних тренувань по цій вправі."
+                textSize = 13f
+                setTextColor(c.textSecondary)
+                setPadding(0, UiHelpers.dp(context, 4), 0, UiHelpers.dp(context, 4))
+            })
+            return
+        }
+
+        for (pt in history.reversed().take(15)) {
+            historyList.addView(buildHistoryRow(ex, pt, c))
+        }
+    }
+
+    private fun buildHistoryRow(ex: Exercise, pt: ExerciseHistoryPoint, c: ThemeColors): View {
+        val row = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, UiHelpers.dp(context, 8), 0, UiHelpers.dp(context, 8))
+        }
+
+        val left = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+
+        left.addView(TextView(context).apply {
+            text = DayNamesUa.formatDateFull(pt.date)
+            textSize = 13f
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(c.textPrimary)
+        })
+
+        val sub = if (pt.isCalibration) {
+            "Замір максимуму: ${pt.targetPerSet} ${ex.type.unitShortUa}"
+        } else {
+            "${pt.completedSets}/${pt.plannedSets} підх. × ${pt.targetPerSet} ${ex.type.unitShortUa}  (разом ${pt.totalVolume})"
+        }
+        left.addView(TextView(context).apply {
+            text = sub
+            textSize = 12f
+            setTextColor(c.textSecondary)
+        })
+        row.addView(left)
+
+        val (badge, badgeColor) = when {
+            pt.isCalibration -> "Замір" to c.optionalText
+            pt.isEasyDay -> "Легкий" to c.easyAccent
+            pt.completedSets >= pt.plannedSets -> "Виконано" to c.accent
+            else -> "Частково" to c.easyAccent
+        }
+        row.addView(TextView(context).apply {
+            text = badge
+            textSize = 12f
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(badgeColor)
+        })
+
+        return row
+    }
+}

@@ -1,0 +1,364 @@
+package ua.softstep.tracker.ui
+
+import android.app.AlertDialog
+import android.app.TimePickerDialog
+import android.content.Context
+import android.graphics.Color
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.View
+import android.widget.*
+import ua.softstep.tracker.R
+import ua.softstep.tracker.model.DayNamesUa
+import ua.softstep.tracker.model.Exercise
+import ua.softstep.tracker.model.ExerciseType
+import java.util.Locale
+import java.util.UUID
+
+class ExerciseEditorDialog(
+    private val context: Context,
+    private val existing: Exercise?,
+    private val template: Exercise? = null,
+    private val onSave: (Exercise) -> Unit,
+    private val onDelete: ((Exercise) -> Unit)? = null
+) {
+    fun show() {
+        val view = LayoutInflater.from(context).inflate(R.layout.dialog_exercise_editor, null)
+        val c = ThemeManager.resolve(context)
+
+        val etName = view.findViewById<EditText>(R.id.et_ex_name)
+        val etNote = view.findViewById<EditText>(R.id.et_ex_note)
+        val spinnerType = view.findViewById<Spinner>(R.id.spinner_ex_type)
+        val swEnabled = view.findViewById<Switch>(R.id.sw_ex_enabled)
+        val llMainDays = view.findViewById<LinearLayout>(R.id.ll_main_days)
+        val llOptionalDays = view.findViewById<LinearLayout>(R.id.ll_optional_days)
+        val swReminder = view.findViewById<Switch>(R.id.sw_ex_reminder)
+        val btnPickTime = view.findViewById<TextView>(R.id.btn_pick_time)
+        val swCalibration = view.findViewById<Switch>(R.id.sw_ex_calibration)
+        val tvCalibrationHint = view.findViewById<TextView>(R.id.tv_ex_calibration_hint)
+        val btnScheduleRecalibration = view.findViewById<TextView>(R.id.btn_schedule_recalibration)
+        val etMax = view.findViewById<EditText>(R.id.et_ex_max)
+        val etStartPct = view.findViewById<EditText>(R.id.et_ex_start_pct)
+        val etDirectStart = view.findViewById<EditText>(R.id.et_ex_direct_start)
+        val etSets = view.findViewById<EditText>(R.id.et_ex_sets)
+        val etStep = view.findViewById<EditText>(R.id.et_ex_step)
+        val etStreakReq = view.findViewById<EditText>(R.id.et_ex_streak_req)
+        val etEasyPct = view.findViewById<EditText>(R.id.et_ex_easy_pct)
+        val etCurrentTarget = view.findViewById<EditText>(R.id.et_ex_current_target)
+        val btnRecalc = view.findViewById<TextView>(R.id.btn_recalc_start_target)
+        val tvError = view.findViewById<TextView>(R.id.tv_ex_editor_error)
+
+        // Apply active theme colors to editor labels, inputs, switches & buttons
+        ThemeManager.styleStaticLabels(view, c)
+        view.findViewById<TextView>(R.id.tv_ex_progression_header)?.setTextColor(c.accent)
+        for (et in listOf(etName, etNote, etMax, etStartPct, etDirectStart, etSets, etStep, etStreakReq, etEasyPct, etCurrentTarget)) {
+            et.background = ThemeManager.inputBg(context, c)
+            et.setTextColor(c.textPrimary)
+            et.setHintTextColor(c.textMuted)
+        }
+        spinnerType.background = ThemeManager.inputBg(context, c)
+        ThemeManager.tintSwitch(swEnabled, c)
+        ThemeManager.tintSwitch(swReminder, c)
+        ThemeManager.tintSwitch(swCalibration, c)
+        tvCalibrationHint.setTextColor(c.textSecondary)
+        btnScheduleRecalibration.background = ThemeManager.pillOutlineBg(context, c)
+        btnScheduleRecalibration.setTextColor(c.accent)
+        btnPickTime.background = ThemeManager.pillOutlineBg(context, c)
+        btnPickTime.setTextColor(c.accent)
+        btnRecalc.background = ThemeManager.pillOutlineBg(context, c)
+        btnRecalc.setTextColor(c.accent)
+        tvError.setTextColor(c.missedAccent)
+
+        val types = ExerciseType.values()
+        val adapter = ArrayAdapter(
+            context,
+            android.R.layout.simple_spinner_dropdown_item,
+            types.map { it.labelUa }
+        )
+        spinnerType.adapter = adapter
+
+        val base = existing ?: template?.copy(
+            id = "${template.id}_${UUID.randomUUID().toString().take(4)}",
+            needsCalibration = true
+        ) ?: Exercise(
+            id = "custom_${UUID.randomUUID().toString().take(8)}",
+            name = "",
+            note = "",
+            type = ExerciseType.REPS,
+            enabled = true,
+            days = setOf(1, 4),
+            optionalDays = emptySet(),
+            reminderTime = "18:00",
+            reminderEnabled = true,
+            comfortableMax = 15,
+            startPercent = 65,
+            directStartValue = null,
+            sets = 2,
+            progressionStep = 1,
+            successStreakToProgress = 2,
+            easyDayReductionPercent = 25,
+            currentTarget = 10,
+            consecutiveSuccesses = 0,
+            needsCalibration = true
+        )
+
+        etName.setText(base.name)
+        etNote.setText(base.note)
+        spinnerType.setSelection(types.indexOf(base.type).coerceAtLeast(0))
+        swEnabled.isChecked = base.enabled
+        swReminder.isChecked = base.reminderEnabled
+        swCalibration.isChecked = base.needsCalibration
+        var selectedTime = base.reminderTime
+        btnPickTime.text = selectedTime
+
+        fun updateCalibrationButtons() {
+            val isEditingCalibrated = existing != null && !swCalibration.isChecked
+            btnScheduleRecalibration.visibility = if (isEditingCalibrated) View.VISIBLE else View.GONE
+            tvCalibrationHint.visibility = if (swCalibration.isChecked) View.VISIBLE else View.GONE
+        }
+        swCalibration.setOnCheckedChangeListener { _, _ -> updateCalibrationButtons() }
+        btnScheduleRecalibration.setOnClickListener {
+            swCalibration.isChecked = true
+            updateCalibrationButtons()
+            Toast.makeText(context, "Новий замір максимуму заплановано на наступне виконання", Toast.LENGTH_SHORT).show()
+        }
+        updateCalibrationButtons()
+
+        etMax.setText(base.comfortableMax.toString())
+        etStartPct.setText(base.startPercent.toString())
+        etDirectStart.setText(base.directStartValue?.toString() ?: "")
+        etSets.setText(base.sets.toString())
+        etStep.setText(base.progressionStep.toString())
+        etStreakReq.setText(base.successStreakToProgress.toString())
+        etEasyPct.setText(base.easyDayReductionPercent.toString())
+        etCurrentTarget.setText(base.currentTarget.toString())
+
+        val selectedMainDays = base.days.toMutableSet()
+        val selectedOptDays = (base.optionalDays - base.days).toMutableSet()
+
+        fun renderDayChips() {
+            llMainDays.removeAllViews()
+            llOptionalDays.removeAllViews()
+            val dp4 = UiHelpers.dp(context, 4)
+            val dp36 = UiHelpers.dp(context, 36)
+            val radius = UiHelpers.dp(context, 10).toFloat()
+
+            val accent = c.accent
+            val onAccent = c.onAccent
+            val optText = c.optionalText
+            val optSoft = c.optionalSoft
+            val border = c.border
+            val surface = c.surfaceSubtle
+            val secondary = c.textSecondary
+
+            for (d in 1..7) {
+                val label = DayNamesUa.shortNames[d] ?: ""
+
+                // Main day chip
+                val mainChip = TextView(context).apply {
+                    text = label
+                    textSize = 12f
+                    gravity = Gravity.CENTER
+                    val active = selectedMainDays.contains(d)
+                    setTextColor(if (active) onAccent else secondary)
+                    background = if (active) {
+                        UiHelpers.roundedBg(accent, radius)
+                    } else {
+                        UiHelpers.roundedBg(surface, radius, border, UiHelpers.dp(context, 1))
+                    }
+                    layoutParams = LinearLayout.LayoutParams(0, dp36, 1f).apply {
+                        setMargins(dp4 / 2, 0, dp4 / 2, 0)
+                    }
+                    setOnClickListener {
+                        if (selectedMainDays.contains(d)) {
+                            selectedMainDays.remove(d)
+                        } else {
+                            selectedMainDays.add(d)
+                            selectedOptDays.remove(d)
+                        }
+                        renderDayChips()
+                    }
+                }
+                llMainDays.addView(mainChip)
+
+                // Optional day chip
+                val optChip = TextView(context).apply {
+                    text = label
+                    textSize = 12f
+                    gravity = Gravity.CENTER
+                    val active = selectedOptDays.contains(d)
+                    setTextColor(if (active) optText else secondary)
+                    background = if (active) {
+                        UiHelpers.roundedBg(optSoft, radius, optText, UiHelpers.dp(context, 1))
+                    } else {
+                        UiHelpers.roundedBg(surface, radius, border, UiHelpers.dp(context, 1))
+                    }
+                    layoutParams = LinearLayout.LayoutParams(0, dp36, 1f).apply {
+                        setMargins(dp4 / 2, 0, dp4 / 2, 0)
+                    }
+                    setOnClickListener {
+                        if (selectedOptDays.contains(d)) {
+                            selectedOptDays.remove(d)
+                        } else {
+                            selectedOptDays.add(d)
+                            selectedMainDays.remove(d)
+                        }
+                        renderDayChips()
+                    }
+                }
+                llOptionalDays.addView(optChip)
+            }
+        }
+        renderDayChips()
+
+        btnPickTime.setOnClickListener {
+            val parts = selectedTime.split(":")
+            val initH = parts.getOrNull(0)?.toIntOrNull() ?: 18
+            val initM = parts.getOrNull(1)?.toIntOrNull() ?: 0
+            val tp = TimePickerDialog(context, { _, h, m ->
+                selectedTime = String.format(Locale.US, "%02d:%02d", h, m)
+                btnPickTime.text = selectedTime
+            }, initH, initM, true)
+            tp.setOnShowListener { ThemeManager.styleDialog(tp, c) }
+            tp.show()
+        }
+
+        btnRecalc.setOnClickListener {
+            val maxVal = etMax.text.toString().trim().toIntOrNull() ?: 10
+            val pctVal = etStartPct.text.toString().trim().toIntOrNull() ?: 65
+            val directVal = etDirectStart.text.toString().trim().toIntOrNull()
+            val computed = Exercise.calculateStartTarget(maxVal, pctVal, directVal)
+            etCurrentTarget.setText(computed.toString())
+            Toast.makeText(context, "Розрахована стартова норма: $computed", Toast.LENGTH_SHORT).show()
+        }
+
+        val builder = AlertDialog.Builder(context)
+            .setTitle(if (existing == null) "Нова вправа" else "Редагувати вправу")
+            .setView(view)
+            .setPositiveButton("Зберегти", null)
+            .setNegativeButton("Скасувати", null)
+
+        if (existing != null && onDelete != null) {
+            builder.setNeutralButton("Видалити") { _, _ ->
+                val confirm = AlertDialog.Builder(context)
+                    .setTitle("Видалити вправу?")
+                    .setMessage("«${existing.name}» буде прибрано з плану. Історія минулих днів збережеться.")
+                    .setPositiveButton("Видалити") { _, _ -> onDelete.invoke(existing) }
+                    .setNegativeButton("Скасувати", null)
+                    .create()
+                confirm.setOnShowListener { ThemeManager.styleDialog(confirm, c) }
+                confirm.show()
+            }
+        }
+
+        val dialog = builder.create()
+        dialog.setOnShowListener {
+            ThemeManager.styleDialog(dialog, c)
+            val saveBtn = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            saveBtn.setOnClickListener {
+                val name = etName.text.toString().trim()
+                if (name.isEmpty()) {
+                    tvError.text = "Введіть назву вправи."
+                    tvError.visibility = View.VISIBLE
+                    return@setOnClickListener
+                }
+
+                val maxVal = etMax.text.toString().trim().toIntOrNull()
+                if (maxVal == null || maxVal !in 1..10000) {
+                    tvError.text = "Комфортний максимум має бути числом від 1 до 10000."
+                    tvError.visibility = View.VISIBLE
+                    return@setOnClickListener
+                }
+
+                val startPct = etStartPct.text.toString().trim().toIntOrNull()
+                if (startPct == null || startPct !in 10..100) {
+                    tvError.text = "Стартовий відсоток має бути від 10 до 100."
+                    tvError.visibility = View.VISIBLE
+                    return@setOnClickListener
+                }
+
+                val directRaw = etDirectStart.text.toString().trim()
+                val directStart = if (directRaw.isEmpty()) {
+                    null
+                } else {
+                    val v = directRaw.toIntOrNull()
+                    if (v == null || v <= 0) {
+                        tvError.text = "Пряме стартове значення має бути > 0 або порожнім."
+                        tvError.visibility = View.VISIBLE
+                        return@setOnClickListener
+                    }
+                    v
+                }
+
+                val sets = etSets.text.toString().trim().toIntOrNull()
+                if (sets == null || sets !in 1..20) {
+                    tvError.text = "Кількість підходів має бути від 1 до 20."
+                    tvError.visibility = View.VISIBLE
+                    return@setOnClickListener
+                }
+
+                val step = etStep.text.toString().trim().toIntOrNull()
+                if (step == null || step !in 1..1000) {
+                    tvError.text = "Крок збільшення має бути від 1 до 1000."
+                    tvError.visibility = View.VISIBLE
+                    return@setOnClickListener
+                }
+
+                val streakReq = etStreakReq.text.toString().trim().toIntOrNull()
+                if (streakReq == null || streakReq !in 1..30) {
+                    tvError.text = "Умова збільшення (поспіль) має бути від 1 до 30."
+                    tvError.visibility = View.VISIBLE
+                    return@setOnClickListener
+                }
+
+                val easyPct = etEasyPct.text.toString().trim().toIntOrNull()
+                if (easyPct == null || easyPct !in 5..70) {
+                    tvError.text = "Зменшення в легкий день має бути від 5% до 70%."
+                    tvError.visibility = View.VISIBLE
+                    return@setOnClickListener
+                }
+
+                val currentTargetInput = etCurrentTarget.text.toString().trim().toIntOrNull()
+                val finalCurrentTarget = if (currentTargetInput != null && currentTargetInput >= 1) {
+                    // If creating a new exercise and user didn't manually change currentTarget from default 10, recompute
+                    if (existing == null && currentTargetInput == 10 &&
+                        (maxVal != 15 || startPct != 65 || directStart != null)
+                    ) {
+                        Exercise.calculateStartTarget(maxVal, startPct, directStart)
+                    } else {
+                        currentTargetInput
+                    }
+                } else {
+                    Exercise.calculateStartTarget(maxVal, startPct, directStart)
+                }
+
+                val selectedType = types[spinnerType.selectedItemPosition.coerceIn(0, types.lastIndex)]
+
+                val saved = base.copy(
+                    name = name,
+                    note = etNote.text.toString().trim(),
+                    type = selectedType,
+                    enabled = swEnabled.isChecked,
+                    days = selectedMainDays.toSet(),
+                    optionalDays = (selectedOptDays - selectedMainDays).toSet(),
+                    reminderTime = selectedTime,
+                    reminderEnabled = swReminder.isChecked,
+                    comfortableMax = maxVal,
+                    startPercent = startPct,
+                    directStartValue = directStart,
+                    sets = sets,
+                    progressionStep = step,
+                    successStreakToProgress = streakReq,
+                    easyDayReductionPercent = easyPct,
+                    currentTarget = finalCurrentTarget,
+                    consecutiveSuccesses = if (swCalibration.isChecked && existing?.needsCalibration == false) 0 else base.consecutiveSuccesses,
+                    needsCalibration = swCalibration.isChecked
+                )
+
+                onSave(saved)
+                dialog.dismiss()
+            }
+        }
+        dialog.show()
+    }
+}

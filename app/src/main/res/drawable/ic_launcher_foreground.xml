@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Calm ascending steps in soft mint shades on deep slate -->
+    <path
+        android:fillColor="#2A594E"
+        android:pathData="M28,68h14v12H28z" />
+    <path
+        android:fillColor="#399E7E"
+        android:pathData="M47,54h14v26H47z" />
+    <path
+        android:fillColor="#4FD1A5"
+        android:pathData="M66,38h14v42H66z" />
+    <path
+        android:strokeColor="#A7F3D0"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M31,56 L48,43 L73,28" />
+</vector>

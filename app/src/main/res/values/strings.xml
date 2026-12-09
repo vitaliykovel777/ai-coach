@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">М’який Крок</string>
+    <string name="widget_name">Сьогоднішні вправи</string>
+    <string name="widget_description">Список вправ на сьогодні з поточною нормою та прогресом</string>
+    <string name="tab_today">Сьогодні</string>
+    <string name="tab_calendar">Календар</string>
+    <string name="tab_charts">Графіки</string>
+    <string name="tab_exercises">Вправи</string>
+    <string name="tab_settings">Налашт.</string>
+</resources>

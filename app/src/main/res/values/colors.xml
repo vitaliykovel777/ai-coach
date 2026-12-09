@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Deep calm night-slate dark theme -->
+    <color name="bg_canvas">#11161C</color>
+    <color name="bg_surface">#1A222B</color>
+    <color name="bg_surface_subtle">#222C37</color>
+    <color name="border_subtle">#2C3846</color>
+
+    <color name="text_primary">#EDF2F7</color>
+    <color name="text_secondary">#9BA9B8</color>
+    <color name="text_muted">#6D7D8E</color>
+
+    <!-- Soft mint-emerald primary accent -->
+    <color name="accent_primary">#4FD1A5</color>
+    <color name="accent_primary_dark">#36B088</color>
+    <color name="accent_primary_soft">#162B28</color>
+    <color name="accent_primary_border">#2A594E</color>
+    <color name="on_accent">#0D1B17</color>
+
+    <!-- Warm honey-amber for Easy Day / Rollback -->
+    <color name="easy_accent">#F0B35A</color>
+    <color name="easy_soft">#2A2218</color>
+    <color name="easy_border">#5C4624</color>
+
+    <!-- Soft coral for Missed days -->
+    <color name="missed_accent">#E67E7E</color>
+    <color name="missed_soft">#2D1C1F</color>
+
+    <!-- Calm slate for Rest days -->
+    <color name="rest_bg">#1D252E</color>
+    <color name="rest_text">#7C8B9B</color>
+
+    <!-- Gentle sky-blue for Optional exercises -->
+    <color name="optional_soft">#192534</color>
+    <color name="optional_text">#82B4F5</color>
+</resources>

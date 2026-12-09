@@ -1,0 +1,18 @@
+# Build outputs & caches
+build/
+app/build/
+.gradle/
+.idea/
+*.iml
+local.properties
+
+# Keystores & signed binaries (never commit signing keys)
+*.keystore
+*.jks
+*.apk
+*.idsig
+
+# OS / editor noise
+.DS_Store
+*.swp
+*~
