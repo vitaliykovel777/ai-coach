@@ -114,31 +114,31 @@ class TodayTabController(
         ThemeManager.applyProgressBar(progressBar, c)
 
         if (summary.globalEasyDay) {
-            btnGlobalEasy.text = "Легкий ✓"
+            btnGlobalEasy.text = I18n.tr("Легкий ✓", "Easy ✓", "Lekki ✓", "Leicht ✓", "Suave ✓")
             btnGlobalEasy.background = ThemeManager.pillEasyBg(context, c)
             btnGlobalEasy.setTextColor(c.easyAccent)
         } else {
-            btnGlobalEasy.text = "Легкий день"
+            btnGlobalEasy.text = I18n.tr("Легкий день", "Easy day", "Lekki dzień", "Leichter Tag", "Día suave")
             btnGlobalEasy.background = ThemeManager.pillOutlineBg(context, c)
             btnGlobalEasy.setTextColor(c.textSecondary)
         }
 
         if (summary.isSkippedToday) {
-            btnSkipToday.text = "Пропущено ✓"
+            btnSkipToday.text = I18n.tr("Пропущено ✓", "Skipped ✓", "Pominięto ✓", "Überspr. ✓", "Omitido ✓")
             btnSkipToday.background = ThemeManager.pillEasyBg(context, c)
             btnSkipToday.setTextColor(c.easyAccent)
         } else {
-            btnSkipToday.text = "Пропустити"
+            btnSkipToday.text = I18n.tr("Пропустити", "Skip day", "Pomiń dzień", "Überspringen", "Omitir")
             btnSkipToday.background = ThemeManager.pillOutlineBg(context, c)
             btnSkipToday.setTextColor(c.textSecondary)
         }
 
         if (summary.isPausedToday) {
-            btnTakePause.text = "Пауза ✓"
+            btnTakePause.text = I18n.tr("Пауза ✓", "Paused ✓", "Pauza ✓", "Pause ✓", "Pausa ✓")
             btnTakePause.background = ThemeManager.pillEasyBg(context, c)
             btnTakePause.setTextColor(c.easyAccent)
         } else {
-            btnTakePause.text = "Взяти паузу"
+            btnTakePause.text = I18n.tr("Взяти паузу", "Take pause", "Zrób pauzę", "Pause", "Pausa")
             btnTakePause.background = ThemeManager.pillOutlineBg(context, c)
             btnTakePause.setTextColor(c.textSecondary)
         }
@@ -150,51 +150,147 @@ class TodayTabController(
 
         when {
             !hasAnyExercises -> {
-                tvProgressTitle.text = "Графік ще не створено"
-                tvProgressSubtitle.text = "Додайте вправи вручну, з бібліотеки шаблонів або через JSON"
+                tvProgressTitle.text = I18n.tr(
+                    "Графік ще не створено",
+                    "No schedule yet",
+                    "Brak planu treningowego",
+                    "Noch kein Trainingsplan",
+                    "Aún no hay plan"
+                )
+                tvProgressSubtitle.text = I18n.tr(
+                    "Додайте вправи вручну, з бібліотеки шаблонів або через JSON",
+                    "Add exercises manually, from templates, or via JSON",
+                    "Dodaj ćwiczenia ręcznie, z szablonów lub przez JSON",
+                    "Füge Übungen manuell, aus Vorlagen oder per JSON hinzu",
+                    "Añade ejercicios manualmente, desde plantillas o por JSON"
+                )
                 progressBar.progress = 0
             }
             summary.isPausedToday -> {
                 val untilStr = summary.pauseUntilDate?.let {
                     try { DayNamesUa.formatDateFull(LocalDate.parse(it)) } catch (_: Exception) { it }
                 } ?: ""
-                tvProgressTitle.text = "Пауза до $untilStr"
+                tvProgressTitle.text = I18n.tr(
+                    "Пауза до $untilStr",
+                    "Paused until $untilStr",
+                    "Pauza do $untilStr",
+                    "Pause bis $untilStr",
+                    "En pausa hasta $untilStr"
+                )
                 tvProgressSubtitle.text = if (summary.pauseReason.isNotBlank()) {
-                    "Причина: ${summary.pauseReason} · сповіщення вимкнено"
+                    I18n.tr(
+                        "Причина: ${summary.pauseReason} · сповіщення вимкнено",
+                        "Reason: ${summary.pauseReason} · reminders muted",
+                        "Powód: ${summary.pauseReason} · przypomnienia wyciszone",
+                        "Grund: ${summary.pauseReason} · Erinnerungen stumm",
+                        "Motivo: ${summary.pauseReason} · avisos silenciados"
+                    )
                 } else {
-                    "Нагадування вимкнено, прогресія збережена без штрафів"
+                    I18n.tr(
+                        "Нагадування вимкнено, прогресія збережена без штрафів",
+                        "Reminders muted, progression preserved with no penalties",
+                        "Przypomnienia wyciszone, progresja zachowana bez kar",
+                        "Erinnerungen stumm, Fortschritt ohne Strafen erhalten",
+                        "Avisos silenciados, progresión guardada sin penalizaciones"
+                    )
                 }
                 progressBar.progress = 100
             }
             summary.isSkippedToday -> {
-                tvProgressTitle.text = "Сьогодні день пропущено"
+                tvProgressTitle.text = I18n.tr(
+                    "Сьогодні день пропущено",
+                    "Today is skipped",
+                    "Dzisiaj dzień pominięty",
+                    "Heute übersprungen",
+                    "Hoy omitido"
+                )
                 tvProgressSubtitle.text = if (summary.skipReason.isNotBlank()) {
-                    "Причина: ${summary.skipReason} · без штрафів у календарі"
+                    I18n.tr(
+                        "Причина: ${summary.skipReason} · без штрафів у календарі",
+                        "Reason: ${summary.skipReason} · no penalty in calendar",
+                        "Powód: ${summary.skipReason} · bez kary w kalendarzu",
+                        "Grund: ${summary.skipReason} · keine Strafe im Kalender",
+                        "Motivo: ${summary.skipReason} · sin penalización"
+                    )
                 } else {
-                    "Відпочивайте спокійно — без пропуску в календарі"
+                    I18n.tr(
+                        "Відпочивайте спокійно — без пропуску в календарі",
+                        "Rest easy — no missed mark in calendar",
+                        "Odpocznij spokojnie — bez zaległości w kalendarzu",
+                        "Ruhe dich aus — kein Fehltag im Kalender",
+                        "Descansa tranquilo — sin falta en el calendario"
+                    )
                 }
                 progressBar.progress = 100
             }
             total == 0 && summary.optionalItems.isEmpty() -> {
-                tvProgressTitle.text = "День відпочинку"
-                tvProgressSubtitle.text = "Запланованих вправ немає — дайте тілу відновитися"
+                tvProgressTitle.text = I18n.tr("День відпочинку", "Rest day", "Dzień odpoczynku", "Ruhetag", "Día de descanso")
+                tvProgressSubtitle.text = I18n.tr(
+                    "Запланованих вправ немає — дайте тілу відновитися",
+                    "No exercises scheduled — let your body recover",
+                    "Brak zaplanowanych ćwiczeń — daj ciału odpocząć",
+                    "Keine Übungen geplant — lass deinen Körper regenerieren",
+                    "Sin ejercicios planeados — deja que tu cuerpo se recupere"
+                )
                 progressBar.progress = 100
             }
             total == 0 -> {
-                tvProgressTitle.text = "Основних вправ немає"
-                tvProgressSubtitle.text = "Є опціональні вправи: виконано ${summary.completedOptionalCount} з ${summary.optionalItems.size}"
+                tvProgressTitle.text = I18n.tr(
+                    "Основних вправ немає",
+                    "No required exercises",
+                    "Brak głównych ćwiczeń",
+                    "Keine Pflichtübungen",
+                    "Sin ejercicios principales"
+                )
+                tvProgressSubtitle.text = I18n.tr(
+                    "Є опціональні вправи: виконано ${summary.completedOptionalCount} з ${summary.optionalItems.size}",
+                    "Optional exercises: ${summary.completedOptionalCount} of ${summary.optionalItems.size} done",
+                    "Ćwiczenia opcjonalne: wykonano ${summary.completedOptionalCount} z ${summary.optionalItems.size}",
+                    "Optionale Übungen: ${summary.completedOptionalCount} von ${summary.optionalItems.size} erledigt",
+                    "Ejercicios opcionales: ${summary.completedOptionalCount} de ${summary.optionalItems.size} hechos"
+                )
                 val pct = if (summary.optionalItems.isNotEmpty()) {
                     (summary.completedOptionalCount * 100) / summary.optionalItems.size
                 } else 100
                 progressBar.progress = pct
             }
             else -> {
-                tvProgressTitle.text = "Виконано $done з $total"
+                tvProgressTitle.text = I18n.tr(
+                    "Виконано $done з $total",
+                    "Completed $done of $total",
+                    "Wykonano $done z $total",
+                    "Erledigt: $done von $total",
+                    "Completados $done de $total"
+                )
                 tvProgressSubtitle.text = when {
-                    summary.isDeloadActive -> "Тиждень відновлення (Deload −${summary.deloadPercent}%) — спокійний темп"
-                    summary.globalEasyDay -> "Легкий режим активний — норми пом’якшено без штрафів"
-                    done == total -> "Усі заплановані вправи на сьогодні виконано"
-                    else -> "Спокійний темп, помірна прогресія без поспіху"
+                    summary.isDeloadActive -> I18n.tr(
+                        "Тиждень відновлення (Deload −${summary.deloadPercent}%) — спокійний темп",
+                        "Recovery week (Deload −${summary.deloadPercent}%) — easy pace",
+                        "Tydzień regeneracji (Deload −${summary.deloadPercent}%) — spokojne tempo",
+                        "Erholungswoche (Deload −${summary.deloadPercent}%) — ruhiges Tempo",
+                        "Semana de descarga (Deload −${summary.deloadPercent}%) — ritmo suave"
+                    )
+                    summary.globalEasyDay -> I18n.tr(
+                        "Легкий режим активний — норми пом’якшено без штрафів",
+                        "Easy mode active — targets softened with no penalties",
+                        "Tryb lekki aktywny — cele złagodzone bez kar",
+                        "Leichter Modus aktiv — Ziele sanft reduziert",
+                        "Modo suave activo — metas reducidas sin penalización"
+                    )
+                    done == total -> I18n.tr(
+                        "Усі заплановані вправи на сьогодні виконано",
+                        "All scheduled exercises for today are done",
+                        "Wszystkie zaplanowane ćwiczenia na dziś wykonane",
+                        "Alle heutigen Übungen sind abgeschlossen",
+                        "Todos los ejercicios de hoy completados"
+                    )
+                    else -> I18n.tr(
+                        "Спокійний темп, помірна прогресія без поспіху",
+                        "Steady pace, gentle progression without rushing",
+                        "Spokojne tempo, łagodna progresja bez pośpiechu",
+                        "Ruhiges Tempo, sanfte Progression ohne Eile",
+                        "Ritmo tranquilo, progresión suave sin prisas"
+                    )
                 }
                 progressBar.progress = (done * 100) / total
             }
@@ -226,7 +322,13 @@ class TodayTabController(
 
         if (summary.optionalItems.isNotEmpty()) {
             val optHeader = TextView(context).apply {
-                text = "ОПЦІОНАЛЬНО СЬОГОДНІ"
+                text = I18n.tr(
+                    "ОПЦІОНАЛЬНО СЬОГОДНІ",
+                    "OPTIONAL TODAY",
+                    "OPCJONALNIE DZIŚ",
+                    "HEUTE OPTIONAL",
+                    "OPCIONAL HOY"
+                )
                 textSize = 11f
                 setTypeface(typeface, Typeface.BOLD)
                 letterSpacing = 0.06f
@@ -249,20 +351,38 @@ class TodayTabController(
             setPadding(p, p, p, p)
 
             addView(TextView(context).apply {
-                text = "Складіть свій графік"
+                text = I18n.tr(
+                    "Складіть свій графік",
+                    "Build your schedule",
+                    "Stwórz swój plan",
+                    "Erstelle deinen Plan",
+                    "Crea tu plan"
+                )
                 textSize = 18f
                 setTypeface(typeface, Typeface.BOLD)
                 setTextColor(c.textPrimary)
             })
             addView(TextView(context).apply {
-                text = "Почніть з нуля, оберіть вправу з бібліотеки шаблонів або імпортуйте готовий JSON. При першому виконанні додаток запропонує заміряти комфортний максимум і сам розрахує м’яку норму."
+                text = I18n.tr(
+                    "Почніть з нуля, оберіть вправу з бібліотеки шаблонів або імпортуйте готовий JSON. При першому виконанні додаток запропонує заміряти комфортний максимум і сам розрахує м’яку норму.",
+                    "Start from scratch, pick exercises from the template library, or import a JSON plan. On your first session, the app measures your comfortable max and calculates a gentle target automatically.",
+                    "Zacznij od zera, wybierz ćwiczenia z biblioteki szablonów lub zaimportuj JSON. Przy pierwszym podejściu aplikacja zmierzy komfortowe maksimum i wyliczy łagodny cel.",
+                    "Starte von Null, wähle Übungen aus den Vorlagen oder importiere einen JSON-Plan. Beim ersten Mal misst die App dein angenehmes Maximum und berechnet ein sanftes Ziel.",
+                    "Empieza desde cero, elige de la biblioteca de plantillas o importa un JSON. En tu primera sesión mediremos tu máximo cómodo para calcular una meta suave."
+                )
                 textSize = 13f
                 setTextColor(c.textSecondary)
                 setPadding(0, UiHelpers.dp(context, 6), 0, UiHelpers.dp(context, 14))
             })
 
             addView(TextView(context).apply {
-                text = "+ Додати першу вправу"
+                text = I18n.tr(
+                    "+ Додати першу вправу",
+                    "+ Add first exercise",
+                    "+ Dodaj pierwsze ćwiczenie",
+                    "+ Erste Übung hinzufügen",
+                    "+ Añadir primer ejercicio"
+                )
                 textSize = 14f
                 setTypeface(typeface, Typeface.BOLD)
                 gravity = Gravity.CENTER
@@ -277,14 +397,20 @@ class TodayTabController(
                             repository.saveExercise(ex)
                             onPlanChanged()
                             render()
-                            showToast("Додано «${ex.name}»")
+                            showToast(I18n.tr("Додано «${ex.name}»", "Added «${ex.name}»", "Dodano «${ex.name}»", "Hinzugefügt: «${ex.name}»", "Añadido «${ex.name}»"))
                         }
                     ).show()
                 }
             })
 
             addView(TextView(context).apply {
-                text = "Обрати із бібліотеки шаблонів (9)"
+                text = I18n.tr(
+                    "Обрати із бібліотеки шаблонів (9)",
+                    "Pick from templates (9)",
+                    "Wybierz z szablonów (9)",
+                    "Aus Vorlagen wählen (9)",
+                    "Elegir de plantillas (9)"
+                )
                 textSize = 13f
                 setTypeface(typeface, Typeface.BOLD)
                 gravity = Gravity.CENTER
@@ -305,7 +431,7 @@ class TodayTabController(
                                 repository.saveExercise(ex)
                                 onPlanChanged()
                                 render()
-                                showToast("Додано «${ex.name}»")
+                                showToast(I18n.tr("Додано «${ex.name}»", "Added «${ex.name}»", "Dodano «${ex.name}»", "Hinzugefügt: «${ex.name}»", "Añadido «${ex.name}»"))
                             }
                         ).show()
                     }.show()
@@ -313,7 +439,13 @@ class TodayTabController(
             })
 
             addView(TextView(context).apply {
-                text = "Імпортувати план із JSON"
+                text = I18n.tr(
+                    "Імпортувати план із JSON",
+                    "Import plan from JSON",
+                    "Importuj plan z JSON",
+                    "Plan aus JSON importieren",
+                    "Importar plan desde JSON"
+                )
                 textSize = 13f
                 setTypeface(typeface, Typeface.BOLD)
                 gravity = Gravity.CENTER
@@ -343,7 +475,11 @@ class TodayTabController(
             setPadding(p, p, p, p)
 
             addView(TextView(context).apply {
-                text = if (isMultiPause) "⏸ Тренування на паузі" else "⏸ Сьогодні день пропущено"
+                text = if (isMultiPause) {
+                    I18n.tr("⏸ Тренування на паузі", "⏸ Workouts paused", "⏸ Treningi na pauzie", "⏸ Training pausiert", "⏸ Entrenamiento en pausa")
+                } else {
+                    I18n.tr("⏸ Сьогодні день пропущено", "⏸ Today is skipped", "⏸ Dzisiaj dzień pominięty", "⏸ Heute übersprungen", "⏸ Hoy omitido")
+                }
                 textSize = 18f
                 setTypeface(typeface, Typeface.BOLD)
                 setTextColor(c.easyAccent)
@@ -351,12 +487,30 @@ class TodayTabController(
 
             val bodyLines = buildList {
                 if (isMultiPause && untilFormatted.isNotBlank()) {
-                    add("Пауза діє до: $untilFormatted (включно).")
+                    add(I18n.tr(
+                        "Пауза діє до: $untilFormatted (включно).",
+                        "Paused through: $untilFormatted.",
+                        "Pauza trwa do: $untilFormatted (włącznie).",
+                        "Pausiert bis einschließlich: $untilFormatted.",
+                        "En pausa hasta: $untilFormatted (inclusive)."
+                    ))
                 }
                 if (reason.isNotBlank()) {
-                    add("Причина: $reason.")
+                    add(I18n.tr(
+                        "Причина: $reason.",
+                        "Reason: $reason.",
+                        "Powód: $reason.",
+                        "Grund: $reason.",
+                        "Motivo: $reason."
+                    ))
                 }
-                add("Нагадування вимкнено, дні позначені в календарі як пауза без червоних пропусків, а твоя прогресія повністю збережена.")
+                add(I18n.tr(
+                    "Нагадування вимкнено, дні позначені в календарі як пауза без червоних пропусків, а твоя прогресія повністю збережена.",
+                    "Reminders are muted, days are marked as paused without missed penalties, and your progression is fully preserved.",
+                    "Przypomnienia są wyciszone, dni oznaczone jako pauza bez czerwonych zaległości, a progresja jest w pełni zachowana.",
+                    "Erinnerungen sind stumm, Tage ohne rote Fehltage markiert und dein Fortschritt bleibt vollständig erhalten.",
+                    "Avisos silenciados, días marcados en pausa sin penalizaciones y tu progresión queda intacta."
+                ))
             }.joinToString("\n")
 
             addView(TextView(context).apply {
@@ -368,7 +522,11 @@ class TodayTabController(
             })
 
             addView(TextView(context).apply {
-                text = if (isMultiPause) "Завершити паузу достроково" else "Повернутися до тренувань сьогодні"
+                text = if (isMultiPause) {
+                    I18n.tr("Завершити паузу достроково", "End pause early", "Zakończ pauzę wcześniej", "Pause vorzeitig beenden", "Terminar pausa antes")
+                } else {
+                    I18n.tr("Повернутися до тренувань сьогодні", "Resume training today", "Wróć do treningu dziś", "Heute wieder trainieren", "Volver a entrenar hoy")
+                }
                 textSize = 13f
                 setTypeface(typeface, Typeface.BOLD)
                 gravity = Gravity.CENTER
@@ -394,13 +552,19 @@ class TodayTabController(
         }
 
         containerView.addView(TextView(context).apply {
-            text = "День буде позначено як пауза без червоного пропуску і без втрати прогресії. Нагадування на сьогодні вимкнуться."
+            text = I18n.tr(
+                "День буде позначено як пауза без червоного пропуску і без втрати прогресії. Нагадування на сьогодні вимкнуться.",
+                "Today will be marked as paused with no missed mark and no progression loss. Today's reminders will be muted.",
+                "Dzień zostanie oznaczony jako pauza bez czerwonej zaległości i bez utraty progresji. Dzisiejsze przypomnienia zostaną wyciszone.",
+                "Heute wird als Pause ohne Fehltag und ohne Fortschrittsverlust markiert. Heutige Erinnerungen werden stummgeschaltet.",
+                "Hoy se marcará como pausa sin falta ni pérdida de progresión. Los recordatorios de hoy se silenciarán."
+            )
             textSize = 12.5f
             setTextColor(c.textSecondary)
         })
 
         val etReason = EditText(context).apply {
-            hint = "Причина (необов’язково)"
+            hint = I18n.tr("Причина (необов’язково)", "Reason (optional)", "Powód (opcjonalnie)", "Grund (optional)", "Motivo (opcional)")
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
             background = ThemeManager.inputBg(context, c)
             setTextColor(c.textPrimary)
@@ -414,7 +578,12 @@ class TodayTabController(
             ).apply { topMargin = UiHelpers.dp(context, 10) }
         }
 
-        val quickReasons = listOf("Немає часу", "Погане самопочуття", "У дорозі", "Потрібен відпочинок")
+        val quickReasons = listOf(
+            I18n.tr("Немає часу", "No time", "Brak czasu", "Keine Zeit", "Sin tiempo"),
+            I18n.tr("Погане самопочуття", "Not feeling well", "Złe samopoczucie", "Unwohlsein", "Malestar"),
+            I18n.tr("У дорозі", "Traveling", "W podróży", "Unterwegs", "De viaje"),
+            I18n.tr("Потрібен відпочинок", "Need rest", "Potrzebny odpoczynek", "Brauche Ruhe", "Necesito descanso")
+        )
         containerView.addView(buildQuickChipsGrid(quickReasons, c) { chosen ->
             etReason.setText(chosen)
             etReason.setSelection(chosen.length)
@@ -422,15 +591,15 @@ class TodayTabController(
         containerView.addView(etReason)
 
         val dlg = AlertDialog.Builder(context)
-            .setTitle("Пропустити сьогодні?")
+            .setTitle(I18n.tr("Пропустити сьогодні?", "Skip today?", "Pominąć dzisiaj?", "Heute überspringen?", "¿Omitir hoy?"))
             .setView(containerView)
-            .setPositiveButton("Пропустити день") { _, _ ->
+            .setPositiveButton(I18n.tr("Пропустити день", "Skip day", "Pomiń dzień", "Überspringen", "Omitir día")) { _, _ ->
                 val fb = repository.skipDay(etReason.text.toString(), today)
                 fb.message?.let { showToast(it) }
                 onDataChanged()
                 render()
             }
-            .setNegativeButton("Скасувати", null)
+            .setNegativeButton(I18n.tr("Скасувати", "Cancel", "Anuluj", "Abbrechen", "Cancelar"), null)
             .create()
         dlg.setOnShowListener { ThemeManager.styleDialog(dlg, c) }
         dlg.show()
@@ -445,14 +614,20 @@ class TodayTabController(
         }
 
         containerView.addView(TextView(context).apply {
-            text = "На скільки днів взяти паузу?"
+            text = I18n.tr(
+                "На скільки днів взяти паузу?",
+                "How many days to pause?",
+                "Na ile dni wziąć pauzę?",
+                "Für wie viele Tage pausieren?",
+                "¿Cuántos días de pausa?"
+            )
             textSize = 12.5f
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(c.textPrimary)
         })
 
         val etDays = EditText(context).apply {
-            hint = "Кількість днів (1–60)"
+            hint = I18n.tr("Кількість днів (1–60)", "Number of days (1–60)", "Liczba dni (1–60)", "Anzahl Tage (1–60)", "Número de días (1–60)")
             inputType = InputType.TYPE_CLASS_NUMBER
             setText("3")
             background = ThemeManager.inputBg(context, c)
@@ -467,7 +642,13 @@ class TodayTabController(
             ).apply { topMargin = UiHelpers.dp(context, 8) }
         }
 
-        val dayPresets = listOf("2 дні" to 2, "3 дні" to 3, "5 днів" to 5, "7 днів" to 7, "14 днів" to 14)
+        val dayPresets = listOf(
+            I18n.tr("2 дні", "2d", "2 dni", "2 T.", "2 d") to 2,
+            I18n.tr("3 дні", "3d", "3 dni", "3 T.", "3 d") to 3,
+            I18n.tr("5 днів", "5d", "5 dni", "5 T.", "5 d") to 5,
+            I18n.tr("7 днів", "7d", "7 dni", "7 T.", "7 d") to 7,
+            I18n.tr("14 днів", "14d", "14 dni", "14 T.", "14 d") to 14
+        )
         val dayRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             layoutParams = LinearLayout.LayoutParams(
@@ -499,7 +680,13 @@ class TodayTabController(
         containerView.addView(etDays)
 
         containerView.addView(TextView(context).apply {
-            text = "Чому береш паузу? (необов’язково)"
+            text = I18n.tr(
+                "Чому береш паузу? (необов’язково)",
+                "Why are you pausing? (optional)",
+                "Dlaczego bierzesz pauzę? (opcjonalnie)",
+                "Warum pausierst du? (optional)",
+                "¿Por qué tomas una pausa? (opcional)"
+            )
             textSize = 12.5f
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(c.textPrimary)
@@ -507,7 +694,13 @@ class TodayTabController(
         })
 
         val etReason = EditText(context).apply {
-            hint = "Напр.: застуда, відпустка, відновлення…"
+            hint = I18n.tr(
+                "Напр.: застуда, відпустка, відновлення…",
+                "e.g. cold, vacation, recovery…",
+                "np. przeziębienie, urlop, regeneracja…",
+                "z. B. Erkältung, Urlaub, Erholung…",
+                "ej. resfriado, vacaciones, recuperación…"
+            )
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
             background = ThemeManager.inputBg(context, c)
             setTextColor(c.textPrimary)
@@ -521,7 +714,12 @@ class TodayTabController(
             ).apply { topMargin = UiHelpers.dp(context, 8) }
         }
 
-        val pauseReasons = listOf("Хвороба / застуда", "Відпустка / дорога", "Відновлення", "Багато справ")
+        val pauseReasons = listOf(
+            I18n.tr("Хвороба / застуда", "Illness / cold", "Choroba / przeziębienie", "Krankheit / Erkältung", "Enfermedad / resfriado"),
+            I18n.tr("Відпустка / дорога", "Vacation / travel", "Urlop / podróż", "Urlaub / Reise", "Vacaciones / viaje"),
+            I18n.tr("Відновлення", "Recovery", "Regeneracja", "Erholung", "Recuperación"),
+            I18n.tr("Багато справ", "Busy schedule", "Dużo spraw", "Viel zu tun", "Muy ocupado")
+        )
         containerView.addView(buildQuickChipsGrid(pauseReasons, c) { chosen ->
             etReason.setText(chosen)
             etReason.setSelection(chosen.length)
@@ -529,16 +727,16 @@ class TodayTabController(
         containerView.addView(etReason)
 
         val dlg = AlertDialog.Builder(context)
-            .setTitle("Взяти паузу")
+            .setTitle(I18n.tr("Взяти паузу", "Take a pause", "Zrób pauzę", "Pause einlegen", "Tomar una pausa"))
             .setView(containerView)
-            .setPositiveButton("Увімкнути паузу") { _, _ ->
+            .setPositiveButton(I18n.tr("Увімкнути паузу", "Start pause", "Włącz pauzę", "Pause starten", "Iniciar pausa")) { _, _ ->
                 val days = etDays.text.toString().trim().toIntOrNull()?.coerceIn(1, 60) ?: 3
                 val fb = repository.startPause(days, etReason.text.toString(), today)
                 fb.message?.let { showToast(it) }
                 onDataChanged()
                 render()
             }
-            .setNegativeButton("Скасувати", null)
+            .setNegativeButton(I18n.tr("Скасувати", "Cancel", "Anuluj", "Abbrechen", "Cancelar"), null)
             .create()
         dlg.setOnShowListener { ThemeManager.styleDialog(dlg, c) }
         dlg.show()
@@ -595,14 +793,26 @@ class TodayTabController(
             gravity = Gravity.CENTER
 
             addView(TextView(context).apply {
-                text = "Сьогодні день відпочинку"
+                text = I18n.tr(
+                    "Сьогодні день відпочинку",
+                    "Today is a rest day",
+                    "Dzisiaj dzień odpoczynku",
+                    "Heute ist Ruhetag",
+                    "Hoy es día de descanso"
+                )
                 textSize = 17f
                 setTypeface(typeface, Typeface.BOLD)
                 setTextColor(c.textPrimary)
                 gravity = Gravity.CENTER
             })
             addView(TextView(context).apply {
-                text = "Відновлення — важлива частина м’якого й стабільного прогресу. За потреби ви можете додати вправу у вкладці «Вправи»."
+                text = I18n.tr(
+                    "Відновлення — важлива частина м’якого й стабільного прогресу. За потреби ви можете додати вправу у вкладці «Вправи».",
+                    "Recovery is a key part of steady progress. You can add exercises anytime in the «Exercises» tab.",
+                    "Regeneracja to ważna część stabilnego progresu. W razie potrzeby dodaj ćwiczenie w zakładce «Ćwiczenia».",
+                    "Erholung ist ein wichtiger Teil nachhaltigen Fortschritts. Du kannst jederzeit Übungen im Tab «Übungen» hinzufügen.",
+                    "El descanso es clave para un progreso estable. Puedes añadir ejercicios en la pestaña «Ejercicios»."
+                )
                 textSize = 13f
                 setTextColor(c.textSecondary)
                 gravity = Gravity.CENTER
@@ -622,12 +832,24 @@ class TodayTabController(
                     it
                 }
             } ?: ""
-            tvDeloadTitle.text = "Тиждень відновлення (Deload −${summary.deloadPercent}%)"
+            tvDeloadTitle.text = I18n.tr(
+                "Тиждень відновлення (Deload −${summary.deloadPercent}%)",
+                "Recovery week (Deload −${summary.deloadPercent}%)",
+                "Tydzień regeneracji (Deload −${summary.deloadPercent}%)",
+                "Erholungswoche (Deload −${summary.deloadPercent}%)",
+                "Semana de descarga (Deload −${summary.deloadPercent}%)"
+            )
             tvDeloadTitle.setTextColor(c.easyAccent)
-            tvDeloadDesc.text = "Активний до $untilFormatted. Норми м’яко знижено, серія прогресії збережена."
+            tvDeloadDesc.text = I18n.tr(
+                "Активний до $untilFormatted. Норми м’яко знижено, серія прогресії збережена.",
+                "Active through $untilFormatted. Targets gently reduced, progression streak preserved.",
+                "Aktywny do $untilFormatted. Cele łagodnie obniżone, seria progresji zachowana.",
+                "Aktiv bis $untilFormatted. Ziele sanft reduziert, Serie bleibt erhalten.",
+                "Activa hasta $untilFormatted. Metas reducidas suavemente, racha guardada."
+            )
             tvDeloadDesc.setTextColor(c.textSecondary)
 
-            btnDeloadPrimary.text = "Завершити достроково"
+            btnDeloadPrimary.text = I18n.tr("Завершити достроково", "End early", "Zakończ wcześniej", "Vorzeitig beenden", "Terminar antes")
             btnDeloadPrimary.background = ThemeManager.pillOutlineBg(context, c)
             btnDeloadPrimary.setTextColor(c.textPrimary)
             btnDeloadPrimary.setOnClickListener {
@@ -640,12 +862,30 @@ class TodayTabController(
         } else if (summary.suggestDeload) {
             deloadCard.visibility = View.VISIBLE
             deloadCard.background = ThemeManager.cardBg(context, c)
-            tvDeloadTitle.text = "Час для м’якого відновлення?"
+            tvDeloadTitle.text = I18n.tr(
+                "Час для м’якого відновлення?",
+                "Time for a gentle recovery week?",
+                "Czas na łagodną regenerację?",
+                "Zeit für eine sanfte Erholungswoche?",
+                "¿Hora de una semana de descarga?"
+            )
             tvDeloadTitle.setTextColor(c.easyAccent)
-            tvDeloadDesc.text = "Останнім часом було багато навантаження або важких вправ. Тиждень Deload (−25% на 7 днів) допоможе суглобам і силам відновитися без втрати прогресії."
+            tvDeloadDesc.text = I18n.tr(
+                "Останнім часом було багато навантаження або важких вправ. Тиждень Deload (−25% на 7 днів) допоможе суглобам і силам відновитися без втрати прогресії.",
+                "Recent sessions had high load or hard effort. A Deload week (−25% for 7 days) helps joints and energy recover without losing progress.",
+                "Ostatnio było dużo obciążeń lub trudnych sesji. Tydzień Deload (−25% na 7 dni) pomoże zregenerować stawy i siły bez utraty progresu.",
+                "Zuletzt gab es viel Belastung oder harte Einheiten. Eine Deload-Woche (−25 % für 7 Tage) hilft Gelenken und Kraft ohne Fortschrittsverlust.",
+                "Últimamente hubo mucha carga o sesiones duras. Una semana Deload (−25% por 7 días) ayuda a recuperarte sin perder progreso."
+            )
             tvDeloadDesc.setTextColor(c.textSecondary)
 
-            btnDeloadPrimary.text = "Увімкнути Deload (7 днів)"
+            btnDeloadPrimary.text = I18n.tr(
+                "Увімкнути Deload (7 днів)",
+                "Start Deload (7 days)",
+                "Włącz Deload (7 dni)",
+                "Deload starten (7 Tage)",
+                "Activar Deload (7 días)"
+            )
             btnDeloadPrimary.background = ThemeManager.pillEasyBg(context, c)
             btnDeloadPrimary.setTextColor(c.easyAccent)
             btnDeloadPrimary.setOnClickListener {
@@ -655,7 +895,7 @@ class TodayTabController(
                 render()
             }
             btnDeloadSecondary.visibility = View.VISIBLE
-            btnDeloadSecondary.text = "Пізніше"
+            btnDeloadSecondary.text = I18n.tr("Пізніше", "Later", "Później", "Später", "Más tarde")
             btnDeloadSecondary.background = ThemeManager.pillOutlineBg(context, c)
             btnDeloadSecondary.setTextColor(c.textSecondary)
             btnDeloadSecondary.setOnClickListener {
@@ -689,9 +929,9 @@ class TodayTabController(
         btnTodayAiAction.background = ThemeManager.pillOutlineBg(context, c)
         btnTodayAiAction.setTextColor(c.accent)
         btnTodayAiAction.text = when {
-            loadingAiSummary -> "Аналіз…"
-            cached != null -> "↻ Оновити"
-            else -> "Розібрати день"
+            loadingAiSummary -> I18n.tr("Аналіз…", "Analyzing…", "Analiza…", "Analyse…", "Analizando…")
+            cached != null -> I18n.tr("↻ Оновити", "↻ Refresh", "↻ Odśwież", "↻ Aktualisieren", "↻ Actualizar")
+            else -> I18n.tr("Розібрати день", "Analyze day", "Analizuj dzień", "Tag analysieren", "Analizar día")
         }
 
         if (!cached.isNullOrBlank()) {
@@ -700,7 +940,13 @@ class TodayTabController(
             tvTodayAiBody.setTextColor(c.textPrimary)
         } else if (loadingAiSummary) {
             tvTodayAiBody.visibility = View.VISIBLE
-            tvTodayAiBody.text = "Gemini готує підсумок твого дня та поради на завтра…"
+            tvTodayAiBody.text = I18n.tr(
+                "Gemini готує підсумок твого дня та поради на завтра…",
+                "Gemini is preparing your daily summary and tips for tomorrow…",
+                "Gemini przygotowuje podsumowanie dnia i wskazówki na jutro…",
+                "Gemini erstellt deine Tageszusammenfassung und Tipps für morgen…",
+                "Gemini está preparando tu resumen diario y consejos para mañana…"
+            )
             tvTodayAiBody.setTextColor(c.textSecondary)
         } else {
             tvTodayAiBody.visibility = View.GONE
@@ -825,14 +1071,26 @@ class TodayTabController(
 
         val normFormatted = ex.formatNormWithWeight(entry.effectiveTarget, entry.plannedSets, entry.pyramidEnabled, entry.pyramidDropPercent, effWeight)
         val normLine = when {
-            needsCal -> "Перший замір максимуму (${ex.startPercent}%)${ex.formatWeightSuffix(effWeight)}"
+            needsCal -> I18n.tr(
+                "Перший замір максимуму (${ex.startPercent}%)${ex.formatWeightSuffix(effWeight)}",
+                "First max test (${ex.startPercent}%)${ex.formatWeightSuffix(effWeight)}",
+                "Pierwszy test maks. (${ex.startPercent}%)${ex.formatWeightSuffix(effWeight)}",
+                "Erster Max-Test (${ex.startPercent}%)${ex.formatWeightSuffix(effWeight)}",
+                "Primer test máx. (${ex.startPercent}%)${ex.formatWeightSuffix(effWeight)}"
+            )
             entry.isCalibration && isDone -> {
                 val measured = entry.calibratedMax ?: entry.effectiveTarget
-                "Замір макс.: ${ex.formatValue(measured)}${ex.formatWeightSuffix(effWeight)}"
+                I18n.tr(
+                    "Замір макс.: ${ex.formatValue(measured)}${ex.formatWeightSuffix(effWeight)}",
+                    "Max test: ${ex.formatValue(measured)}${ex.formatWeightSuffix(effWeight)}",
+                    "Test maks.: ${ex.formatValue(measured)}${ex.formatWeightSuffix(effWeight)}",
+                    "Max-Test: ${ex.formatValue(measured)}${ex.formatWeightSuffix(effWeight)}",
+                    "Test máx.: ${ex.formatValue(measured)}${ex.formatWeightSuffix(effWeight)}"
+                )
             }
             isDeload -> "$normFormatted · Deload"
             isEasy && entry.effectiveTarget < entry.normalTarget ->
-                "$normFormatted · м’яко"
+                "$normFormatted · ${I18n.tr("м’яко", "easy", "lekko", "leicht", "suave")}"
             else ->
                 normFormatted
         }
@@ -845,18 +1103,36 @@ class TodayTabController(
             setPadding(0, UiHelpers.dp(context, 2), 0, 0)
         })
 
-        val reschedPrefix = if (item.isRescheduled) "Перенесено · " else ""
+        val reschedPrefix = if (item.isRescheduled) I18n.tr("Перенесено · ", "Moved · ", "Przeniesiono · ", "Verschoben · ", "Movido · ") else ""
         val subLine = when {
-            needsCal -> "${reschedPrefix}Натисніть, щоб записати максимум"
-            entry.isCalibration && isDone -> "Наступного разу: ${ex.formatNorm(entry.upgradedToTarget ?: ex.currentTarget, ex.sets)}"
+            needsCal -> "${reschedPrefix}${I18n.tr("Натисніть, щоб записати максимум", "Tap to record your max", "Kliknij, aby zapisać maks.", "Tippen für Max-Test", "Toca para registrar tu máx.")}"
+            entry.isCalibration && isDone -> I18n.tr(
+                "Наступного разу: ${ex.formatNorm(entry.upgradedToTarget ?: ex.currentTarget, ex.sets)}",
+                "Next time: ${ex.formatNorm(entry.upgradedToTarget ?: ex.currentTarget, ex.sets)}",
+                "Następnym razem: ${ex.formatNorm(entry.upgradedToTarget ?: ex.currentTarget, ex.sets)}",
+                "Nächstes Mal: ${ex.formatNorm(entry.upgradedToTarget ?: ex.currentTarget, ex.sets)}",
+                "Próxima vez: ${ex.formatNorm(entry.upgradedToTarget ?: ex.currentTarget, ex.sets)}"
+            )
             isDone -> when {
-                isDeload -> "Виконано в тижні відновлення"
-                isEasy -> "Виконано в м’якому режимі"
-                else -> "Виконано (${entry.completedSets}/${entry.plannedSets})"
+                isDeload -> I18n.tr("Виконано в тижні відновлення", "Done in recovery week", "Wykonano w tyg. regeneracji", "In Erholungswoche erledigt", "Hecho en semana de descarga")
+                isEasy -> I18n.tr("Виконано в м’якому режимі", "Done in easy mode", "Wykonano w trybie lekkim", "Im leichten Modus erledigt", "Hecho en modo suave")
+                else -> I18n.tr(
+                    "Виконано (${entry.completedSets}/${entry.plannedSets})",
+                    "Done (${entry.completedSets}/${entry.plannedSets})",
+                    "Wykonano (${entry.completedSets}/${entry.plannedSets})",
+                    "Erledigt (${entry.completedSets}/${entry.plannedSets})",
+                    "Hecho (${entry.completedSets}/${entry.plannedSets})"
+                )
             }
-            entry.isPartial -> "${reschedPrefix}Виконано ${entry.completedSets} з ${entry.plannedSets} підх."
-            ex.reminderEnabled -> "${reschedPrefix}⏰ ${ex.reminderTime} · Натисніть для виконання"
-            else -> "${reschedPrefix}Натисніть для виконання"
+            entry.isPartial -> "${reschedPrefix}${I18n.tr(
+                "Виконано ${entry.completedSets} з ${entry.plannedSets} підх.",
+                "${entry.completedSets} of ${entry.plannedSets} sets done",
+                "Wykonano ${entry.completedSets} z ${entry.plannedSets} serii",
+                "${entry.completedSets} von ${entry.plannedSets} Sätzen erledigt",
+                "${entry.completedSets} de ${entry.plannedSets} series hechas"
+            )}"
+            ex.reminderEnabled -> "${reschedPrefix}⏰ ${ex.reminderTime} · ${I18n.tr("Натисніть для виконання", "Tap to start", "Kliknij, aby ćwiczyć", "Zum Starten tippen", "Toca para empezar")}"
+            else -> "${reschedPrefix}${I18n.tr("Натисніть для виконання", "Tap to start", "Kliknij, aby ćwiczyć", "Zum Starten tippen", "Toca para empezar")}"
         }
 
         mid.addView(TextView(context).apply {

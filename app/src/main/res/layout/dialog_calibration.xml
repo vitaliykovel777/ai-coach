@@ -16,7 +16,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:letterSpacing="0.06"
-            android:text="ПЕРШЕ ВИКОНАННЯ · ЗАМІР МАКСИМУМУ"
+            android:text="@string/cal_badge"
             android:textColor="@color/accent_primary"
             android:textSize="11sp"
             android:textStyle="bold" />
@@ -36,7 +36,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="Зробіть 1 комфортний підхід без перенавантаження та запишіть результат. Він зарахується на сьогодні і стане основою для розрахунку робочої норми."
+            android:text="@string/cal_hint"
             android:textColor="@color/text_secondary"
             android:textSize="12sp" />
 
@@ -55,7 +55,7 @@
                 android:id="@+id/cal_stopwatch_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Секундомір для заміру"
+                android:text="@string/cal_stopwatch_label"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
@@ -86,7 +86,7 @@
                     android:focusable="true"
                     android:gravity="center"
                     android:paddingVertical="10dp"
-                    android:text="Скинути"
+                    android:text="@string/workout_timer_reset"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -100,7 +100,7 @@
                     android:focusable="true"
                     android:gravity="center"
                     android:paddingVertical="10dp"
-                    android:text="Старт"
+                    android:text="@string/workout_timer_start"
                     android:textSize="13sp"
                     android:textStyle="bold" />
             </LinearLayout>

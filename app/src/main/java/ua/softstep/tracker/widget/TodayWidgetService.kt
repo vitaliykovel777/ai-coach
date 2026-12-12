@@ -8,6 +8,8 @@ import android.widget.RemoteViewsService
 import ua.softstep.tracker.R
 import ua.softstep.tracker.data.AppRepository
 import ua.softstep.tracker.data.TodayExerciseItem
+import ua.softstep.tracker.ui.I18n
+import ua.softstep.tracker.ui.LocaleManager
 import java.time.LocalDate
 
 class TodayWidgetService : RemoteViewsService() {
@@ -28,6 +30,7 @@ private class TodayWidgetFactory(private val context: Context) : RemoteViewsServ
     }
 
     private fun loadItems() {
+        LocaleManager.sync(context)
         val repo = AppRepository.getInstance(context)
         repo.reloadFromDisk()
         val summary = repo.getTodaySummary(LocalDate.now())
@@ -60,11 +63,12 @@ private class TodayWidgetFactory(private val context: Context) : RemoteViewsServ
             else -> "○"
         }
 
-        val nameDisplay = if (item.isOptional) "${item.exercise.name} (опц.)" else item.exercise.name
+        val optTag = I18n.tr("опц.", "opt.", "opc.", "opt.", "opc.")
+        val nameDisplay = if (item.isOptional) "${item.exercise.name} ($optTag)" else item.exercise.name
         val effWeight = entry.weightKg ?: item.exercise.weightKg
         val normDisplay = when {
-            item.exercise.needsCalibration && !isDone -> "Замір макс."
-            entry.isCalibration && isDone -> "Макс: ${entry.effectiveTarget} ${item.exercise.type.unitShortUa}"
+            item.exercise.needsCalibration && !isDone -> I18n.tr("Замір макс.", "Max test", "Test maks.", "Max-Test", "Test máx.")
+            entry.isCalibration && isDone -> "${I18n.tr("Макс", "Max", "Maks", "Max", "Máx")}: ${entry.effectiveTarget} ${item.exercise.type.unitShortUa}"
             else -> item.exercise.formatNormWithWeight(
                 entry.effectiveTarget,
                 entry.plannedSets,

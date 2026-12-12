@@ -22,11 +22,19 @@ import android.widget.Switch
 import android.widget.TextView
 import ua.softstep.tracker.R
 
-enum class ThemeMode(val code: String, val labelUa: String) {
-    DARK("DARK", "Темна"),
-    AMOLED("AMOLED", "AMOLED"),
-    LIGHT("LIGHT", "Світла"),
-    SYSTEM("SYSTEM", "Авто");
+enum class ThemeMode(val code: String) {
+    DARK("DARK"),
+    AMOLED("AMOLED"),
+    LIGHT("LIGHT"),
+    SYSTEM("SYSTEM");
+
+    val labelUa: String
+        get() = when (this) {
+            DARK -> I18n.tr("Темна", "Dark", "Ciemny", "Dunkel", "Oscuro")
+            AMOLED -> "AMOLED"
+            LIGHT -> I18n.tr("Світла", "Light", "Jasny", "Hell", "Claro")
+            SYSTEM -> I18n.tr("Авто", "Auto", "Auto", "Auto", "Auto")
+        }
 
     companion object {
         fun fromCode(code: String?): ThemeMode =
@@ -118,6 +126,15 @@ enum class AccentPalette(
         lightBorder = Color.parseColor("#BDD4C0"),
         lightOnAccent = Color.parseColor("#FFFFFF")
     );
+
+    fun localizedLabel(): String = when (this) {
+        MINT -> I18n.tr("М’ята", "Mint", "Mięta", "Minze", "Menta")
+        OCEAN -> I18n.tr("Океан", "Ocean", "Ocean", "Ozean", "Océano")
+        LAVENDER -> I18n.tr("Лаванда", "Lavender", "Lawenda", "Lavendel", "Lavanda")
+        TERRACOTTA -> I18n.tr("Теракота", "Terracotta", "Terakota", "Terrakotta", "Terracota")
+        AMBER -> I18n.tr("Бурштин", "Amber", "Bursztyn", "Bernstein", "Ámbar")
+        SAGE -> I18n.tr("Шавлія", "Sage", "Szałwia", "Salbei", "Salvia")
+    }
 
     companion object {
         fun fromCode(code: String?): AccentPalette =

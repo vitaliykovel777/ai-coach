@@ -13,7 +13,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Назва вправи"
+            android:text="@string/ed_name_label"
             android:textColor="@color/text_secondary"
             android:textSize="12sp" />
 
@@ -23,7 +23,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:background="@drawable/bg_input"
-            android:hint="Наприклад, Підтягування"
+            android:hint="@string/ed_name_hint"
             android:inputType="textCapSentences"
             android:padding="10dp"
             android:textColor="@color/text_primary"
@@ -33,7 +33,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="Коротка нотатка (необов’язково)"
+            android:text="@string/ed_note_label"
             android:textColor="@color/text_secondary"
             android:textSize="12sp" />
 
@@ -43,7 +43,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:background="@drawable/bg_input"
-            android:hint="Наприклад, пауза у верхній точці"
+            android:hint="@string/ed_note_hint"
             android:inputType="textCapSentences"
             android:padding="10dp"
             android:textColor="@color/text_primary"
@@ -53,7 +53,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="Тип вимірювання"
+            android:text="@string/ed_type_label"
             android:textColor="@color/text_secondary"
             android:textSize="12sp" />
 
@@ -77,7 +77,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Вправа активна"
+                android:text="@string/ed_enabled"
                 android:textColor="@color/text_primary"
                 android:textSize="14sp" />
         </LinearLayout>
@@ -86,7 +86,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="Основні дні тижня"
+            android:text="@string/ed_main_days"
             android:textColor="@color/text_secondary"
             android:textSize="12sp" />
 
@@ -101,7 +101,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="Опціональні дні (напр., субота)"
+            android:text="@string/ed_opt_days"
             android:textColor="@color/text_secondary"
             android:textSize="12sp" />
 
@@ -125,7 +125,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Нагадування"
+                android:text="@string/ed_reminder"
                 android:textColor="@color/text_primary"
                 android:textSize="14sp" />
 
@@ -151,7 +151,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:letterSpacing="0.05"
-            android:text="М’ЯКА ПРОГРЕСІЯ"
+            android:text="@string/ed_prog_header"
             android:textColor="@color/accent_primary"
             android:textSize="11sp"
             android:textStyle="bold" />
@@ -161,7 +161,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Заміряти максимум при першому виконанні"
+            android:text="@string/ed_calibration"
             android:textColor="@color/text_primary"
             android:textSize="13sp" />
 
@@ -170,7 +170,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="Першого разу додаток запитає ваш комфортний максимум, зарахує його за той день і автоматично розрахує робочу норму."
+            android:text="@string/ed_calibration_hint"
             android:textColor="@color/text_secondary"
             android:textSize="11sp" />
 
@@ -184,7 +184,7 @@
             android:focusable="true"
             android:paddingHorizontal="12dp"
             android:paddingVertical="7dp"
-            android:text="Запланувати новий замір максимуму"
+            android:text="@string/ed_recalibrate"
             android:textColor="@color/accent_primary"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -206,7 +206,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Комфортний макс."
+                    android:text="@string/ed_max_label"
                     android:textColor="@color/text_secondary"
                     android:textSize="11sp" />
 
@@ -232,7 +232,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Старт (% від макс.)"
+                    android:text="@string/ed_start_pct_label"
                     android:textColor="@color/text_secondary"
                     android:textSize="11sp" />
 
@@ -265,7 +265,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Або прямий старт"
+                    android:text="@string/ed_direct_start_label"
                     android:textColor="@color/text_secondary"
                     android:textSize="11sp" />
 
@@ -275,7 +275,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:background="@drawable/bg_input"
-                    android:hint="порожньо = за %"
+                    android:hint="@string/ed_direct_start_hint"
                     android:inputType="number"
                     android:padding="10dp"
                     android:textColor="@color/text_primary"
@@ -292,7 +292,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Кількість підходів"
+                    android:text="@string/ed_sets_label"
                     android:textColor="@color/text_secondary"
                     android:textSize="11sp" />
 
@@ -325,7 +325,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Крок збільшення (+)"
+                    android:text="@string/ed_step_label"
                     android:textColor="@color/text_secondary"
                     android:textSize="11sp" />
 
@@ -351,7 +351,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Успішних поспіль (N)"
+                    android:text="@string/ed_streak_label"
                     android:textColor="@color/text_secondary"
                     android:textSize="11sp" />
 
@@ -384,7 +384,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Зменшення в легкий день (%)"
+                    android:text="@string/ed_easy_pct_label"
                     android:textColor="@color/text_secondary"
                     android:textSize="11sp" />
 
@@ -410,7 +410,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Поточна робоча норма"
+                    android:text="@string/ed_current_target_label"
                     android:textColor="@color/text_secondary"
                     android:textSize="11sp" />
 
@@ -437,7 +437,7 @@
             android:focusable="true"
             android:paddingHorizontal="12dp"
             android:paddingVertical="7dp"
-            android:text="Перерахувати норму зі стартових параметрів"
+            android:text="@string/ed_recalc_btn"
             android:textColor="@color/accent_primary"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -448,7 +448,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
-            android:text="Спадні підходи (піраміда: 1-й найбільший)"
+            android:text="@string/ed_pyramid"
             android:textColor="@color/text_primary"
             android:textSize="13sp" />
 
@@ -468,7 +468,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Спад піраміди (%)"
+                    android:text="@string/ed_pyramid_drop"
                     android:textColor="@color/text_secondary"
                     android:textSize="11sp" />
 
@@ -494,7 +494,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Відпочинок (сек, 0=вимк)"
+                    android:text="@string/ed_rest_sec"
                     android:textColor="@color/text_secondary"
                     android:textSize="11sp" />
 
@@ -515,7 +515,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="Додаткова вага, кг (необов’язково — гантелі, гиря, рюкзак)"
+            android:text="@string/ed_weight_label"
             android:textColor="@color/text_secondary"
             android:textSize="11sp" />
 
@@ -525,7 +525,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:background="@drawable/bg_input"
-            android:hint="порожньо = власна вага"
+            android:hint="@string/ed_weight_hint"
             android:inputType="numberDecimal"
             android:padding="10dp"
             android:textColor="@color/text_primary"

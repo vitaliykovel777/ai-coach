@@ -47,12 +47,22 @@ class CalibrationDialog(
         tvName.text = exercise.name
         tvName.setTextColor(c.textPrimary)
         tvHint.setTextColor(c.textSecondary)
-        tvInputLabel.text = "Ваш комфортний максимум (${exercise.type.unitShortUa})"
+        tvInputLabel.text = I18n.tr(
+            "Ваш комфортний максимум (${exercise.type.unitShortUa})",
+            "Your comfortable max (${exercise.type.unitShortUa})",
+            "Twoje komfortowe maksimum (${exercise.type.unitShortUa})",
+            "Dein angenehmes Maximum (${exercise.type.unitShortUa})",
+            "Tu máximo cómodo (${exercise.type.unitShortUa})"
+        )
         tvInputLabel.setTextColor(c.textSecondary)
         etMax.background = ThemeManager.inputBg(context, c)
         etMax.setTextColor(c.textPrimary)
         etMax.setHintTextColor(c.textMuted)
-        etMax.hint = if (exercise.type.isTimed) "Наприклад, 45" else "Наприклад, 12"
+        etMax.hint = if (exercise.type.isTimed) {
+            I18n.tr("Наприклад, 45", "e.g. 45", "np. 45", "z. B. 45", "ej. 45")
+        } else {
+            I18n.tr("Наприклад, 12", "e.g. 12", "np. 12", "z. B. 12", "ej. 12")
+        }
         tvPreview.setTextColor(c.accent)
         tvError.setTextColor(c.missedAccent)
 
@@ -60,11 +70,22 @@ class CalibrationDialog(
             val v = etMax.text.toString().trim().toIntOrNull()
             if (v != null && v > 0) {
                 val nextTarget = Exercise.calculateStartTarget(v, exercise.startPercent, null)
-                tvPreview.text = "Сьогодні зарахується: ${exercise.formatValue(v)}\n" +
-                    "Робоча норма далі (${exercise.startPercent}%): ${exercise.formatNorm(nextTarget, exercise.sets)}"
+                tvPreview.text = I18n.tr(
+                    "Сьогодні зарахується: ${exercise.formatValue(v)}\nРобоча норма далі (${exercise.startPercent}%): ${exercise.formatNorm(nextTarget, exercise.sets)}",
+                    "Counted today: ${exercise.formatValue(v)}\nWorking target next (${exercise.startPercent}%): ${exercise.formatNorm(nextTarget, exercise.sets)}",
+                    "Zaliczono dziś: ${exercise.formatValue(v)}\nCel roboczy dalej (${exercise.startPercent}%): ${exercise.formatNorm(nextTarget, exercise.sets)}",
+                    "Heute gezählt: ${exercise.formatValue(v)}\nArbeitsziel danach (${exercise.startPercent}%): ${exercise.formatNorm(nextTarget, exercise.sets)}",
+                    "Contado hoy: ${exercise.formatValue(v)}\nMeta de trabajo (${exercise.startPercent}%): ${exercise.formatNorm(nextTarget, exercise.sets)}"
+                )
                 tvError.visibility = View.GONE
             } else {
-                tvPreview.text = "Введіть число, щоб побачити розрахунок робочої норми (${exercise.startPercent}% від максимуму)."
+                tvPreview.text = I18n.tr(
+                    "Введіть число, щоб побачити розрахунок робочої норми (${exercise.startPercent}% від максимуму).",
+                    "Enter a number to preview your working target (${exercise.startPercent}% of max).",
+                    "Wpisz liczbę, aby zobaczyć wyliczony cel roboczy (${exercise.startPercent}% maksimum).",
+                    "Gib eine Zahl ein, um dein Arbeitsziel (${exercise.startPercent}% vom Max) zu sehen.",
+                    "Introduce un número para ver tu meta de trabajo (${exercise.startPercent}% del máx.)."
+                )
             }
         }
 
@@ -109,9 +130,9 @@ class CalibrationDialog(
                 val s = totalSec % 60
                 tvSwDisplay.text = String.format(Locale.US, "%02d:%02d", m, s)
                 btnSwToggle.text = when {
-                    swRunning -> "Стоп"
-                    swAccumulatedMs > 0L -> "Продовжити"
-                    else -> "Старт"
+                    swRunning -> I18n.tr("Стоп", "Stop", "Stop", "Stopp", "Parar")
+                    swAccumulatedMs > 0L -> I18n.tr("Продовжити", "Resume", "Wznów", "Weiter", "Seguir")
+                    else -> I18n.tr("Старт", "Start", "Start", "Start", "Iniciar")
                 }
             }
 
@@ -154,8 +175,8 @@ class CalibrationDialog(
 
         val dialog = AlertDialog.Builder(context)
             .setView(view)
-            .setPositiveButton("Зарахувати", null)
-            .setNegativeButton("Скасувати", null)
+            .setPositiveButton(I18n.tr("Зарахувати", "Save max", "Zapisz", "Zählen", "Guardar"), null)
+            .setNegativeButton(I18n.tr("Скасувати", "Cancel", "Anuluj", "Abbrechen", "Cancelar"), null)
             .setOnDismissListener { stopStopwatch() }
             .create()
 
@@ -166,7 +187,13 @@ class CalibrationDialog(
                 stopStopwatch()
                 val raw = etMax.text.toString().trim().toIntOrNull()
                 if (raw == null || raw !in 1..10000) {
-                    tvError.text = "Введіть коректне число від 1 до 10000."
+                    tvError.text = I18n.tr(
+                        "Введіть коректне число від 1 до 10000.",
+                        "Enter a valid number from 1 to 10000.",
+                        "Wpisz poprawną liczbę od 1 do 10000.",
+                        "Gib eine gültige Zahl zwischen 1 und 10000 ein.",
+                        "Introduce un número válido entre 1 y 10000."
+                    )
                     tvError.visibility = View.VISIBLE
                     return@setOnClickListener
                 }

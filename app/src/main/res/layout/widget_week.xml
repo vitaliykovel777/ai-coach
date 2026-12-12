@@ -22,7 +22,7 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="Тиждень"
+            android:text="@string/week_widget_name"
             android:textColor="@color/text_primary"
             android:textSize="13sp"
             android:textStyle="bold" />
@@ -33,7 +33,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="0 з 0 дн."
+            android:text="0 / 0"
             android:textColor="@color/accent_primary"
             android:textSize="12sp"
             android:textStyle="bold" />

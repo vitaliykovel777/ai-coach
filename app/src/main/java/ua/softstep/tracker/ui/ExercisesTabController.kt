@@ -37,7 +37,13 @@ class ExercisesTabController(
                         repository.saveExercise(newExercise)
                         onPlanChanged()
                         render()
-                        Toast.makeText(context, "Додано «${newExercise.name}»", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, I18n.tr(
+                            "Додано «${newExercise.name}»",
+                            "Added «${newExercise.name}»",
+                            "Dodano «${newExercise.name}»",
+                            "Hinzugefügt: «${newExercise.name}»",
+                            "Añadido «${newExercise.name}»"
+                        ), Toast.LENGTH_SHORT).show()
                     }
                 ).show()
             }.show()
@@ -51,7 +57,13 @@ class ExercisesTabController(
                     repository.saveExercise(newExercise)
                     onPlanChanged()
                     render()
-                    Toast.makeText(context, "Додано «${newExercise.name}»", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, I18n.tr(
+                            "Додано «${newExercise.name}»",
+                            "Added «${newExercise.name}»",
+                            "Dodano «${newExercise.name}»",
+                            "Hinzugefügt: «${newExercise.name}»",
+                            "Añadido «${newExercise.name}»"
+                        ), Toast.LENGTH_SHORT).show()
                 }
             ).show()
         }
@@ -73,7 +85,13 @@ class ExercisesTabController(
 
         if (exercises.isEmpty()) {
             listContainer.addView(TextView(context).apply {
-                text = "Список вправ порожній. Натисніть «+ Додати», оберіть із «Шаблони» або імпортуйте план у Налаштуваннях."
+                text = I18n.tr(
+                    "Список вправ порожній. Натисніть «+ Додати», оберіть із «Шаблони» або імпортуйте план у Налаштуваннях.",
+                    "Exercise list is empty. Tap «+ Add», pick from «Templates», or import a plan in Settings.",
+                    "Lista ćwiczeń jest pusta. Kliknij «+ Dodaj», wybierz z «Szablonów» lub zaimportuj plan w Ustawieniach.",
+                    "Übungsliste ist leer. Tippe auf «+ Hinzufügen», wähle aus «Vorlagen» oder importiere einen Plan in den Einstellungen.",
+                    "La lista está vacía. Toca «+ Añadir», elige de «Plantillas» o importa un plan en Ajustes."
+                )
                 textSize = 13f
                 setTextColor(c.textSecondary)
                 setPadding(UiHelpers.dp(context, 4), UiHelpers.dp(context, 12), 0, 0)
@@ -107,13 +125,25 @@ class ExercisesTabController(
                         repository.saveExercise(updated)
                         onPlanChanged()
                         render()
-                        Toast.makeText(context, "Оновлено «${updated.name}»", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, I18n.tr(
+                            "Оновлено «${updated.name}»",
+                            "Updated «${updated.name}»",
+                            "Zaktualizowano «${updated.name}»",
+                            "Aktualisiert: «${updated.name}»",
+                            "Actualizado «${updated.name}»"
+                        ), Toast.LENGTH_SHORT).show()
                     },
                     onDelete = { toDelete ->
                         repository.deleteExercise(toDelete.id)
                         onPlanChanged()
                         render()
-                        Toast.makeText(context, "Видалено «${toDelete.name}»", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, I18n.tr(
+                            "Видалено «${toDelete.name}»",
+                            "Deleted «${toDelete.name}»",
+                            "Usunięto «${toDelete.name}»",
+                            "Gelöscht: «${toDelete.name}»",
+                            "Eliminado «${toDelete.name}»"
+                        ), Toast.LENGTH_SHORT).show()
                     }
                 ).show()
             }
@@ -137,7 +167,9 @@ class ExercisesTabController(
         })
 
         val scheduleStr = DayNamesUa.formatDaysCompact(ex.days, ex.optionalDays)
-        val timeStr = if (ex.reminderEnabled) " · ⏰ ${ex.reminderTime}" else " · без нагадувань"
+        val timeStr = if (ex.reminderEnabled) " · ⏰ ${ex.reminderTime}" else I18n.tr(
+            " · без нагадувань", " · no reminders", " · bez przypomnień", " · ohne Erinnerungen", " · sin recordatorios"
+        )
         titleCol.addView(TextView(context).apply {
             text = "$scheduleStr$timeStr"
             textSize = 12f
@@ -168,14 +200,38 @@ class ExercisesTabController(
         }
 
         val extraMeta = buildList {
-            if (ex.pyramidEnabled) add("піраміда −${ex.pyramidDropPercent}%")
-            if (ex.restSeconds > 0) add("відп. ${ex.restSeconds}с")
+            if (ex.pyramidEnabled) add(I18n.tr(
+                "піраміда −${ex.pyramidDropPercent}%",
+                "pyramid −${ex.pyramidDropPercent}%",
+                "piramida −${ex.pyramidDropPercent}%",
+                "Pyramide −${ex.pyramidDropPercent}%",
+                "pirámide −${ex.pyramidDropPercent}%"
+            ))
+            if (ex.restSeconds > 0) add(I18n.tr(
+                "відп. ${ex.restSeconds}с",
+                "rest ${ex.restSeconds}s",
+                "przerwa ${ex.restSeconds}s",
+                "Pause ${ex.restSeconds}s",
+                "desc. ${ex.restSeconds}s"
+            ))
         }.joinToString(" · ")
         val suffix = if (extraMeta.isNotEmpty()) "  ·  $extraMeta" else ""
         val statsLine = if (ex.needsCalibration) {
-            "Очікує замір макс. · старт ${ex.startPercent}% · ${ex.sets} підх.$suffix"
+            I18n.tr(
+                "Очікує замір макс. · старт ${ex.startPercent}% · ${ex.sets} підх.$suffix",
+                "Needs max test · start ${ex.startPercent}% · ${ex.sets} sets$suffix",
+                "Wymaga testu maks. · start ${ex.startPercent}% · ${ex.sets} serii$suffix",
+                "Max-Test offen · Start ${ex.startPercent}% · ${ex.sets} Sätze$suffix",
+                "Pendiente test máx. · inicio ${ex.startPercent}% · ${ex.sets} series$suffix"
+            )
         } else {
-            "Норма: ${ex.formatNorm()}  ·  Макс: ${ex.comfortableMax}  ·  +${ex.progressionStep} після ${ex.successStreakToProgress}$suffix"
+            I18n.tr(
+                "Норма: ${ex.formatNorm()}  ·  Макс: ${ex.comfortableMax}  ·  +${ex.progressionStep} після ${ex.successStreakToProgress}$suffix",
+                "Target: ${ex.formatNorm()}  ·  Max: ${ex.comfortableMax}  ·  +${ex.progressionStep} after ${ex.successStreakToProgress}$suffix",
+                "Cel: ${ex.formatNorm()}  ·  Maks: ${ex.comfortableMax}  ·  +${ex.progressionStep} po ${ex.successStreakToProgress}$suffix",
+                "Ziel: ${ex.formatNorm()}  ·  Max: ${ex.comfortableMax}  ·  +${ex.progressionStep} nach ${ex.successStreakToProgress}$suffix",
+                "Meta: ${ex.formatNorm()}  ·  Máx: ${ex.comfortableMax}  ·  +${ex.progressionStep} tras ${ex.successStreakToProgress}$suffix"
+            )
         }
         card.addView(TextView(context).apply {
             text = statsLine

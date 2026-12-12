@@ -11,6 +11,8 @@ import android.content.pm.PackageManager
 import android.os.Build
 import ua.softstep.tracker.R
 import ua.softstep.tracker.model.Exercise
+import ua.softstep.tracker.ui.I18n
+import ua.softstep.tracker.ui.LocaleManager
 import ua.softstep.tracker.ui.MainActivity
 
 object NotificationHelper {
@@ -100,6 +102,7 @@ object NotificationHelper {
 
     fun showExerciseReminder(context: Context, exercise: Exercise, isOptionalToday: Boolean) {
         if (!hasNotificationPermission(context)) return
+        LocaleManager.sync(context)
         ensureChannel(context)
 
         val openIntent = Intent(context, MainActivity::class.java).apply {
@@ -114,16 +117,21 @@ object NotificationHelper {
             piFlags
         )
 
-        val title = if (isOptionalToday) {
-            "${exercise.name} (опціонально)"
-        } else {
-            exercise.name
-        }
-        val normText = exercise.formatNorm()
+        val optWord = I18n.tr("опціонально", "optional", "opcjonalnie", "optional", "opcional")
+        val title = if (isOptionalToday) "${exercise.name} ($optWord)" else exercise.name
+        val normText = exercise.formatNormWithWeight()
+        val todayPrefix = I18n.tr("Сьогодні", "Today", "Dziś", "Heute", "Hoy")
+        val calmTail = I18n.tr(
+            "Спокійний темп без поспіху.",
+            "Steady pace, no rush.",
+            "Spokojne tempo bez pośpiechu.",
+            "Ruhiges Tempo ohne Eile.",
+            "Ritmo tranquilo sin prisa."
+        )
         val body = if (exercise.note.isNotBlank()) {
-            "Сьогодні: $normText · ${exercise.note}"
+            "$todayPrefix: $normText · ${exercise.note}"
         } else {
-            "Сьогодні: $normText. Спокійний темп без поспіху."
+            "$todayPrefix: $normText. $calmTail"
         }
 
         val notification = Notification.Builder(context, CHANNEL_ID)
@@ -141,6 +149,7 @@ object NotificationHelper {
 
     fun showTestNotification(context: Context) {
         if (!hasNotificationPermission(context)) return
+        LocaleManager.sync(context)
         ensureChannel(context)
 
         val openIntent = Intent(context, MainActivity::class.java).apply {
@@ -156,8 +165,24 @@ object NotificationHelper {
 
         val notification = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("AI Тренер — перевірка сповіщень")
-            .setContentText("Нагадування працюють коректно. Гарного й спокійного тренування!")
+            .setContentTitle(
+                I18n.tr(
+                    "AI Тренер — перевірка сповіщень",
+                    "AI Coach — notification test",
+                    "AI Trener — test powiadomień",
+                    "AI Trainer — Benachrichtigungstest",
+                    "AI Entrenador — prueba de avisos"
+                )
+            )
+            .setContentText(
+                I18n.tr(
+                    "Нагадування працюють коректно. Гарного й спокійного тренування!",
+                    "Reminders are working properly. Have a calm and great workout!",
+                    "Przypomnienia działają poprawnie. Udanego i spokojnego treningu!",
+                    "Erinnerungen funktionieren einwandfrei. Viel Spaß beim ruhigen Training!",
+                    "Los recordatorios funcionan bien. ¡Buen y tranquilo entrenamiento!"
+                )
+            )
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
             .build()

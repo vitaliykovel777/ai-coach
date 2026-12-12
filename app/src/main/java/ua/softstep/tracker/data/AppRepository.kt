@@ -3,6 +3,8 @@ package ua.softstep.tracker.data
 import android.content.Context
 import ua.softstep.tracker.health.HealthConnectSync
 import ua.softstep.tracker.model.*
+import ua.softstep.tracker.ui.I18n
+import ua.softstep.tracker.ui.LocaleManager
 import java.io.File
 import java.time.LocalDate
 
@@ -242,9 +244,21 @@ class AppRepository private constructor(private val appContext: Context) {
         )
         saveLocked(data.copy(history = updatedHistory))
         val msg = if (trimmed.isNotEmpty()) {
-            "День пропущено ($trimmed) — без штрафів і без втрати прогресії"
+            I18n.tr(
+                "День пропущено ($trimmed) — без штрафів і без втрати прогресії",
+                "Day skipped ($trimmed) — no penalty, progression kept",
+                "Dzień pominięty ($trimmed) — bez kar, progresja zachowana",
+                "Tag übersprungen ($trimmed) — ohne Verlust der Progression",
+                "Día omitido ($trimmed) — sin penalización"
+            )
         } else {
-            "День пропущено — відпочивайте без штрафів і втрати прогресії"
+            I18n.tr(
+                "День пропущено — відпочивайте без штрафів і втрати прогресії",
+                "Day skipped — rest well without penalty",
+                "Dzień pominięty — odpocznij bez kar",
+                "Tag übersprungen — erhole dich ohne Abzüge",
+                "Día omitido — descansa sin penalización"
+            )
         }
         ActionFeedback(msg)
     }
@@ -263,7 +277,15 @@ class AppRepository private constructor(private val appContext: Context) {
             updatedHistory[dateKey] = updatedRec
         }
         saveLocked(data.copy(history = updatedHistory))
-        ActionFeedback("День відновлено — можна тренуватися")
+        ActionFeedback(
+            I18n.tr(
+                "День відновлено — можна тренуватися",
+                "Day restored — ready to train",
+                "Dzień przywrócony — gotowe do treningu",
+                "Tag wiederhergestellt — bereit fürs Training",
+                "Día restaurado — listo para entrenar"
+            )
+        )
     }
 
     fun startPause(
@@ -286,7 +308,16 @@ class AppRepository private constructor(private val appContext: Context) {
             )
         )
         val reasonPart = if (trimmed.isNotEmpty()) " ($trimmed)" else ""
-        ActionFeedback("Пауза на $safeDays дн.$reasonPart активна до ${DayNamesUa.formatDateFull(untilDate)}")
+        val untilStr = DayNamesUa.formatDateFull(untilDate)
+        ActionFeedback(
+            I18n.tr(
+                "Пауза на $safeDays дн.$reasonPart активна до $untilStr",
+                "Pause for $safeDays d.$reasonPart active until $untilStr",
+                "Przerwa na $safeDays dni$reasonPart aktywna do $untilStr",
+                "Pause für $safeDays Tage$reasonPart aktiv bis $untilStr",
+                "Pausa de $safeDays días$reasonPart activa hasta $untilStr"
+            )
+        )
     }
 
     fun stopPause(today: LocalDate = LocalDate.now()): ActionFeedback = synchronized(lock) {
@@ -300,7 +331,15 @@ class AppRepository private constructor(private val appContext: Context) {
                 pauseReason = ""
             )
         )
-        ActionFeedback("Паузу завершено — з поверненням до м’яких тренувань!")
+        ActionFeedback(
+            I18n.tr(
+                "Паузу завершено — з поверненням до м’яких тренувань!",
+                "Pause ended — welcome back to gentle training!",
+                "Przerwa zakończona — witamy z powrotem!",
+                "Pause beendet — willkommen zurück beim Training!",
+                "Pausa terminada — ¡bienvenido de vuelta!"
+            )
+        )
     }
 
     private fun archiveElapsedPauseDaysLocked(data: AppData, beforeDate: LocalDate): Map<String, DayRecord> {
@@ -414,7 +453,16 @@ class AppRepository private constructor(private val appContext: Context) {
                 deloadPercent = pct
             )
         )
-        ActionFeedback("Тиждень відновлення (Deload −$pct%) активний до ${DayNamesUa.formatDateFull(untilDate)}")
+        val untilStr = DayNamesUa.formatDateFull(untilDate)
+        ActionFeedback(
+            I18n.tr(
+                "Тиждень відновлення (Deload −$pct%) активний до $untilStr",
+                "Deload recovery week (−$pct%) active until $untilStr",
+                "Tydzień regeneracji (Deload −$pct%) aktywny do $untilStr",
+                "Deload-Woche (−$pct%) aktiv bis $untilStr",
+                "Semana de descarga (Deload −$pct%) activa hasta $untilStr"
+            )
+        )
     }
 
     fun stopDeloadWeek(today: LocalDate = LocalDate.now()): ActionFeedback = synchronized(lock) {
@@ -435,7 +483,15 @@ class AppRepository private constructor(private val appContext: Context) {
             updatedHistory[dateKey] = todayRec.copy(entries = newEntries)
         }
         saveLocked(data.copy(history = updatedHistory, deloadUntilDate = null))
-        ActionFeedback("Тиждень відновлення завершено — повернуто звичайні норми")
+        ActionFeedback(
+            I18n.tr(
+                "Тиждень відновлення завершено — повернуто звичайні норми",
+                "Deload week ended — normal targets restored",
+                "Tydzień Deload zakończony — przywrócono normalne cele",
+                "Deload-Woche beendet — normale Ziele wiederhergestellt",
+                "Semana Deload terminada — metas normales restauradas"
+            )
+        )
     }
 
     fun postponeExerciseToTomorrow(
@@ -450,7 +506,15 @@ class AppRepository private constructor(private val appContext: Context) {
         val todayRec = data.history[dateKey] ?: DayRecord(date = dateKey)
         val existingToday = todayRec.entries[exerciseId]
         if (existingToday?.isCompleted == true) {
-            return ActionFeedback("«${ex.name}» вже виконано сьогодні")
+            return ActionFeedback(
+                I18n.tr(
+                    "«${ex.name}» вже виконано сьогодні",
+                    "“${ex.name}” is already completed today",
+                    "„${ex.name}” zostało już dziś wykonane",
+                    "„${ex.name}“ wurde heute bereits abgeschlossen",
+                    "«${ex.name}» ya está completado hoy"
+                )
+            )
         }
 
         val updatedTodayEntries = todayRec.entries.toMutableMap().apply { remove(exerciseId) }
@@ -471,7 +535,15 @@ class AppRepository private constructor(private val appContext: Context) {
         updatedHistory[tomorrowKey] = updatedTomorrow
 
         saveLocked(data.copy(history = updatedHistory))
-        ActionFeedback("«${ex.name}» перенесено на завтра без пропуску ✓")
+        ActionFeedback(
+            I18n.tr(
+                "«${ex.name}» перенесено на завтра без пропуску ✓",
+                "“${ex.name}” moved to tomorrow without penalty ✓",
+                "„${ex.name}” przeniesiono na jutro bez pominięcia ✓",
+                "„${ex.name}“ auf morgen verschoben ✓",
+                "«${ex.name}» movido a mañana sin penalización ✓"
+            )
+        )
     }
 
     fun setExerciseSessionNote(
@@ -607,9 +679,14 @@ class AppRepository private constructor(private val appContext: Context) {
         val nowComplete = entry.isCompleted
         if (nowComplete && !entry.progressionApplied) {
             if (entry.isDeload) {
-                // Recovery week: keep streak intact without advancing or resetting
                 entry = entry.copy(progressionApplied = false)
-                feedbackMessage = "«${ex.name}» виконано в тижні відновлення (Deload)"
+                feedbackMessage = I18n.tr(
+                    "«${ex.name}» виконано в тижні відновлення (Deload)",
+                    "“${ex.name}” completed in Deload week",
+                    "„${ex.name}” wykonane w tygodniu Deload",
+                    "„${ex.name}“ in der Deload-Woche abgeschlossen",
+                    "«${ex.name}» completado en semana Deload"
+                )
             } else if (!entry.isEasyDay) {
                 val prevTarget = ex.currentTarget
                 val prevStreak = ex.consecutiveSuccesses
@@ -626,7 +703,13 @@ class AppRepository private constructor(private val appContext: Context) {
                         preCompletionStreak = prevStreak,
                         upgradedToTarget = upgradedTarget
                     )
-                    feedbackMessage = "Прогресія «${ex.name}»: наступна норма ${ex.formatValue(upgradedTarget)} (+${ex.progressionStep})"
+                    feedbackMessage = I18n.tr(
+                        "Прогресія «${ex.name}»: наступна норма ${ex.formatValue(upgradedTarget)} (+${ex.progressionStep})",
+                        "Progression “${ex.name}”: next target ${ex.formatValue(upgradedTarget)} (+${ex.progressionStep})",
+                        "Progresja „${ex.name}”: następny cel ${ex.formatValue(upgradedTarget)} (+${ex.progressionStep})",
+                        "Steigerung „${ex.name}“: nächstes Ziel ${ex.formatValue(upgradedTarget)} (+${ex.progressionStep})",
+                        "Progresión «${ex.name}»: próxima meta ${ex.formatValue(upgradedTarget)} (+${ex.progressionStep})"
+                    )
                 } else {
                     ex = ex.copy(consecutiveSuccesses = nextStreak)
                     entry = entry.copy(
@@ -635,13 +718,24 @@ class AppRepository private constructor(private val appContext: Context) {
                         preCompletionStreak = prevStreak,
                         upgradedToTarget = null
                     )
-                    feedbackMessage = "«${ex.name}» виконано ($nextStreak/${ex.successStreakToProgress} до збільшення)"
+                    feedbackMessage = I18n.tr(
+                        "«${ex.name}» виконано ($nextStreak/${ex.successStreakToProgress} до збільшення)",
+                        "“${ex.name}” done ($nextStreak/${ex.successStreakToProgress} toward step up)",
+                        "„${ex.name}” wykonane ($nextStreak/${ex.successStreakToProgress} do zwiększenia)",
+                        "„${ex.name}“ erledigt ($nextStreak/${ex.successStreakToProgress} bis Steigerung)",
+                        "«${ex.name}» completado ($nextStreak/${ex.successStreakToProgress} para subir)"
+                    )
                 }
             } else {
-                // Completed in Easy Day / Rollback mode: streak remains 0, no penalty
                 ex = ex.copy(consecutiveSuccesses = 0)
                 entry = entry.copy(progressionApplied = false)
-                feedbackMessage = "«${ex.name}» виконано в м’якому режимі без штрафів"
+                feedbackMessage = I18n.tr(
+                    "«${ex.name}» виконано в м’якому режимі без штрафів",
+                    "“${ex.name}” completed in easy mode without penalty",
+                    "„${ex.name}” wykonane w trybie lekkim bez kar",
+                    "„${ex.name}“ im leichten Modus erledigt",
+                    "«${ex.name}» completado en modo suave sin penalización"
+                )
             }
         } else if (!nowComplete && entry.progressionApplied) {
             // User unchecked sets on the same day -> cleanly revert progression state
@@ -745,7 +839,13 @@ class AppRepository private constructor(private val appContext: Context) {
         saveLocked(data.copy(exercises = updatedExercises, history = updatedHistory))
         HealthConnectSync.syncCompletedExercise(appContext, newEx, calEntry, date)
         ActionFeedback(
-            "Замір «${newEx.name}» (${newEx.formatValue(safeMax)}) зараховано! З наступного разу: ${newEx.formatNorm(nextTarget, newEx.sets)}"
+            I18n.tr(
+                "Замір «${newEx.name}» (${newEx.formatValue(safeMax)}) зараховано! З наступного разу: ${newEx.formatNorm(nextTarget, newEx.sets)}",
+                "Max test «${newEx.name}» (${newEx.formatValue(safeMax)}) saved! Next target: ${newEx.formatNorm(nextTarget, newEx.sets)}",
+                "Test maks. «${newEx.name}» (${newEx.formatValue(safeMax)}) zapisany! Następny cel: ${newEx.formatNorm(nextTarget, newEx.sets)}",
+                "Max-Test «${newEx.name}» (${newEx.formatValue(safeMax)}) gespeichert! Nächstes Ziel: ${newEx.formatNorm(nextTarget, newEx.sets)}",
+                "Test máx. «${newEx.name}» (${newEx.formatValue(safeMax)}) guardado. Próxima meta: ${newEx.formatNorm(nextTarget, newEx.sets)}"
+            )
         )
     }
 
@@ -785,7 +885,13 @@ class AppRepository private constructor(private val appContext: Context) {
 
         saveLocked(data.copy(exercises = updatedExercises, history = updatedHistory))
         HealthConnectSync.deleteSyncedExercise(appContext, exerciseId, date)
-        ActionFeedback("Замір скасовано — можна записати максимум заново")
+        ActionFeedback(I18n.tr(
+            "Замір скасовано — можна записати максимум заново",
+            "Max test undone — you can measure again",
+            "Test cofnięty — możesz zmierzyć ponownie",
+            "Max-Test rückgängig — du kannst neu messen",
+            "Test deshecho — puedes medir de nuevo"
+        ))
     }
 
     /**
@@ -808,7 +914,13 @@ class AppRepository private constructor(private val appContext: Context) {
         val currentRecord = data.history[dateKey] ?: DayRecord(date = dateKey)
         val existingEntry = currentRecord.entries[exerciseId]
         if (existingEntry?.isCalibration == true || ex.needsCalibration) {
-            return ActionFeedback("Для заміру максимуму режим відкату не потрібен")
+            return ActionFeedback(I18n.tr(
+                "Для заміру максимуму режим відкату не потрібен",
+                "Rollback is not needed for a max test",
+                "Cofnięcie nie jest potrzebne dla testu maks.",
+                "Rücksetzung ist beim Max-Test nicht nötig",
+                "No hace falta reducir en el test máximo"
+            ))
         }
 
         val baseTarget = existingEntry?.normalTarget ?: ex.currentTarget
@@ -897,9 +1009,21 @@ class AppRepository private constructor(private val appContext: Context) {
         saveLocked(data.copy(exercises = updatedExercises, history = updatedHistory))
 
         val msg = if (updatedEntry.isEasyDay) {
-            "М’який режим для «${ex.name}»: норма сьогодні ${ex.formatValue(updatedEntry.effectiveTarget)}, серія скинута без штрафів"
+            I18n.tr(
+                "М’який режим для «${ex.name}»: норма сьогодні ${ex.formatValue(updatedEntry.effectiveTarget)}, серія скинута без штрафів",
+                "Easy mode for «${ex.name}»: today's target ${ex.formatValue(updatedEntry.effectiveTarget)}, streak reset with no penalties",
+                "Tryb lekki dla «${ex.name}»: cel na dziś ${ex.formatValue(updatedEntry.effectiveTarget)}, seria zresetowana bez kar",
+                "Leichter Modus für «${ex.name}»: heutiges Ziel ${ex.formatValue(updatedEntry.effectiveTarget)}, Serie ohne Strafen zurückgesetzt",
+                "Modo suave para «${ex.name}»: meta hoy ${ex.formatValue(updatedEntry.effectiveTarget)}, racha reiniciada sin penalización"
+            )
         } else {
-            "Повернуто звичайну норму для «${ex.name}»"
+            I18n.tr(
+                "Повернуто звичайну норму для «${ex.name}»",
+                "Restored regular target for «${ex.name}»",
+                "Przywrócono zwykły cel dla «${ex.name}»",
+                "Normales Ziel für «${ex.name}» wiederhergestellt",
+                "Meta normal restaurada para «${ex.name}»"
+            )
         }
         ActionFeedback(msg)
     }
@@ -1037,9 +1161,21 @@ class AppRepository private constructor(private val appContext: Context) {
                 val updatedHistory = data.history.toMutableMap()
                 updatedHistory[dateKey] = currentRecord.copy(globalEasyDay = false, entries = updatedEntries)
                 saveLocked(data.copy(exercises = updatedExercises, history = updatedHistory))
-                return ActionFeedback("Звичайні норми на сьогодні відновлено")
+                return ActionFeedback(I18n.tr(
+                    "Звичайні норми на сьогодні відновлено",
+                    "Regular targets restored for today",
+                    "Zwykłe cele na dziś przywrócone",
+                    "Normale Ziele für heute wiederhergestellt",
+                    "Metas normales restauradas para hoy"
+                ))
             }
-            return ActionFeedback("Усі вправи на сьогодні вже виконано — легкий режим діє лише для невиконаних")
+            return ActionFeedback(I18n.tr(
+                "Усі вправи на сьогодні вже виконано — легкий режим діє лише для невиконаних",
+                "All exercises today are already done — easy mode applies only to remaining ones",
+                "Wszystkie ćwiczenia na dziś są już wykonane — tryb lekki działa tylko dla pozostałych",
+                "Alle heutigen Übungen sind schon erledigt — leichter Modus gilt nur für offene",
+                "Todos los ejercicios de hoy ya están hechos — el modo suave solo aplica a pendientes"
+            ))
         }
 
         val updatedHistory = data.history.toMutableMap()
@@ -1054,9 +1190,21 @@ class AppRepository private constructor(private val appContext: Context) {
 
         saveLocked(data.copy(exercises = updatedExercises, history = updatedHistory))
         val msg = if (newGlobalEasy) {
-            "Увімкнено «Легкий день»: норми невиконаних вправ пом’якшено"
+            I18n.tr(
+                "Увімкнено «Легкий день»: норми невиконаних вправ пом’якшено",
+                "«Easy day» enabled: remaining targets softened",
+                "Włączono «Lekki dzień»: cele pozostałych ćwiczeń złagodzone",
+                "«Leichter Tag» aktiv: offene Ziele sanft reduziert",
+                "«Día suave» activado: metas pendientes reducidas"
+            )
         } else {
-            "Режим «Легкий день» вимкнено — звичайні норми повернено"
+            I18n.tr(
+                "Режим «Легкий день» вимкнено — звичайні норми повернено",
+                "«Easy day» disabled — regular targets restored",
+                "Tryb «Lekki dzień» wyłączony — przywrócono zwykłe cele",
+                "«Leichter Tag» deaktiviert — normale Ziele wiederhergestellt",
+                "«Día suave» desactivado — metas normales restauradas"
+            )
         }
         ActionFeedback(msg)
     }
@@ -1113,9 +1261,9 @@ class AppRepository private constructor(private val appContext: Context) {
         updatedHistory[dateKey] = record.copy(entries = updatedEntries)
         saveLocked(data.copy(history = updatedHistory))
         val msg = when (rating) {
-            "EASY" -> "Позначено «Легко» — чудовий запас сил"
-            "COMFORTABLE" -> "Позначено «Комфортно» — оптимальна м’яка зона"
-            "HARD" -> "Позначено «Важко»"
+            "EASY" -> I18n.tr("Позначено «Легко» — чудовий запас сил", "Marked Easy — great reserve", "Oznaczono Łatwo — świetny zapas sił", "Als Leicht markiert — gute Reserve", "Marcado Fácil — buena reserva")
+            "COMFORTABLE" -> I18n.tr("Позначено «Комфортно» — оптимальна м’яка зона", "Marked Comfortable — optimal gentle zone", "Oznaczono Komfortowo — optymalna strefa", "Als Angenehm markiert — optimale Zone", "Marcado Cómodo — zona óptima")
+            "HARD" -> I18n.tr("Позначено «Важко»", "Marked Hard", "Oznaczono Ciężko", "Als Schwer markiert", "Marcado Difícil")
             else -> null
         }
         ActionFeedback(msg)

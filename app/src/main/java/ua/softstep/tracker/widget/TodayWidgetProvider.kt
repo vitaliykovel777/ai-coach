@@ -16,6 +16,8 @@ import ua.softstep.tracker.R
 import ua.softstep.tracker.data.AppRepository
 import ua.softstep.tracker.model.DayNamesUa
 import ua.softstep.tracker.notification.ReminderScheduler
+import ua.softstep.tracker.ui.I18n
+import ua.softstep.tracker.ui.LocaleManager
 import ua.softstep.tracker.ui.MainActivity
 import java.time.LocalDate
 
@@ -70,6 +72,7 @@ class TodayWidgetProvider : AppWidgetProvider() {
             appWidgetManager: AppWidgetManager,
             appWidgetId: Int
         ) {
+            LocaleManager.sync(context)
             val repo = AppRepository.getInstance(context)
             repo.reloadFromDisk()
             val today = LocalDate.now()
@@ -96,28 +99,80 @@ class TodayWidgetProvider : AppWidgetProvider() {
                 }
             }
             val progressText = when {
-                !hasExercises ->
-                    "Додайте першу вправу у додатку"
-                summary.isPausedToday ->
-                    "Пауза до ${pauseUntilLabel ?: summary.pauseUntilDate}"
-                summary.isSkippedToday ->
-                    "День пропущено (пауза)"
-                summary.totalRequiredCount == 0 && summary.optionalItems.isEmpty() ->
-                    "День відпочинку"
-                summary.totalRequiredCount == 0 ->
-                    "Лише опціональні вправи (${summary.completedOptionalCount}/${summary.optionalItems.size})"
-                summary.isDeloadActive ->
-                    "Deload · ${summary.completedRequiredCount} з ${summary.totalRequiredCount}"
-                summary.globalEasyDay ->
-                    "Легкий день · ${summary.completedRequiredCount} з ${summary.totalRequiredCount}"
-                else ->
-                    "Виконано: ${summary.completedRequiredCount} з ${summary.totalRequiredCount}"
+                !hasExercises -> I18n.tr(
+                    "Додайте першу вправу у додатку",
+                    "Add your first exercise in the app",
+                    "Dodaj pierwsze ćwiczenie w aplikacji",
+                    "Erste Übung in der App hinzufügen",
+                    "Añade tu primer ejercicio en la app"
+                )
+                summary.isPausedToday -> I18n.tr(
+                    "Пауза до ${pauseUntilLabel ?: summary.pauseUntilDate}",
+                    "Paused until ${pauseUntilLabel ?: summary.pauseUntilDate}",
+                    "Pauza do ${pauseUntilLabel ?: summary.pauseUntilDate}",
+                    "Pause bis ${pauseUntilLabel ?: summary.pauseUntilDate}",
+                    "Pausa hasta ${pauseUntilLabel ?: summary.pauseUntilDate}"
+                )
+                summary.isSkippedToday -> I18n.tr(
+                    "День пропущено (пауза)", "Day skipped (paused)", "Dzień pominięty (pauza)", "Tag übersprungen (Pause)", "Día omitido (pausa)"
+                )
+                summary.totalRequiredCount == 0 && summary.optionalItems.isEmpty() -> I18n.tr(
+                    "День відпочинку", "Rest day", "Dzień odpoczynku", "Ruhetag", "Día de descanso"
+                )
+                summary.totalRequiredCount == 0 -> I18n.tr(
+                    "Лише опціональні вправи (${summary.completedOptionalCount}/${summary.optionalItems.size})",
+                    "Optional only (${summary.completedOptionalCount}/${summary.optionalItems.size})",
+                    "Tylko opcjonalne (${summary.completedOptionalCount}/${summary.optionalItems.size})",
+                    "Nur optionale (${summary.completedOptionalCount}/${summary.optionalItems.size})",
+                    "Solo opcionales (${summary.completedOptionalCount}/${summary.optionalItems.size})"
+                )
+                summary.isDeloadActive -> I18n.tr(
+                    "Deload · ${summary.completedRequiredCount} з ${summary.totalRequiredCount}",
+                    "Deload · ${summary.completedRequiredCount} of ${summary.totalRequiredCount}",
+                    "Deload · ${summary.completedRequiredCount} z ${summary.totalRequiredCount}",
+                    "Deload · ${summary.completedRequiredCount} von ${summary.totalRequiredCount}",
+                    "Deload · ${summary.completedRequiredCount} de ${summary.totalRequiredCount}"
+                )
+                summary.globalEasyDay -> I18n.tr(
+                    "Легкий день · ${summary.completedRequiredCount} з ${summary.totalRequiredCount}",
+                    "Easy day · ${summary.completedRequiredCount} of ${summary.totalRequiredCount}",
+                    "Lekki dzień · ${summary.completedRequiredCount} z ${summary.totalRequiredCount}",
+                    "Leichter Tag · ${summary.completedRequiredCount} von ${summary.totalRequiredCount}",
+                    "Día suave · ${summary.completedRequiredCount} de ${summary.totalRequiredCount}"
+                )
+                else -> I18n.tr(
+                    "Виконано: ${summary.completedRequiredCount} з ${summary.totalRequiredCount}",
+                    "Done: ${summary.completedRequiredCount} of ${summary.totalRequiredCount}",
+                    "Wykonano: ${summary.completedRequiredCount} z ${summary.totalRequiredCount}",
+                    "Erledigt: ${summary.completedRequiredCount} von ${summary.totalRequiredCount}",
+                    "Hecho: ${summary.completedRequiredCount} de ${summary.totalRequiredCount}"
+                )
             }
             val emptyText = when {
-                !hasExercises -> "Графік порожній — натисніть, щоб додати вправи"
-                summary.isPausedToday -> if (summary.pauseReason.isNotBlank()) "Пауза: ${summary.pauseReason}" else "Зараз пауза — відпочивайте без штрафів"
-                summary.isSkippedToday -> if (summary.skipReason.isNotBlank()) "Пропущено: ${summary.skipReason}" else "Сьогодні день на паузі"
-                else -> "Сьогодні день відпочинку"
+                !hasExercises -> I18n.tr(
+                    "Графік порожній — натисніть, щоб додати вправи",
+                    "Schedule is empty — tap to add exercises",
+                    "Plan jest pusty — kliknij, aby dodać ćwiczenia",
+                    "Plan ist leer — tippen zum Hinzufügen",
+                    "Plan vacío — toca para añadir ejercicios"
+                )
+                summary.isPausedToday -> if (summary.pauseReason.isNotBlank()) {
+                    "${I18n.tr("Пауза", "Pause", "Pauza", "Pause", "Pausa")}: ${summary.pauseReason}"
+                } else {
+                    I18n.tr(
+                        "Зараз пауза — відпочивайте без штрафів",
+                        "Paused — rest with no penalties",
+                        "Trwa pauza — odpocznij bez kar",
+                        "Pausiert — erhole dich ohne Strafen",
+                        "En pausa — descansa sin penalizaciones"
+                    )
+                }
+                summary.isSkippedToday -> if (summary.skipReason.isNotBlank()) {
+                    "${I18n.tr("Пропущено", "Skipped", "Pominięto", "Übersprungen", "Omitido")}: ${summary.skipReason}"
+                } else {
+                    I18n.tr("Сьогодні день на паузі", "Today is paused", "Dzisiaj dzień na pauzie", "Heute pausiert", "Hoy en pausa")
+                }
+                else -> I18n.tr("Сьогодні день відпочинку", "Today is a rest day", "Dzisiaj dzień odpoczynku", "Heute ist Ruhetag", "Hoy es día de descanso")
             }
             views.setTextViewText(R.id.widget_progress, progressText)
             views.setTextViewText(R.id.widget_empty, emptyText)

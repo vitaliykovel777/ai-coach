@@ -26,7 +26,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:letterSpacing="0.06"
-                android:text="ПЕРСОНАЛЬНИЙ ТРЕНЕР"
+                android:text="@string/ai_section_label"
                 android:textColor="@color/accent_primary"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -36,7 +36,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="ШІ-чат (Gemini)"
+                android:text="@string/ai_title"
                 android:textColor="@color/text_primary"
                 android:textSize="22sp"
                 android:textStyle="bold" />
@@ -50,7 +50,7 @@
             android:focusable="true"
             android:paddingHorizontal="11dp"
             android:paddingVertical="8dp"
-            android:text="Очистити"
+            android:text="@string/ai_clear"
             android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -83,7 +83,7 @@
                     android:id="@+id/ai_setup_title"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Підключіть Gemini API за 1 хвилину"
+                    android:text="@string/ai_setup_title"
                     android:textSize="17sp"
                     android:textStyle="bold" />
 
@@ -93,7 +93,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:lineSpacingExtra="2dp"
-                    android:text="Вбудований ШІ-чат знає ваш поточний план та останні 14 днів тренувань: може скласти новий розклад і застосувати його в 1 натискання, проаналізувати прогрес або порадити м’яке коригування.\n\nПотрібен лише безкоштовний API-ключ із Google AI Studio (без банківської картки)."
+                    android:text="@string/ai_setup_desc"
                     android:textSize="13sp" />
 
                 <TextView
@@ -105,7 +105,7 @@
                     android:focusable="true"
                     android:gravity="center"
                     android:paddingVertical="12dp"
-                    android:text="Налаштувати Gemini API-ключ"
+                    android:text="@string/ai_open_settings"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -118,7 +118,7 @@
                     android:focusable="true"
                     android:gravity="center"
                     android:paddingVertical="11dp"
-                    android:text="Скопіювати промпт для зовнішнього ШІ"
+                    android:text="@string/ai_copy_prompt"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -131,7 +131,7 @@
                     android:focusable="true"
                     android:gravity="center"
                     android:paddingVertical="10dp"
-                    android:text="Відкрити Gemini (gemini.google.com)"
+                    android:text="@string/ai_open_web_gemini"
                     android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -194,7 +194,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:hint="Запитайте тренера або попросіть план…"
+                android:hint="@string/ai_input_hint"
                 android:inputType="textCapSentences|textMultiLine"
                 android:maxLines="4"
                 android:paddingHorizontal="12dp"

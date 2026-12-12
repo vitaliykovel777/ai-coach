@@ -1,6 +1,7 @@
 package ua.softstep.tracker.ui
 
 import android.app.Activity
+import android.content.Context
 import android.graphics.Typeface
 import android.os.Build
 import android.os.Bundle
@@ -14,7 +15,12 @@ import android.widget.TextView
  * Required by Android Health Connect to display permission usage rationale & privacy policy.
  */
 class HealthPrivacyActivity : Activity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LocaleManager.wrapContext(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        LocaleManager.sync(this)
         ThemeManager.applyActivityTheme(this)
         super.onCreate(savedInstanceState)
 
@@ -46,7 +52,13 @@ class HealthPrivacyActivity : Activity() {
         }
 
         card.addView(TextView(this).apply {
-            text = "HEALTH CONNECT · ПРИВАТНІСТЬ"
+            text = I18n.tr(
+                "HEALTH CONNECT · ПРИВАТНІСТЬ",
+                "HEALTH CONNECT · PRIVACY",
+                "HEALTH CONNECT · PRYWATNOŚĆ",
+                "HEALTH CONNECT · DATENSCHUTZ",
+                "HEALTH CONNECT · PRIVACIDAD"
+            )
             textSize = 11f
             setTypeface(typeface, Typeface.BOLD)
             letterSpacing = 0.06f
@@ -54,7 +66,7 @@ class HealthPrivacyActivity : Activity() {
         })
 
         card.addView(TextView(this).apply {
-            text = "AI Тренер (AI Coach)"
+            text = getString(ua.softstep.tracker.R.string.app_name)
             textSize = 22f
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(c.textPrimary)
@@ -62,19 +74,45 @@ class HealthPrivacyActivity : Activity() {
         })
 
         card.addView(TextView(this).apply {
-            text = "Додаток працює повністю офлайн і не має серверів, акаунтів чи реклами.\n\n" +
-                "Доступ до Health Connect використовується виключно на вашому пристрої для:\n" +
-                "• запису завершених тренувань (назва вправи, підходи, тривалість);\n" +
-                "• за вашим окремим бажанням — запису приблизних активних калорій;\n" +
-                "• читання вашої останньої ваги (лише для точнішого розрахунку калорій).\n\n" +
-                "Жодні дані нікуди не передаються і можуть бути відкликані в будь-який момент у налаштуваннях Health Connect."
+            text = I18n.tr(
+                "Додаток працює повністю офлайн і не має серверів, акаунтів чи реклами.\n\n" +
+                    "Доступ до Health Connect використовується виключно на вашому пристрої для:\n" +
+                    "• запису завершених тренувань (назва вправи, підходи, тривалість);\n" +
+                    "• за вашим окремим бажанням — запису приблизних активних калорій;\n" +
+                    "• читання вашої останньої ваги (лише для точнішого розрахунку калорій).\n\n" +
+                    "Жодні дані нікуди не передаються і можуть бути відкликані в будь-який момент у налаштуваннях Health Connect.",
+                "This app works fully offline with no servers, accounts, or ads.\n\n" +
+                    "Health Connect access is used exclusively on your device to:\n" +
+                    "• write completed workouts (exercise name, sets, duration);\n" +
+                    "• optionally write estimated active calories;\n" +
+                    "• read your latest body weight (only to estimate calories more accurately).\n\n" +
+                    "No data is ever sent to third parties, and permissions can be revoked anytime in Health Connect settings.",
+                "Aplikacja działa w pełni offline, bez serwerów, kont i reklam.\n\n" +
+                    "Dostęp do Health Connect służy wyłącznie lokalnie na urządzeniu do:\n" +
+                    "• zapisywania ukończonych treningów (nazwa, serie, czas trwania);\n" +
+                    "• opcjonalnego zapisu szacowanych aktywnych kalorii;\n" +
+                    "• odczytu ostatniej masy ciała (tylko do dokładniejszego wyliczania kalorii).\n\n" +
+                    "Żadne dane nie są nigdzie wysyłane, a uprawnienia można cofnąć w dowolnym momencie w Health Connect.",
+                "Diese App funktioniert komplett offline ohne Server, Konten oder Werbung.\n\n" +
+                    "Der Zugriff auf Health Connect wird ausschließlich lokal auf deinem Gerät genutzt für:\n" +
+                    "• Schreiben abgeschlossener Trainings (Übung, Sätze, Dauer);\n" +
+                    "• optionales Schreiben geschätzter aktiver Kalorien;\n" +
+                    "• Lesen deines letzten Körpergewichts (nur für genauere Kalorienschätzung).\n\n" +
+                    "Keine Daten werden weitergegeben und Rechte können jederzeit in Health Connect widerrufen werden.",
+                "Esta app funciona totalmente sin conexión, sin servidores, cuentas ni anuncios.\n\n" +
+                    "El acceso a Health Connect se usa únicamente en tu dispositivo para:\n" +
+                    "• guardar entrenamientos completados (ejercicio, series, duración);\n" +
+                    "• guardar opcionalmente calorías activas estimadas;\n" +
+                    "• leer tu último peso corporal (solo para calcular mejor las calorías).\n\n" +
+                    "Ningún dato se envía a terceros y puedes revocar permisos en cualquier momento desde Health Connect."
+            )
             textSize = 14f
             setTextColor(c.textSecondary)
             setLineSpacing(UiHelpers.dp(this@HealthPrivacyActivity, 3).toFloat(), 1f)
         })
 
         card.addView(TextView(this).apply {
-            text = "Зрозуміло"
+            text = I18n.tr("Зрозуміло", "Got it", "Rozumiem", "Verstanden", "Entendido")
             textSize = 14f
             setTypeface(typeface, Typeface.BOLD)
             gravity = Gravity.CENTER

@@ -23,7 +23,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:letterSpacing="0.05"
-                android:text="ПЕРСОНАЛЬНИЙ ПЛАН ЧЕРЕЗ ШІ"
+                android:text="@string/imp_ai_badge"
                 android:textColor="@color/accent_primary"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -33,7 +33,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Як отримати власний розклад від ШІ"
+                android:text="@string/imp_ai_title"
                 android:textColor="@color/text_primary"
                 android:textSize="15sp"
                 android:textStyle="bold" />
@@ -44,7 +44,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:lineSpacingExtra="2dp"
-                android:text="1. Натисніть «Скопіювати промпт для ШІ» — у ньому вже описані всі можливості, таймери, дні й правила прогресії додатку.\n2. Вставте запит у ChatGPT, Gemini або Claude та вкажіть свої цілі, рівень і вільні дні.\n3. Скопіюйте готовий JSON від ШІ, натисніть нижче «З буфера» та «Застосувати»."
+                android:text="@string/imp_ai_steps"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
@@ -58,7 +58,7 @@
                 android:focusable="true"
                 android:gravity="center"
                 android:paddingVertical="10dp"
-                android:text="✨ Скопіювати промпт для ШІ"
+                android:text="@string/imp_copy_prompt"
                 android:textColor="@color/on_accent"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -69,7 +69,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
-            android:text="Вставте готовий JSON нижче (можна прямо з відповіді ШІ) або завантажте з файлу:"
+            android:text="@string/imp_hint"
             android:textColor="@color/text_secondary"
             android:textSize="12sp" />
 
@@ -90,7 +90,7 @@
                 android:focusable="true"
                 android:gravity="center"
                 android:paddingVertical="9dp"
-                android:text="З буфера"
+                android:text="@string/imp_paste"
                 android:textColor="@color/text_primary"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -106,7 +106,7 @@
                 android:focusable="true"
                 android:gravity="center"
                 android:paddingVertical="9dp"
-                android:text="З файлу"
+                android:text="@string/imp_pick_file"
                 android:textColor="@color/text_primary"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -138,7 +138,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:text="Оновити лише план / вправи (зберегти історію)"
+                android:text="@string/imp_plan_only"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp" />
 
@@ -146,7 +146,7 @@
                 android:id="@+id/rb_import_overwrite_all"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Перезаписати повністю (вправи + історія)"
+                android:text="@string/imp_overwrite_all"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp" />
         </RadioGroup>

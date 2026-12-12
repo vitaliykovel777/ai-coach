@@ -9,6 +9,8 @@ import ua.softstep.tracker.data.AppRepository
 import ua.softstep.tracker.data.JsonCodec
 import ua.softstep.tracker.data.JsonImportResult
 import ua.softstep.tracker.model.DayNamesUa
+import ua.softstep.tracker.ui.I18n
+import ua.softstep.tracker.ui.LocaleManager
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.io.OutputStreamWriter
@@ -46,9 +48,22 @@ object GeminiClient {
         callback: (GeminiResult) -> Unit
     ) {
         val appCtx = context.applicationContext
+        LocaleManager.sync(appCtx)
         val apiKey = GeminiConfig.getApiKey(appCtx)
         if (apiKey.isBlank()) {
-            mainHandler.post { callback(GeminiResult.Error("API-ключ Gemini не налаштовано. Додайте його в Налаштуваннях.")) }
+            mainHandler.post {
+                callback(
+                    GeminiResult.Error(
+                        I18n.tr(
+                            "API-ключ Gemini не налаштовано. Додайте його в Налаштуваннях.",
+                            "Gemini API key is not configured. Add it in Settings.",
+                            "Klucz Gemini API nie jest ustawiony. Dodaj go w Ustawieniach.",
+                            "Gemini API-Schlüssel fehlt. Bitte in den Einstellungen eintragen.",
+                            "Falta la clave API de Gemini. Agrégala en Ajustes."
+                        )
+                    )
+                )
+            }
             return
         }
         val systemPrompt = buildSystemInstruction(repository)
@@ -68,17 +83,30 @@ object GeminiClient {
 
     fun testConnection(context: Context, apiKeyOverride: String? = null, callback: (GeminiResult) -> Unit) {
         val appCtx = context.applicationContext
+        LocaleManager.sync(appCtx)
         val key = (apiKeyOverride ?: GeminiConfig.getApiKey(appCtx)).trim()
         if (key.isBlank()) {
-            mainHandler.post { callback(GeminiResult.Error("Введіть API-ключ для перевірки.")) }
+            mainHandler.post {
+                callback(
+                    GeminiResult.Error(
+                        I18n.tr(
+                            "Введіть API-ключ для перевірки.",
+                            "Enter an API key to test.",
+                            "Wpisz klucz API do sprawdzenia.",
+                            "Bitte API-Schlüssel zum Prüfen eingeben.",
+                            "Introduce una clave API para probar."
+                        )
+                    )
+                )
+            }
             return
         }
-        val testMessages = listOf(ChatMessage("user", "Відповідай одним словом українською: Працює"))
+        val testMessages = listOf(ChatMessage("user", "Reply with one word: OK"))
         executor.execute {
             val result = executeAutoModel(
                 context = appCtx,
                 apiKey = key,
-                systemInstruction = "Ти помічник фітнес-додатку.",
+                systemInstruction = "Fitness app assistant.",
                 messages = testMessages,
                 forceRefreshModels = true,
                 maxOutputTokens = 32
@@ -115,16 +143,17 @@ object GeminiClient {
             "- ${item.exercise.name}: ${e.completedSets}/${e.plannedSets} × ${e.effectiveTarget} ${item.exercise.type.unitShortUa}$wt" +
                 if (tags.isNotEmpty()) " [$tags]" else ""
         }
+        val langReq = I18n.langNameForAi()
         val userPrompt = """
-Зроби короткий, спокійний підсумок мого сьогоднішнього тренування ($dateKey).
-Сьогоднішні вправи:
-${if (todayLines.isBlank()) "Сьогодні день відпочинку." else todayLines}
+Give a short, calm summary of today's workout ($dateKey). Always respond $langReq!
+Today's exercises:
+${if (todayLines.isBlank()) "Rest day." else todayLines}
 
-Формат відповіді (БЕЗ JSON, максимум 4 короткі пункти з «•»):
-1. Коротка похвала / оцінка сьогоднішньої роботи.
-2. На що звернути увагу (особливо якщо були оцінки HARD, легкий день, deload або нотатки про самопочуття).
-3. Одна практична м’яка порада на наступне тренування (відновлення, перерва, техніка або навантаження).
-Пиши дуже лаконічно українською, без зайвої води.
+Format (NO JSON, max 4 short bullet points starting with "•"):
+1. Short praise / assessment of today's session.
+2. What to pay attention to (especially HARD ratings, easy day, deload, or user notes).
+3. One practical gentle tip for the next workout (recovery, rest time, technique, or load).
+Be concise and supportive. Respond $langReq.
 """.trimIndent()
 
         executor.execute {
@@ -182,17 +211,18 @@ ${if (todayLines.isBlank()) "Сьогодні день відпочинку." el
         }
         val wtInfo = ex.formatWeightSuffix()
         val pyrInfo = if (ex.pyramidEnabled) "піраміда -${ex.pyramidDropPercent}%" else "рівні підходи"
+        val langReq = I18n.langNameForAi()
         val userPrompt = """
-Дай точкову, коротку пораду саме для вправи «${ex.name}».
-Параметри: ${ex.formatNorm()}$wtInfo, $pyrInfo, перерва=${ex.restSeconds}с, крок=+${ex.progressionStep} після ${ex.successStreakToProgress} успішних.
-Останні виконання:
+Give focused, concise coaching advice specifically for the exercise "${ex.name}". Always respond $langReq!
+Settings: ${ex.formatNorm()}$wtInfo, $pyrInfo, rest=${ex.restSeconds}s, step=+${ex.progressionStep} after ${ex.successStreakToProgress} streak.
+Recent sessions:
 $histText
 
-Формат (БЕЗ JSON, 3 короткі пункти з «•»):
-• Що видно по динаміці та відчуттях.
-• Чи варто підлаштувати перерву, піраміду, вагу або зробити легкий день.
-• Одна конкретна порада на наступне тренування цієї вправи.
-Пиши дуже коротко і по суті українською.
+Format (NO JSON, 3 short bullet points starting with "•"):
+• What stands out from progression & effort feedback.
+• Whether to adjust rest duration, pyramid sets, weight, or take an easy day.
+• One concrete tip for the next session of this exercise.
+Keep it brief and practical. Respond $langReq.
 """.trimIndent()
 
         executor.execute {
@@ -690,35 +720,36 @@ $histText
             .filter { it.isNotBlank() }
             .joinToString("\n")
 
+        val langReq = I18n.langNameForAi()
         return """
-Ти — вбудований персональний тренер у Android-додатку «AI Тренер» (AI Coach).
-Відповідай українською, спокійно, лаконічно і по суті. Філософія: м’яка контрольована прогресія без перенавантаження й травм.
+You are the built-in personal coach in the Android app "AI Coach" (AI Тренер).
+ALWAYS respond $langReq — calm, concise, and practical. Philosophy: gentle, controlled progression without overload or injury.
 
-Сьогодні: ${DayNamesUa.formatDateFull(today)} ($today). $deloadInfo
+Today: ${DayNamesUa.formatDateFull(today)} ($today). $deloadInfo
 
-ПОТОЧНИЙ ПЛАН КОРИСТУВАЧА:
+USER'S CURRENT PLAN:
 $planSummary
 
-ОСТАННІ 14 ДНІВ ІСТОРІЇ:
-${if (recentHistory.isBlank()) "Ще немає записів за останні 14 днів." else recentHistory}
+LAST 14 DAYS HISTORY:
+${if (recentHistory.isBlank()) "No workout logs in the last 14 days." else recentHistory}
 
-КОЛИ КОРИСТУВАЧ ПРОСИТЬ СТВОРИТИ, ОНОВИТИ АБО ЗМІНИТИ ПЛАН:
-1. Дай коротке пояснення плану (3–5 речень).
-2. Обов’язково додай ОДИН чистий валідний JSON-блок у форматі ```json ... ``` (без коментарів //).
-3. Схема JSON:
+WHEN THE USER ASKS TO CREATE, UPDATE, OR CHANGE THEIR PLAN:
+1. Give a brief explanation (3–5 sentences) $langReq.
+2. Include ONE clean valid JSON block in ```json ... ``` format (no // comments).
+3. JSON schema:
    - "schemaVersion": 2
-   - "exercises": масив об’єктів із полями:
-     * "id" (латиницею), "name" (укр.), "note" (коротко техніка), "type" ("REPS"|"SECONDS"|"CYCLES"), "enabled": true
-     * "days": масив чисел 1..7 (1=Пн..7=Нд), "optionalDays": масив чисел 1..7 або []
+   - "exercises": array of objects with fields:
+     * "id" (latin slug), "name" (in user's language), "note" (short form cue in user's language), "type" ("REPS"|"SECONDS"|"CYCLES"), "enabled": true
+     * "days": int array 1..7 (1=Mon..7=Sun), "optionalDays": int array 1..7 or []
      * "reminderTime": "HH:mm", "reminderEnabled": true|false
-     * "comfortableMax": 1..10000, "startPercent": 10..100 (рек. 60..70), "directStartValue": null або >0
-     * "sets": 1..20 (рек. 2..3), "progressionStep": 1..1000, "successStreakToProgress": 1..30 (рек. 2..3)
-     * "easyDayReductionPercent": 5..70 (рек. 20..30), "currentTarget": >=1, "consecutiveSuccesses": 0
-     * "needsCalibration": true (для нових вправ, де варто заміряти максимум при першому виконанні) або false
-     * "pyramidEnabled": true|false (спадні підходи), "pyramidDropPercent": 5..40 (рек. 15)
-     * "restSeconds": 0..600 (відпочинок між підходами, рек. 90..120)
-     * "weightKg": null або число > 0 (опціональна додаткова вага в кг)
-4. Коли користувач просто питає пораду або аналіз прогресу — відповідай текстом БЕЗ JSON, поки він не попросить змінити план.
+     * "comfortableMax": 1..10000, "startPercent": 10..100 (rec. 60..70), "directStartValue": null or >0
+     * "sets": 1..20 (rec. 2..3), "progressionStep": 1..1000, "successStreakToProgress": 1..30 (rec. 2..3)
+     * "easyDayReductionPercent": 5..70 (rec. 20..30), "currentTarget": >=1, "consecutiveSuccesses": 0
+     * "needsCalibration": true (for new exercises to test max on 1st session) or false
+     * "pyramidEnabled": true|false (descending sets), "pyramidDropPercent": 5..40 (rec. 15)
+     * "restSeconds": 0..600 (rest between sets, rec. 90..120)
+     * "weightKg": null or number > 0 (optional added weight in kg)
+4. When the user just asks for advice or progress analysis, reply with text ONLY (NO JSON) unless they ask to update the plan.
 """.trimIndent()
     }
 }

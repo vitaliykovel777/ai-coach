@@ -29,7 +29,7 @@
                 android:focusable="true"
                 android:gravity="center"
                 android:paddingHorizontal="12dp"
-                android:text="← Назад"
+                android:text="@string/btn_back"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -45,7 +45,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:letterSpacing="0.06"
-                    android:text="КОНФІГУРАЦІЯ"
+                    android:text="@string/settings_section"
                     android:textColor="@color/accent_primary"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -55,7 +55,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="1dp"
-                    android:text="Налаштування"
+                    android:text="@string/settings_title"
                     android:textColor="@color/text_primary"
                     android:textSize="22sp"
                     android:textStyle="bold" />
@@ -76,17 +76,33 @@
                 android:id="@+id/tv_appearance_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Тема та кольори"
+                android:text="@string/settings_appearance_title"
                 android:textColor="@color/text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/tv_appearance_mode_label"
+                android:id="@+id/tv_appearance_lang_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Режим теми"
+                android:text="@string/settings_language_label"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+
+            <LinearLayout
+                android:id="@+id/ll_app_languages"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/tv_appearance_mode_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="@string/settings_theme_label"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
@@ -102,7 +118,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
-                android:text="Колір акценту"
+                android:text="@string/settings_accent_label"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
@@ -128,7 +144,7 @@
                 android:id="@+id/tv_gemini_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="ШІ-чат: інтеграція Gemini API"
+                android:text="@string/settings_gemini_title"
                 android:textColor="@color/text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -148,7 +164,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:lineSpacingExtra="2dp"
-                android:text="Як підключити безкоштовно (без картки):\n1. Натисніть «Відкрити Google AI Studio» нижче та увійдіть у Google.\n2. Натисніть «Create API key» і скопіюйте ключ (починається з AIza…).\n3. Вставте ключ у поле нижче → «Зберегти» → «Перевірити».\nКлюч зберігається тільки локально на вашому телефоні й не потрапляє в експорт JSON."
+                android:text="@string/settings_gemini_guide"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
@@ -162,7 +178,7 @@
                 android:focusable="true"
                 android:gravity="center"
                 android:paddingVertical="10dp"
-                android:text="Відкрити Google AI Studio (отримати ключ)"
+                android:text="@string/settings_open_ai_studio"
                 android:textColor="@color/accent_primary"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -197,7 +213,7 @@
                     android:focusable="true"
                     android:gravity="center"
                     android:paddingVertical="10dp"
-                    android:text="Зберегти"
+                    android:text="@string/settings_btn_save"
                     android:textColor="@color/on_accent"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -213,7 +229,7 @@
                     android:focusable="true"
                     android:gravity="center"
                     android:paddingVertical="10dp"
-                    android:text="Перевірити"
+                    android:text="@string/settings_btn_test"
                     android:textColor="@color/accent_primary"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -229,7 +245,7 @@
                     android:focusable="true"
                     android:gravity="center"
                     android:paddingVertical="10dp"
-                    android:text="Стерти"
+                    android:text="@string/settings_btn_clear"
                     android:textColor="@color/missed_accent"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -249,7 +265,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Автопідсумок дня від ШІ після завершення всіх вправ"
+                android:text="@string/settings_gemini_auto_daily"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp" />
         </LinearLayout>
@@ -268,7 +284,7 @@
                 android:id="@+id/tv_json_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Імпорт та експорт JSON"
+                android:text="@string/settings_json_title"
                 android:textColor="@color/text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -278,7 +294,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Зберігайте або швидко оновлюйте список вправ, дні тижня, час нагадувань та правила м’якої прогресії через JSON."
+                android:text="@string/settings_json_desc"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
@@ -288,7 +304,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:checked="true"
-                android:text="Включити історію виконань при експорті"
+                android:text="@string/settings_include_history"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp" />
 
@@ -309,7 +325,7 @@
                     android:focusable="true"
                     android:gravity="center"
                     android:paddingVertical="11dp"
-                    android:text="Експортувати JSON"
+                    android:text="@string/settings_export_copy"
                     android:textColor="@color/on_accent"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -325,7 +341,7 @@
                     android:focusable="true"
                     android:gravity="center"
                     android:paddingVertical="11dp"
-                    android:text="Зберегти у файл"
+                    android:text="@string/settings_export_file"
                     android:textColor="@color/text_primary"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -341,7 +357,7 @@
                 android:focusable="true"
                 android:gravity="center"
                 android:paddingVertical="12dp"
-                android:text="Імпортувати JSON"
+                android:text="@string/settings_import_json"
                 android:textColor="@color/accent_primary"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -361,7 +377,7 @@
                 android:id="@+id/tv_autobackup_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Автобекап у папку"
+                android:text="@string/settings_autobackup_title"
                 android:textColor="@color/text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -371,7 +387,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Оберіть папку на пристрої — додаток автоматично оновлюватиме резервну копію softstep-auto-backup.json після ваших тренувань (без API-ключа)."
+                android:text="@string/settings_autobackup_desc"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
@@ -389,7 +405,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Автоматично зберігати бекап при змінах"
+                android:text="@string/settings_autobackup_switch"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp" />
 
@@ -410,7 +426,7 @@
                     android:focusable="true"
                     android:gravity="center"
                     android:paddingVertical="10dp"
-                    android:text="Обрати папку"
+                    android:text="@string/settings_autobackup_pick"
                     android:textColor="@color/accent_primary"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -426,7 +442,7 @@
                     android:focusable="true"
                     android:gravity="center"
                     android:paddingVertical="10dp"
-                    android:text="Зробити бекап зараз"
+                    android:text="@string/settings_autobackup_now"
                     android:textColor="@color/text_primary"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -447,7 +463,7 @@
                 android:id="@+id/tv_hc_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Health Connect"
+                android:text="@string/settings_hc_title"
                 android:textColor="@color/text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -457,7 +473,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Підключіть один раз — і кожна завершена вправа автоматично передаватиметься у Health Connect (для синхронізації з іншими додатками та браслетом)."
+                android:text="@string/settings_hc_desc"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
@@ -484,7 +500,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Автоматично передавати завершені вправи"
+                android:text="@string/settings_hc_auto"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp" />
 
@@ -493,7 +509,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="Додавати приблизні калорії (за вагою)"
+                android:text="@string/settings_hc_calories"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp" />
 
@@ -511,7 +527,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Вага для розрахунку (кг)"
+                    android:text="@string/settings_hc_weight"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
 
@@ -537,7 +553,7 @@
                     android:focusable="true"
                     android:paddingHorizontal="12dp"
                     android:paddingVertical="8dp"
-                    android:text="Ок"
+                    android:text="@string/settings_ok"
                     android:textColor="@color/accent_primary"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -553,7 +569,7 @@
                 android:focusable="true"
                 android:gravity="center"
                 android:paddingVertical="11dp"
-                android:text="Підключити Health Connect"
+                android:text="@string/settings_hc_connect"
                 android:textColor="@color/accent_primary"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -568,7 +584,7 @@
                 android:focusable="true"
                 android:gravity="center"
                 android:paddingVertical="10dp"
-                android:text="Синхронізувати всю історію"
+                android:text="@string/settings_hc_sync_history"
                 android:textColor="@color/accent_primary"
                 android:textSize="12sp"
                 android:textStyle="bold"
@@ -589,7 +605,7 @@
                 android:id="@+id/tv_notif_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Локальні сповіщення"
+                android:text="@string/settings_notif_title"
                 android:textColor="@color/text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -615,7 +631,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Сигнал таймера і відпочинку на браслет"
+                android:text="@string/settings_band_alerts"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp" />
 
@@ -624,7 +640,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="Звукові сигнали таймера (3-2-1 і фініш, без голосу)"
+                android:text="@string/settings_timer_sounds"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp" />
 
@@ -645,7 +661,7 @@
                     android:focusable="true"
                     android:gravity="center"
                     android:paddingVertical="10dp"
-                    android:text="Дозволи"
+                    android:text="@string/settings_permissions"
                     android:textColor="@color/text_primary"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -661,7 +677,7 @@
                     android:focusable="true"
                     android:gravity="center"
                     android:paddingVertical="10dp"
-                    android:text="Тест сповіщення"
+                    android:text="@string/settings_test_notif"
                     android:textColor="@color/accent_primary"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -682,7 +698,7 @@
                 android:id="@+id/tv_widget_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Віджети головного екрана"
+                android:text="@string/settings_widget_title"
                 android:textColor="@color/text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -692,7 +708,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Утримуйте вільне місце на робочому столі Android → Віджети → «AI Тренер»: доступні «Сьогоднішні вправи» (із прогрес-баром і запуском вправи в 1 дотик) та «Тиждень тренувань» (Пн–Нд зі статусами днів)."
+                android:text="@string/settings_widget_desc"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
@@ -706,7 +722,7 @@
                 android:focusable="true"
                 android:paddingHorizontal="14dp"
                 android:paddingVertical="9dp"
-                android:text="Оновити віджет зараз"
+                android:text="@string/settings_refresh_widget"
                 android:textColor="@color/text_primary"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -726,7 +742,7 @@
                 android:id="@+id/tv_reset_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Управління планом"
+                android:text="@string/settings_plan_title"
                 android:textColor="@color/text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -736,7 +752,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Завантажте готовий базовий план із 9 вправ або очистіть поточний графік, щоб скласти новий з нуля."
+                android:text="@string/settings_plan_desc"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
@@ -765,7 +781,7 @@
                 android:focusable="true"
                 android:gravity="center"
                 android:paddingVertical="11dp"
-                android:text="Завантажити базовий план (9 вправ)"
+                android:text="@string/settings_load_default"
                 android:textColor="@color/accent_primary"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -780,7 +796,7 @@
                 android:focusable="true"
                 android:gravity="center"
                 android:paddingVertical="11dp"
-                android:text="Очистити план"
+                android:text="@string/settings_clear_plan"
                 android:textColor="@color/missed_accent"
                 android:textSize="13sp"
                 android:textStyle="bold" />

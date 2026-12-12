@@ -125,7 +125,13 @@ class ExerciseEditorDialog(
         btnScheduleRecalibration.setOnClickListener {
             swCalibration.isChecked = true
             updateCalibrationButtons()
-            Toast.makeText(context, "Новий замір максимуму заплановано на наступне виконання", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, I18n.tr(
+                "Новий замір максимуму заплановано на наступне виконання",
+                "New max test scheduled for next session",
+                "Nowy test maks. zaplanowany na kolejną sesję",
+                "Neuer Max-Test für die nächste Einheit geplant",
+                "Nuevo test máx. programado para la próxima sesión"
+            ), Toast.LENGTH_SHORT).show()
         }
         updateCalibrationButtons()
 
@@ -238,22 +244,37 @@ class ExerciseEditorDialog(
             val directVal = etDirectStart.text.toString().trim().toIntOrNull()
             val computed = Exercise.calculateStartTarget(maxVal, pctVal, directVal)
             etCurrentTarget.setText(computed.toString())
-            Toast.makeText(context, "Розрахована стартова норма: $computed", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, I18n.tr(
+                "Розрахована стартова норма: $computed",
+                "Calculated starting target: $computed",
+                "Obliczony cel startowy: $computed",
+                "Berechnetes Startziel: $computed",
+                "Meta inicial calculada: $computed"
+            ), Toast.LENGTH_SHORT).show()
         }
 
         val builder = AlertDialog.Builder(context)
-            .setTitle(if (existing == null) "Нова вправа" else "Редагувати вправу")
+            .setTitle(
+                if (existing == null) I18n.tr("Нова вправа", "New exercise", "Nowe ćwiczenie", "Neue Übung", "Nuevo ejercicio")
+                else I18n.tr("Редагувати вправу", "Edit exercise", "Edytuj ćwiczenie", "Übung bearbeiten", "Editar ejercicio")
+            )
             .setView(view)
-            .setPositiveButton("Зберегти", null)
-            .setNegativeButton("Скасувати", null)
+            .setPositiveButton(I18n.tr("Зберегти", "Save", "Zapisz", "Speichern", "Guardar"), null)
+            .setNegativeButton(I18n.tr("Скасувати", "Cancel", "Anuluj", "Abbrechen", "Cancelar"), null)
 
         if (existing != null && onDelete != null) {
-            builder.setNeutralButton("Видалити") { _, _ ->
+            builder.setNeutralButton(I18n.tr("Видалити", "Delete", "Usuń", "Löschen", "Eliminar")) { _, _ ->
                 val confirm = AlertDialog.Builder(context)
-                    .setTitle("Видалити вправу?")
-                    .setMessage("«${existing.name}» буде прибрано з плану. Історія минулих днів збережеться.")
-                    .setPositiveButton("Видалити") { _, _ -> onDelete.invoke(existing) }
-                    .setNegativeButton("Скасувати", null)
+                    .setTitle(I18n.tr("Видалити вправу?", "Delete exercise?", "Usunąć ćwiczenie?", "Übung löschen?", "¿Eliminar ejercicio?"))
+                    .setMessage(I18n.tr(
+                        "«${existing.name}» буде прибрано з плану. Історія минулих днів збережеться.",
+                        "«${existing.name}» will be removed from your plan. Past history will be kept.",
+                        "«${existing.name}» zostanie usunięte z planu. Historia z przeszłości pozostanie.",
+                        "«${existing.name}» wird aus dem Plan entfernt. Bisherige Einträge bleiben erhalten.",
+                        "«${existing.name}» se quitará de tu plan. El historial se conservará."
+                    ))
+                    .setPositiveButton(I18n.tr("Видалити", "Delete", "Usuń", "Löschen", "Eliminar")) { _, _ -> onDelete.invoke(existing) }
+                    .setNegativeButton(I18n.tr("Скасувати", "Cancel", "Anuluj", "Abbrechen", "Cancelar"), null)
                     .create()
                 confirm.setOnShowListener { ThemeManager.styleDialog(confirm, c) }
                 confirm.show()
@@ -267,21 +288,35 @@ class ExerciseEditorDialog(
             saveBtn.setOnClickListener {
                 val name = etName.text.toString().trim()
                 if (name.isEmpty()) {
-                    tvError.text = "Введіть назву вправи."
+                    tvError.text = I18n.tr(
+                        "Введіть назву вправи.", "Enter an exercise name.", "Wpisz nazwę ćwiczenia.", "Gib einen Übungsnamen ein.", "Introduce el nombre del ejercicio."
+                    )
                     tvError.visibility = View.VISIBLE
                     return@setOnClickListener
                 }
 
                 val maxVal = etMax.text.toString().trim().toIntOrNull()
                 if (maxVal == null || maxVal !in 1..10000) {
-                    tvError.text = "Комфортний максимум має бути числом від 1 до 10000."
+                    tvError.text = I18n.tr(
+                        "Комфортний максимум має бути числом від 1 до 10000.",
+                        "Comfortable max must be between 1 and 10000.",
+                        "Komfortowe maksimum musi być od 1 do 10000.",
+                        "Angenehmes Maximum muss zwischen 1 und 10000 liegen.",
+                        "El máximo cómodo debe estar entre 1 y 10000."
+                    )
                     tvError.visibility = View.VISIBLE
                     return@setOnClickListener
                 }
 
                 val startPct = etStartPct.text.toString().trim().toIntOrNull()
                 if (startPct == null || startPct !in 10..100) {
-                    tvError.text = "Стартовий відсоток має бути від 10 до 100."
+                    tvError.text = I18n.tr(
+                        "Стартовий відсоток має бути від 10 до 100.",
+                        "Start percentage must be between 10 and 100.",
+                        "Procent startowy musi wynosić od 10 do 100.",
+                        "Startprozentsatz muss zwischen 10 und 100 liegen.",
+                        "El porcentaje inicial debe estar entre 10 y 100."
+                    )
                     tvError.visibility = View.VISIBLE
                     return@setOnClickListener
                 }
@@ -292,7 +327,13 @@ class ExerciseEditorDialog(
                 } else {
                     val v = directRaw.toIntOrNull()
                     if (v == null || v <= 0) {
-                        tvError.text = "Пряме стартове значення має бути > 0 або порожнім."
+                        tvError.text = I18n.tr(
+                            "Пряме стартове значення має бути > 0 або порожнім.",
+                            "Direct start value must be > 0 or empty.",
+                            "Bezpośrednia wartość startowa musi być > 0 lub pusta.",
+                            "Direkter Startwert muss > 0 oder leer sein.",
+                            "El valor inicial directo debe ser > 0 o vacío."
+                        )
                         tvError.visibility = View.VISIBLE
                         return@setOnClickListener
                     }
@@ -301,42 +342,78 @@ class ExerciseEditorDialog(
 
                 val sets = etSets.text.toString().trim().toIntOrNull()
                 if (sets == null || sets !in 1..20) {
-                    tvError.text = "Кількість підходів має бути від 1 до 20."
+                    tvError.text = I18n.tr(
+                        "Кількість підходів має бути від 1 до 20.",
+                        "Number of sets must be between 1 and 20.",
+                        "Liczba serii musi wynosić od 1 do 20.",
+                        "Anzahl Sätze muss zwischen 1 und 20 liegen.",
+                        "El número de series debe estar entre 1 y 20."
+                    )
                     tvError.visibility = View.VISIBLE
                     return@setOnClickListener
                 }
 
                 val step = etStep.text.toString().trim().toIntOrNull()
                 if (step == null || step !in 1..1000) {
-                    tvError.text = "Крок збільшення має бути від 1 до 1000."
+                    tvError.text = I18n.tr(
+                        "Крок збільшення має бути від 1 до 1000.",
+                        "Progression step must be between 1 and 1000.",
+                        "Krok progresji musi wynosić od 1 do 1000.",
+                        "Steigerungsschritt muss zwischen 1 und 1000 liegen.",
+                        "El paso de progresión debe estar entre 1 y 1000."
+                    )
                     tvError.visibility = View.VISIBLE
                     return@setOnClickListener
                 }
 
                 val streakReq = etStreakReq.text.toString().trim().toIntOrNull()
                 if (streakReq == null || streakReq !in 1..30) {
-                    tvError.text = "Умова збільшення (поспіль) має бути від 1 до 30."
+                    tvError.text = I18n.tr(
+                        "Умова збільшення (поспіль) має бути від 1 до 30.",
+                        "Streak to progress must be between 1 and 30.",
+                        "Seria do progresji musi wynosić od 1 do 30.",
+                        "Serie für Steigerung muss zwischen 1 und 30 liegen.",
+                        "La racha para subir debe estar entre 1 y 30."
+                    )
                     tvError.visibility = View.VISIBLE
                     return@setOnClickListener
                 }
 
                 val easyPct = etEasyPct.text.toString().trim().toIntOrNull()
                 if (easyPct == null || easyPct !in 5..70) {
-                    tvError.text = "Зменшення в легкий день має бути від 5% до 70%."
+                    tvError.text = I18n.tr(
+                        "Зменшення в легкий день має бути від 5% до 70%.",
+                        "Easy day reduction must be between 5% and 70%.",
+                        "Redukcja w lekki dzień musi wynosić od 5% do 70%.",
+                        "Reduzierung am leichten Tag muss zwischen 5% und 70% liegen.",
+                        "La reducción en día suave debe estar entre 5% y 70%."
+                    )
                     tvError.visibility = View.VISIBLE
                     return@setOnClickListener
                 }
 
                 val pyramidDrop = etPyramidDrop.text.toString().trim().toIntOrNull()
                 if (pyramidDrop == null || pyramidDrop !in 5..40) {
-                    tvError.text = "Спад піраміди має бути від 5% до 40%."
+                    tvError.text = I18n.tr(
+                        "Спад піраміди має бути від 5% до 40%.",
+                        "Pyramid drop must be between 5% and 40%.",
+                        "Spadek piramidy musi wynosić od 5% do 40%.",
+                        "Pyramidenabfall muss zwischen 5% und 40% liegen.",
+                        "La caída de pirámide debe estar entre 5% y 40%."
+                    )
                     tvError.visibility = View.VISIBLE
                     return@setOnClickListener
                 }
 
                 val restSec = etRestSec.text.toString().trim().toIntOrNull()
                 if (restSec == null || restSec !in 0..600) {
-                    tvError.text = "Відпочинок між підходами має бути від 0 до 600 сек."
+                    tvError.text = I18n.tr(
+                        "Відпочинок між підходами має бути від 0 до 600 сек.",
+                        "Rest between sets must be between 0 and 600 sec.",
+                        "Przerwa między seriami musi wynosić od 0 do 600 s.",
+                        "Pause zwischen Sätzen muss zwischen 0 und 600 Sek. liegen.",
+                        "El descanso entre series debe estar entre 0 y 600 seg."
+                    )
                     tvError.visibility = View.VISIBLE
                     return@setOnClickListener
                 }
@@ -347,7 +424,13 @@ class ExerciseEditorDialog(
                 } else {
                     val w = weightRaw.toDoubleOrNull()
                     if (w == null || w < 0.0 || w > 500.0) {
-                        tvError.text = "Додаткова вага має бути від 0 до 500 кг (або порожньо)."
+                        tvError.text = I18n.tr(
+                            "Додаткова вага має бути від 0 до 500 кг (або порожньо).",
+                            "Added weight must be between 0 and 500 kg (or empty).",
+                            "Dodatkowy ciężar musi być od 0 do 500 kg (lub pusty).",
+                            "Zusatzgewicht muss zwischen 0 und 500 kg liegen (oder leer).",
+                            "El peso adicional debe estar entre 0 y 500 kg (o vacío)."
+                        )
                         tvError.visibility = View.VISIBLE
                         return@setOnClickListener
                     }

@@ -32,7 +32,7 @@ build_variant() {
     local RES_ZIP="$WORK_DIR/compiled_res.zip"
     local UNSIGNED_APK="$WORK_DIR/app-unsigned.apk"
     local ALIGNED_APK="$WORK_DIR/app-aligned.apk"
-    local FINAL_APK="$OUT_DIR/softstep-${VARIANT}.apk"
+    local FINAL_APK="$OUT_DIR/ai-coach-${VARIANT}.apk"
     local KEYSTORE="$PROJECT_DIR/${VARIANT}.keystore"
 
     rm -rf "$WORK_DIR"
@@ -57,8 +57,8 @@ build_variant() {
         --java "$GEN_DIR" \
         --min-sdk-version 26 \
         --target-sdk-version 35 \
-        --version-code 23 \
-        --version-name "1.9.6" \
+        --version-code 24 \
+        --version-name "2.0.0" \
         "${AAPT_EXTRA_FLAGS[@]}" \
         "$RES_ZIP"
 

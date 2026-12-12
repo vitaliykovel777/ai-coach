@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.provider.DocumentsContract
+import ua.softstep.tracker.ui.I18n
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.Executors
@@ -109,14 +110,35 @@ object AutoBackupManager {
         val appCtx = context.applicationContext
         val treeUri = getTreeUri(appCtx)
         if (treeUri == null) {
-            mainHandler.post { callback(false, "Спочатку оберіть папку для автобекапу") }
+            mainHandler.post {
+                callback(
+                    false,
+                    I18n.tr(
+                        "Спочатку оберіть папку для автобекапу",
+                        "Choose a backup folder first",
+                        "Najpierw wybierz folder kopii",
+                        "Bitte zuerst einen Backup-Ordner wählen",
+                        "Elige primero una carpeta de respaldo"
+                    )
+                )
+            }
             return
         }
         executor.execute {
             val err = writeBackupToTree(appCtx, treeUri, jsonContent)
             mainHandler.post {
                 if (err == null) {
-                    callback(true, "Бекап збережено у «${getFolderLabel(appCtx)}/$BACKUP_FILENAME» ✓")
+                    val folder = getFolderLabel(appCtx)
+                    callback(
+                        true,
+                        I18n.tr(
+                            "Бекап збережено у «$folder/$BACKUP_FILENAME» ✓",
+                            "Backup saved to “$folder/$BACKUP_FILENAME” ✓",
+                            "Kopia zapisana w „$folder/$BACKUP_FILENAME” ✓",
+                            "Backup gespeichert in „$folder/$BACKUP_FILENAME“ ✓",
+                            "Copia guardada en «$folder/$BACKUP_FILENAME» ✓"
+                        )
+                    )
                 } else {
                     callback(false, err)
                 }

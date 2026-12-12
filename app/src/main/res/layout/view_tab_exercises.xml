@@ -30,7 +30,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:letterSpacing="0.06"
-                    android:text="ПЛАН І ПРОГРЕСІЯ"
+                    android:text="@string/exercises_section"
                     android:textColor="@color/accent_primary"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -40,7 +40,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Мої вправи"
+                    android:text="@string/exercises_title"
                     android:textColor="@color/text_primary"
                     android:textSize="24sp"
                     android:textStyle="bold" />
@@ -56,7 +56,7 @@
                 android:focusable="true"
                 android:paddingHorizontal="12dp"
                 android:paddingVertical="10dp"
-                android:text="Шаблони"
+                android:text="@string/exercises_templates_btn"
                 android:textColor="@color/accent_primary"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -70,7 +70,7 @@
                 android:focusable="true"
                 android:paddingHorizontal="14dp"
                 android:paddingVertical="10dp"
-                android:text="+ Додати"
+                android:text="@string/exercises_add_btn"
                 android:textColor="@color/on_accent"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -81,7 +81,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="Натисніть на вправу, щоб змінити максимум, стартовий %, кроки прогресії, дні та час."
+            android:text="@string/exercises_hint"
             android:textColor="@color/text_secondary"
             android:textSize="12sp" />
 

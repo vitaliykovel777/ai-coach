@@ -1,69 +1,85 @@
-# AI Тренер (AI Coach)
+# AI Coach / AI Тренер
 
-Нативний Android-додаток на **Kotlin** (без кросплатформних фреймворків) для персональних тренувань із м’якою, контрольованою прогресією, віджетами, Health Connect та вбудованим ШІ-коучем Gemini.
+> **EN:** Native offline-first Android workout tracker (pure **Kotlin**, zero cross-platform frameworks) with gentle progression, home screen widgets, Android Health Connect sync, and an optional built-in **Gemini AI Coach**. Available in **5 languages**: English, Українська, Polski, Deutsch, Español.
+>
+> **UA:** Нативний офлайн Android-додаток на **Kotlin** для персональних тренувань із м’якою, контрольованою прогресією, віджетами, Health Connect та вбудованим ШІ-коучем Gemini. Доступний **5 мовами**: українська, англійська, польська, німецька, іспанська.
 
-Усі дані зберігаються **локально на пристрої** — додаток працює повністю офлайн, без акаунтів і без реклами (інтернет потрібен лише за бажанням, якщо підключити власний безкоштовний Gemini API-ключ).
+---
 
-## Встановлення на Android
+## Install on Android / Встановлення
 
-1. Перейдіть у розділ **[Releases](../../releases)** та завантажте файл `softstep-release.apk`.
-2. Відкрийте завантажений APK на телефоні та дозвольте встановлення з цього джерела (Android 8.0+).
+1. Open **[Releases](../../releases)** and download **`ai-coach-release.apk`**.
+2. Open the APK on your Android device (Android 8.0+) and allow installation from this source.
+3. All data stays **100% locally on your device** — no accounts, no cloud servers, no ads. Internet is only used optionally if you connect your own free Gemini API key.
 
-## Основні можливості
+---
 
-- **Порожній старт + бібліотека базових шаблонів (9 вправ)**: після встановлення ви самі формуєте свій графік — створюєте власні вправи з нуля, обираєте з бібліотеки шаблонів (із короткими підказками техніки) або генеруєте персональний план через ШІ.
-- **Вбудований ШІ-чат (Gemini API) + імпорт JSON**:
-  - Окрема центральна вкладка **«✨ ШІ-чат»** у нижній панелі (налаштування перенесено у верхній правий кут екрана «Сьогодні»).
-  - У Налаштуваннях є покрокова інструкція підключення безкоштовного **Gemini API-ключа** з Google AI Studio (ключ зберігається виключно локально і не потрапляє в експорт JSON; актуальна безкоштовна Flash-модель обирається автоматично з Google API).
-  - ШІ-чат знає ваш поточний план, вагу обтяжень, нотатки та останні 14 днів прогресу, вміє генерувати новий план із кнопкою **«✓ Застосувати цей план у додаток»** в один дотик, формувати **підсумок дня від ШІ** на вкладці «Сьогодні» та давати точкові **поради ШІ по окремій вправі**.
-  - Без API-ключа додаток залишається повністю офлайн і пропонує кнопку **«✨ Скопіювати промпт для ШІ»** (з авто-очищенням markdown-блоків ```` ```json ``` ````).
-- **Перше виконання = замір комфортного максимуму**:
-  - Для нової вправи можна увімкнути режим першого заміру (активний за замовчуванням).
-  - При першому виконанні додаток пропонує зробити 1 комфортний підхід (ручне введення або вбудований секундомір для вправ на час), зараховує цей результат за сьогодні й автоматично розраховує помірну робочу норму на наступне тренування (наприклад, 65% від максимуму).
-  - У редакторі вправи можна вимкнути замір або запланувати повторний замір у будь-який момент.
-- **М’яка контрольована прогресія**:
-  - Робоча норма збільшується на заданий крок (`+1 повт.`, `+5 сек` тощо) лише після `N` успішних виконань поспіль (за замовчуванням 2–3) без натискання «Важко / Відкат».
-  - Режим **«Легкий день / Відкат»** пом’якшує норму на сьогодні (наприклад, на 20–30%) та скидає серію без жодних штрафів; також доступні **тиждень відновлення (Deload −25% на 7 днів)**, **«Перенести на завтра»**, **«Пропустити день»** та **«Взяти паузу»** (на довільну кількість днів із причиною — без червоних пропусків і з тихим вимкненням нагадувань).
-- **Повноекранне виконання вправи, спадні підходи та таймер відпочинку**:
-  - Натискання на вправу на екрані «Сьогодні» відкриває окремий чистий повноекранний екран із кнопкою `← Назад` і швидким редагуванням.
-  - Підтримка **спадних підходів (зворотної піраміди)** — наприклад `12–10–8`, із налаштовуваним відсотком спаду.
-  - Автоматичний **таймер відпочинку між підходами** зі швидким вибором тривалості (`Вимк / 60с / 90с / 2хв / 2.5хв / 3хв`), тонким підлаштуванням (`−15с / +30с` / `Пропустити`) і запам’ятовуванням окремо для кожної вправи, **звукові сигнали таймера (3-2-1 і фініш, без голосу)**, **опціональна додаткова вага (кг)**, **короткі нотатки до тренування**, **негасний екран** під час роботи таймера, оцінка відчуття («Легко / Комфортно / Важко») та **вібро-сповіщення на фітнес-браслет**.
-  - Для вправ на час (`SECONDS`) доступний великий зворотний таймер із **автоматичним зарахуванням підходу** на `00:00`.
-- **Місячний календар**: візуальні статуси кожного дня (виконано все / частково або легкий день / пропущено / відпочинок) і детальний перегляд будь-якої дати.
-- **Вкладка «Графіки»**: нативний графік прогресу по кожній вправі («Норма за підхід» або «Загальний об’єм»), **особисті рекорди (PR)**, **місячний підсумок**, приріст від старту та історія виконань із нотатками й вагою.
-- **Автобекап JSON у вибрану папку**: автоматичне збереження актуальної резервної копії `softstep-auto-backup.json` у вибрану папку на пристрої.
-- **Інтеграція з Android Health Connect (Android 14+)**: одноразове підключення в Налаштуваннях — після чого кожна завершена вправа автоматично передається в Health Connect (з опціональним розрахунком приблизних калорій за вагою та автоматичним видаленням запису при скасуванні).
-- **Локальні сповіщення Android 13+**: індивідуальний розклад і час нагадувань для кожної вправи.
-- **Нативні віджети робочого столу (2 шт.)**: **«Сьогоднішні вправи»** (із прогрес-баром, вагою та запуском конкретної вправи в 1 дотик) і **«Тиждень тренувань»** (`Пн–Нд` зі статусами виконаних, легких, пропущених днів і пауз). Обидва підлаштовуються під обрану тему й кольори та оновлюються автоматично.
-- **Оформлення**: 4 режими теми (**Темна**, **AMOLED**, **Світла**, **Авто**) та 6 акцентних палітр (**М’ята**, **Океан**, **Лаванда**, **Теракота**, **Бурштин**, **Шавлія**).
+## Key Features (English)
 
-## Структура проєкту
+- **5 Languages (v2.0)**: Auto-follows your system language or switches manually inside **Settings → Appearance** (`Auto`, `Українська`, `English`, `Polski`, `Deutsch`, `Español`) — UI, widgets, notifications, and AI Coach responses all adapt automatically.
+- **Built-in AI Coach (Gemini API) + JSON Import/Export**:
+  - Dedicated **AI Chat** center tab in the bottom navigation bar.
+  - Connect your own free **Gemini API key** from Google AI Studio (stored locally only, never exported). Fast free-tier Flash model is auto-selected.
+  - Understands your plan, added weights, session notes, and 14-day history — generates complete plans with 1-tap **Apply to app**, creates **daily AI summaries**, and gives **single-exercise tips**.
+  - Works 100% offline without an API key, with a 1-tap **Copy AI prompt** for external chatbots + automatic markdown code fence cleanup.
+- **Empty Start + Starter Templates (9) + First-Run Max Calibration**:
+  - Build your schedule from scratch, pick from 9 exercise templates, or import JSON.
+  - First execution can run a comfortable **max test** (manual input or built-in stopwatch) that counts for today and auto-calculates a gentle working target (e.g. 65%).
+- **Gentle Controlled Progression & Recovery**:
+  - Targets increase by your step (`+1 rep`, `+5 sec`) only after `N` consecutive successful sessions without rollback.
+  - **Easy Day / Rollback** softens today's target with zero penalty; plus **Deload Recovery Week** (−25% for 7 days), **Move to tomorrow**, **Skip Day**, and **Multi-day Pause** (with reason, no red missed marks, muted reminders).
+- **Full-Screen Workout Session**:
+  - **Reverse pyramid sets** (e.g. `12–10–8`), automatic **rest timer** with per-exercise presets (`Off / 60s / 90s / 2m / 2.5m / 3m`) and quick adjustments (`−15s / +30s`), **sound-only cues** (10s, 3-2-1, finish — no voice), optional **added weight (kg)**, **session notes**, **keep screen on**, effort rating (`Easy / Good / Hard`), and **band vibration alerts**.
+  - Timed exercises (`SECONDS`) include a large countdown timer that auto-completes the set at `00:00`.
+- **Calendar, Charts & Personal Records (PR)**:
+  - Monthly calendar with color-coded day statuses + daily drill-down.
+  - Native progress charts (target per set & total volume), **Personal Records (PR)**, and **monthly summaries**.
+- **2 Native Home Screen Widgets**:
+  - **Today's Workouts** (progress bar, added weights, 1-tap launch into any exercise).
+  - **Workout Week** (`Mon–Sun` visual strip with completed, easy, missed, and paused days).
+- **Android Health Connect (Android 14+)** & **Folder Auto-Backup**:
+  - Automatic workout sync (optional active calories by body weight) + full history sync.
+  - Automatic JSON backup to a chosen local folder on your device.
+- **Themes**: 4 theme modes (**Dark**, **AMOLED**, **Light**, **Auto**) and 6 accent palettes.
+
+---
+
+## Основні можливості (Українською)
+
+- **5 мов інтерфейсу (v2.0)**: автоматично підлаштовується під мову системи або перемикається вручну в **Налаштуваннях → Оформлення** (`Авто`, `Українська`, `English`, `Polski`, `Deutsch`, `Español`) — інтерфейс, віджети, сповіщення та відповіді ШІ-тренера.
+- **Вбудований ШІ-чат (Gemini API) + імпорт JSON**: власний безкоштовний API-ключ з Google AI Studio (зберігається локально), автовибір швидкої безкоштовної Flash-моделі, застосування згенерованого плану в 1 дотик, підсумок дня та поради ШІ по окремій вправі. Без ключа додаток працює повністю офлайн із кнопкою «Скопіювати промпт для ШІ».
+- **М’яка прогресія без вигорання**: перший замір комфортного максимуму, підвищення норми лише після `N` успішних виконань поспіль, режими **Легкий день / Відкат**, **Deload-тиждень відновлення**, **Перенести на завтра**, **Пропустити день** та **Взяти паузу** на кілька днів із причиною.
+- **Повноекранне тренування**: спадні підходи (піраміда), таймер відпочинку із запам’ятовуванням для кожної вправи, звукові сигнали таймера (без голосу), додаткова вага (кг), нотатки до тренування, зворотний таймер із автозарахуванням, вібро-сповіщення на фітнес-браслет.
+- **Календар, графіки прогресу, рекорди (PR), 2 нативні віджети** («Сьогодні» + «Тиждень»), **Android Health Connect (Android 14+)**, **автобекап JSON у папку**, **4 теми та 6 акцентних кольорів**.
+
+---
+
+## Project Structure
 
 ```text
 app/src/main/
 ├── AndroidManifest.xml
 ├── java/ua/softstep/tracker/
-│   ├── ai/            # Інтеграція з Gemini API та локальна історія ШІ-чату
-│   ├── model/         # Моделі вправ, бібліотека базових шаблонів
-│   ├── data/          # Локальне сховище, прогресія, JSON-кодек, промпт для ШІ
-│   ├── health/        # Інтеграція з Android Health Connect (Android 14+)
-│   ├── notification/  # Локальні сповіщення та планувальник будильників
-│   ├── widget/        # Нативний віджет робочого столу
-│   └── ui/            # Екрани, діалоги, таймер, графіки, ThemeManager
-└── res/               # Лейаути, ресурси, векторні іконки
+│   ├── ai/            # Gemini API client & local AI chat history
+│   ├── model/         # Exercise models, templates & localized day/month helpers
+│   ├── data/          # Local storage, gentle progression, JSON codec, SAF auto-backup
+│   ├── health/        # Android Health Connect integration (Android 14+)
+│   ├── notification/  # Local reminders & exact alarm scheduler
+│   ├── widget/        # Native Today & Week home screen widgets
+│   └── ui/            # Screens, dialogs, timers, charts, ThemeManager, LocaleManager
+└── res/               # Layouts, vector icons, values / values-{uk,pl,de,es}
 ```
 
-## Збірка з вихідного коду
+## Build from Source
 
-### Через Gradle / Android Studio
-Відкрийте кореневу папку проєкту в Android Studio або виконайте:
+### Gradle / Android Studio
 ```bash
 ./gradlew assembleDebug assembleRelease
 ```
 
-### На Android у Termux
-За наявності `aapt2`, `kotlinc`, `javac`, `d8`, `zipalign`, `apksigner` та `~/android-sdk/platforms/android-35/android.jar`:
+### Directly on Android in Termux
+With `aapt2`, `kotlinc`, `javac`, `d8`, `zipalign`, `apksigner`, and `~/android-sdk/platforms/android-35/android.jar`:
 ```bash
 ./build.sh both
 ```
-Готові підписані APK створюються у `build/outputs/apk/`.
+Signed APKs are written to `build/outputs/apk/ai-coach-release.apk` and `build/outputs/apk/ai-coach-debug.apk`.

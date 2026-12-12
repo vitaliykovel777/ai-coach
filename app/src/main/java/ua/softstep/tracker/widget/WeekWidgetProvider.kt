@@ -17,6 +17,8 @@ import ua.softstep.tracker.data.AppRepository
 import ua.softstep.tracker.model.CalendarDayStatus
 import ua.softstep.tracker.model.DayNamesUa
 import ua.softstep.tracker.notification.ReminderScheduler
+import ua.softstep.tracker.ui.I18n
+import ua.softstep.tracker.ui.LocaleManager
 import ua.softstep.tracker.ui.MainActivity
 import ua.softstep.tracker.ui.ThemeColors
 import ua.softstep.tracker.ui.ThemeManager
@@ -69,6 +71,7 @@ class WeekWidgetProvider : AppWidgetProvider() {
             appWidgetManager: AppWidgetManager,
             appWidgetId: Int
         ) {
+            LocaleManager.sync(context)
             val repo = AppRepository.getInstance(context)
             repo.reloadFromDisk()
             val today = LocalDate.now()
@@ -100,20 +103,35 @@ class WeekWidgetProvider : AppWidgetProvider() {
 
             val startMonth = DayNamesUa.monthNamesGenitive[monday.monthValue]?.take(4) ?: ""
             val endMonth = DayNamesUa.monthNamesGenitive[sunday.monthValue]?.take(4) ?: ""
+            val weekWord = I18n.tr("Тиждень", "Week", "Tydzień", "Woche", "Semana")
             val rangeLabel = if (monday.monthValue == sunday.monthValue) {
-                "Тиждень · ${monday.dayOfMonth}–${sunday.dayOfMonth} $endMonth."
+                "$weekWord · ${monday.dayOfMonth}–${sunday.dayOfMonth} $endMonth."
             } else {
-                "Тиждень · ${monday.dayOfMonth} $startMonth.–${sunday.dayOfMonth} $endMonth."
+                "$weekWord · ${monday.dayOfMonth} $startMonth.–${sunday.dayOfMonth} $endMonth."
             }
             views.setTextViewText(R.id.widget_week_title, rangeLabel)
             views.setTextColor(R.id.widget_week_title, colors.textPrimary)
 
             val todaySummary = repo.getTodaySummary(today)
             val summaryText = when {
-                todaySummary.isPausedToday -> "⏸ Пауза"
-                todaySummary.isDeloadActive -> "Deload · $doneWeekDays з $plannedWeekDays"
-                plannedWeekDays == 0 -> "Тиждень відпочинку"
-                else -> "Виконано: $doneWeekDays з $plannedWeekDays"
+                todaySummary.isPausedToday -> I18n.tr("⏸ Пауза", "⏸ Paused", "⏸ Pauza", "⏸ Pause", "⏸ Pausa")
+                todaySummary.isDeloadActive -> I18n.tr(
+                    "Deload · $doneWeekDays з $plannedWeekDays",
+                    "Deload · $doneWeekDays of $plannedWeekDays",
+                    "Deload · $doneWeekDays z $plannedWeekDays",
+                    "Deload · $doneWeekDays von $plannedWeekDays",
+                    "Deload · $doneWeekDays de $plannedWeekDays"
+                )
+                plannedWeekDays == 0 -> I18n.tr(
+                    "Тиждень відпочинку", "Rest week", "Tydzień odpoczynku", "Ruhewoche", "Semana de descanso"
+                )
+                else -> I18n.tr(
+                    "Виконано: $doneWeekDays з $plannedWeekDays",
+                    "Done: $doneWeekDays of $plannedWeekDays",
+                    "Wykonano: $doneWeekDays z $plannedWeekDays",
+                    "Erledigt: $doneWeekDays von $plannedWeekDays",
+                    "Hecho: $doneWeekDays de $plannedWeekDays"
+                )
             }
             views.setTextViewText(R.id.widget_week_summary, summaryText)
             views.setTextColor(

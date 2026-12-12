@@ -18,7 +18,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:letterSpacing="0.06"
-            android:text="КАЛЕНДАР ВИКОНАННЯ"
+            android:text="@string/calendar_section"
             android:textColor="@color/accent_primary"
             android:textSize="11sp"
             android:textStyle="bold" />
@@ -111,7 +111,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="● Усе виконано"
+                        android:text="@string/legend_done"
                         android:textColor="@color/accent_primary"
                         android:textSize="11sp" />
 
@@ -120,7 +120,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="● Частково / Легкий"
+                        android:text="@string/legend_easy"
                         android:textColor="@color/easy_accent"
                         android:textSize="11sp" />
                 </LinearLayout>
@@ -136,7 +136,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="● Пропущено"
+                        android:text="@string/legend_missed"
                         android:textColor="@color/missed_accent"
                         android:textSize="11sp" />
 
@@ -145,7 +145,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="● День відпочинку"
+                        android:text="@string/legend_rest"
                         android:textColor="@color/rest_text"
                         android:textSize="11sp" />
                 </LinearLayout>
@@ -173,7 +173,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Деталі дня"
+                    android:text="@string/calendar_day_details"
                     android:textColor="@color/text_primary"
                     android:textSize="16sp"
                     android:textStyle="bold" />

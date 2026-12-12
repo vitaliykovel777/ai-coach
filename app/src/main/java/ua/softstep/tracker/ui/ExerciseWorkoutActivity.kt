@@ -122,7 +122,12 @@ class ExerciseWorkoutActivity : Activity() {
     private lateinit var btnHardRollback: TextView
     private lateinit var btnPostpone: TextView
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LocaleManager.wrapContext(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        LocaleManager.sync(this)
         ThemeManager.applyActivityTheme(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_exercise_workout)
@@ -277,13 +282,17 @@ class ExerciseWorkoutActivity : Activity() {
                 TodayWidgetProvider.requestUpdate(this)
                 lastExTimerTargetSec = -1
                 render()
-                Toast.makeText(this, "Оновлено «${updated.name}»", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, I18n.tr(
+                    "Оновлено «${updated.name}»", "Updated «${updated.name}»", "Zaktualizowano «${updated.name}»", "Aktualisiert: «${updated.name}»", "Actualizado «${updated.name}»"
+                ), Toast.LENGTH_SHORT).show()
             },
             onDelete = { toDelete ->
                 repository.deleteExercise(toDelete.id)
                 ReminderScheduler.rescheduleAll(this)
                 TodayWidgetProvider.requestUpdate(this)
-                Toast.makeText(this, "Видалено «${toDelete.name}»", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, I18n.tr(
+                    "Видалено «${toDelete.name}»", "Deleted «${toDelete.name}»", "Usunięto «${toDelete.name}»", "Gelöscht: «${toDelete.name}»", "Eliminado «${toDelete.name}»"
+                ), Toast.LENGTH_SHORT).show()
                 finish()
             }
         ).show()
@@ -324,15 +333,33 @@ class ExerciseWorkoutActivity : Activity() {
             else -> ThemeManager.cardBg(this, c)
         }
         tvBadge.text = when {
-            entry.isCalibration && isDone -> "ЗАМІР МАКСИМУМУ ВИКОНАНО ✓"
-            isDone && isDeload -> "ВИКОНАНО (ТИЖДЕНЬ ВІДНОВЛЕННЯ) ✓"
-            isDone && isEasy -> "ВИКОНАНО В М’ЯКОМУ РЕЖИМІ ✓"
-            isDone -> "ВИКОНАНО СЬОГОДНІ ✓"
-            isDeload -> "ТИЖДЕНЬ ВІДНОВЛЕННЯ (DELOAD)"
-            isEasy -> "М’ЯКИЙ РЕЖИМ / ВІДКАТ"
-            item.isRescheduled -> "ПЕРЕНЕСЕНО НА СЬОГОДНІ"
-            item.isOptional -> "ОПЦІОНАЛЬНА ВПРАВА"
-            else -> "ВИКОНАННЯ ВПРАВИ"
+            entry.isCalibration && isDone -> I18n.tr(
+                "ЗАМІР МАКСИМУМУ ВИКОНАНО ✓", "MAX TEST COMPLETED ✓", "TEST MAKS. WYKONANY ✓", "MAX-TEST ERLEDIGT ✓", "TEST MÁX. COMPLETADO ✓"
+            )
+            isDone && isDeload -> I18n.tr(
+                "ВИКОНАНО (ТИЖДЕНЬ ВІДНОВЛЕННЯ) ✓", "COMPLETED (RECOVERY WEEK) ✓", "WYKONANO (TYDZIEŃ REGENERACJI) ✓", "ERLEDIGT (ERHOLUNGSWOCHE) ✓", "HECHO (SEMANA DE DESCARGA) ✓"
+            )
+            isDone && isEasy -> I18n.tr(
+                "ВИКОНАНО В М’ЯКОМУ РЕЖИМІ ✓", "COMPLETED IN EASY MODE ✓", "WYKONANO W TRYBIE LEKKIM ✓", "IM LEICHTEN MODUS ERLEDIGT ✓", "HECHO EN MODO SUAVE ✓"
+            )
+            isDone -> I18n.tr(
+                "ВИКОНАНО СЬОГОДНІ ✓", "COMPLETED TODAY ✓", "WYKONANO DZIŚ ✓", "HEUTE ERLEDIGT ✓", "COMPLETADO HOY ✓"
+            )
+            isDeload -> I18n.tr(
+                "ТИЖДЕНЬ ВІДНОВЛЕННЯ (DELOAD)", "RECOVERY WEEK (DELOAD)", "TYDZIEŃ REGENERACJI (DELOAD)", "ERHOLUNGSWOCHE (DELOAD)", "SEMANA DE DESCARGA (DELOAD)"
+            )
+            isEasy -> I18n.tr(
+                "М’ЯКИЙ РЕЖИМ / ВІДКАТ", "EASY MODE / ROLLBACK", "TRYB LEKKI / COFNIĘCIE", "LEICHTER MODUS / RÜCKSETZUNG", "MODO SUAVE / REDUCCIÓN"
+            )
+            item.isRescheduled -> I18n.tr(
+                "ПЕРЕНЕСЕНО НА СЬОГОДНІ", "MOVED TO TODAY", "PRZENIESIONO NA DZIŚ", "AUF HEUTE VERSCHOBEN", "MOVIDO A HOY"
+            )
+            item.isOptional -> I18n.tr(
+                "ОПЦІОНАЛЬНА ВПРАВА", "OPTIONAL EXERCISE", "ĆWICZENIE OPCJONALNE", "OPTIONALE ÜBUNG", "EJERCICIO OPCIONAL"
+            )
+            else -> I18n.tr(
+                "ВИКОНАННЯ ВПРАВИ", "WORKOUT SESSION", "SESJA ĆWICZENIA", "ÜBUNGSAUSFÜHRUNG", "SESIÓN DE EJERCICIO"
+            )
         }
         tvBadge.setTextColor(if (isEasy || isDeload) c.easyAccent else c.accent)
 
@@ -351,13 +378,25 @@ class ExerciseWorkoutActivity : Activity() {
         if (entry.isCalibration && isDone) {
             val measured = entry.calibratedMax ?: entry.effectiveTarget
             val nextTarget = entry.upgradedToTarget ?: ex.currentTarget
-            tvNorm.text = "Замір максимуму: ${ex.formatValue(measured)}"
+            tvNorm.text = I18n.tr(
+                "Замір максимуму: ${ex.formatValue(measured)}",
+                "Max test: ${ex.formatValue(measured)}",
+                "Test maks.: ${ex.formatValue(measured)}",
+                "Max-Test: ${ex.formatValue(measured)}",
+                "Test máx.: ${ex.formatValue(measured)}"
+            )
             tvNorm.setTextColor(c.accent)
             tvSetsCounter.text = "1 / 1"
             tvSetsCounter.setTextColor(c.accent)
             setsProgressBar.progress = 100
             ThemeManager.applyProgressBar(setsProgressBar, c)
-            tvProgression.text = "Зараховано за сьогодні · Наступного разу: ${ex.formatNorm(nextTarget, ex.sets)}"
+            tvProgression.text = I18n.tr(
+                "Зараховано за сьогодні · Наступного разу: ${ex.formatNorm(nextTarget, ex.sets)}",
+                "Counted for today · Next time: ${ex.formatNorm(nextTarget, ex.sets)}",
+                "Zaliczono na dziś · Następnym razem: ${ex.formatNorm(nextTarget, ex.sets)}",
+                "Für heute gezählt · Nächstes Mal: ${ex.formatNorm(nextTarget, ex.sets)}",
+                "Contado para hoy · Próxima vez: ${ex.formatNorm(nextTarget, ex.sets)}"
+            )
             tvProgression.setTextColor(c.textSecondary)
 
             restCard.visibility = View.GONE
@@ -369,7 +408,7 @@ class ExerciseWorkoutActivity : Activity() {
             btnHardRollback.visibility = View.GONE
             btnPostpone.visibility = View.GONE
 
-            btnCompleteAll.text = "Скасувати замір"
+            btnCompleteAll.text = I18n.tr("Скасувати замір", "Undo max test", "Cofnij test", "Test rückgängig", "Deshacer test")
             btnCompleteAll.background = ThemeManager.pillOutlineBg(this, c)
             btnCompleteAll.setTextColor(c.textSecondary)
             btnCompleteAll.setOnClickListener {
@@ -383,9 +422,21 @@ class ExerciseWorkoutActivity : Activity() {
 
         val normFormatted = ex.formatNormWithWeight(entry.effectiveTarget, entry.plannedSets, usePyramid, dropPct, effectiveWeight)
         tvNorm.text = if ((isEasy || isDeload) && entry.effectiveTarget < entry.normalTarget) {
-            "$normFormatted  (звичайно: ${entry.normalTarget})"
+            I18n.tr(
+                "$normFormatted  (звичайно: ${entry.normalTarget})",
+                "$normFormatted  (usual: ${entry.normalTarget})",
+                "$normFormatted  (zwykle: ${entry.normalTarget})",
+                "$normFormatted  (normal: ${entry.normalTarget})",
+                "$normFormatted  (habitual: ${entry.normalTarget})"
+            )
         } else if (usePyramid && entry.plannedSets > 1) {
-            "$normFormatted  (піраміда)"
+            I18n.tr(
+                "$normFormatted  (піраміда)",
+                "$normFormatted  (pyramid)",
+                "$normFormatted  (piramida)",
+                "$normFormatted  (Pyramide)",
+                "$normFormatted  (pirámide)"
+            )
         } else {
             normFormatted
         }
@@ -397,14 +448,34 @@ class ExerciseWorkoutActivity : Activity() {
         ThemeManager.applyProgressBar(setsProgressBar, c)
 
         tvProgression.text = when {
-            entry.upgradedToTarget != null ->
-                "Чудово! Наступна норма: ${ex.formatNorm(entry.upgradedToTarget, ex.sets)} (+${ex.progressionStep})"
-            isDeload ->
-                "Тиждень відновлення — навантаження знижено, прогресія збережена"
-            isEasy ->
-                "М’який день / відкат — серія скинута без штрафів"
-            else ->
-                "Прогресія: ${ex.consecutiveSuccesses}/${ex.successStreakToProgress} поспіль до +${ex.progressionStep} ${ex.type.unitShortUa}"
+            entry.upgradedToTarget != null -> I18n.tr(
+                "Чудово! Наступна норма: ${ex.formatNorm(entry.upgradedToTarget, ex.sets)} (+${ex.progressionStep})",
+                "Great! Next target: ${ex.formatNorm(entry.upgradedToTarget, ex.sets)} (+${ex.progressionStep})",
+                "Świetnie! Kolejny cel: ${ex.formatNorm(entry.upgradedToTarget, ex.sets)} (+${ex.progressionStep})",
+                "Stark! Nächstes Ziel: ${ex.formatNorm(entry.upgradedToTarget, ex.sets)} (+${ex.progressionStep})",
+                "¡Genial! Próxima meta: ${ex.formatNorm(entry.upgradedToTarget, ex.sets)} (+${ex.progressionStep})"
+            )
+            isDeload -> I18n.tr(
+                "Тиждень відновлення — навантаження знижено, прогресія збережена",
+                "Recovery week — load reduced, progression preserved",
+                "Tydzień regeneracji — obciążenie obniżone, progresja zachowana",
+                "Erholungswoche — Belastung gesenkt, Fortschritt erhalten",
+                "Semana de descarga — carga reducida, progresión guardada"
+            )
+            isEasy -> I18n.tr(
+                "М’який день / відкат — серія скинута без штрафів",
+                "Easy day / rollback — streak reset with no penalties",
+                "Lekki dzień / cofnięcie — seria zresetowana bez kar",
+                "Leichter Tag / Rücksetzung — Serie ohne Strafen zurückgesetzt",
+                "Día suave / reducción — racha reiniciada sin penalización"
+            )
+            else -> I18n.tr(
+                "Прогресія: ${ex.consecutiveSuccesses}/${ex.successStreakToProgress} поспіль до +${ex.progressionStep} ${ex.type.unitShortUa}",
+                "Progression: ${ex.consecutiveSuccesses}/${ex.successStreakToProgress} in a row to +${ex.progressionStep} ${ex.type.unitShortUa}",
+                "Progresja: ${ex.consecutiveSuccesses}/${ex.successStreakToProgress} z rzędu do +${ex.progressionStep} ${ex.type.unitShortUa}",
+                "Progression: ${ex.consecutiveSuccesses}/${ex.successStreakToProgress} in Folge bis +${ex.progressionStep} ${ex.type.unitShortUa}",
+                "Progresión: ${ex.consecutiveSuccesses}/${ex.successStreakToProgress} seguidos para +${ex.progressionStep} ${ex.type.unitShortUa}"
+            )
         }
         tvProgression.setTextColor(c.textMuted)
 
@@ -418,7 +489,13 @@ class ExerciseWorkoutActivity : Activity() {
             val currentSetNum = (entry.completedSets + 1).coerceAtMost(entry.plannedSets)
             val currentSetTarget = ex.targetForSet(entry.effectiveTarget, currentSetNum, usePyramid, dropPct)
 
-            tvFocusLabel.text = "ПОТОЧНИЙ ПІДХІД $currentSetNum З ${entry.plannedSets}"
+            tvFocusLabel.text = I18n.tr(
+                "ПОТОЧНИЙ ПІДХІД $currentSetNum З ${entry.plannedSets}",
+                "CURRENT SET $currentSetNum OF ${entry.plannedSets}",
+                "BIEŻĄCA SERIA $currentSetNum Z ${entry.plannedSets}",
+                "AKTUELLER SATZ $currentSetNum VON ${entry.plannedSets}",
+                "SERIE ACTUAL $currentSetNum DE ${entry.plannedSets}"
+            )
             tvFocusLabel.setTextColor(c.textSecondary)
 
             if (ex.type.isTimed) {
@@ -457,7 +534,13 @@ class ExerciseWorkoutActivity : Activity() {
                     updateExTimerUi()
                 }
 
-                btnCompleteCurrentSet.text = "Зарахувати Підхід $currentSetNum вручну"
+                btnCompleteCurrentSet.text = I18n.tr(
+                    "Зарахувати Підхід $currentSetNum вручну",
+                    "Complete Set $currentSetNum manually",
+                    "Zalicz Serię $currentSetNum ręcznie",
+                    "Satz $currentSetNum manuell abschließen",
+                    "Completar Serie $currentSetNum manual"
+                )
                 btnCompleteCurrentSet.background = ThemeManager.pillDoneBg(this, c)
                 btnCompleteCurrentSet.setTextColor(c.accent)
             } else {
@@ -466,7 +549,13 @@ class ExerciseWorkoutActivity : Activity() {
                 tvFocusTarget.text = ex.formatValue(currentSetTarget)
                 tvFocusTarget.setTextColor(if (isEasy) c.easyAccent else c.accent)
 
-                btnCompleteCurrentSet.text = "✓  Зарахувати Підхід $currentSetNum"
+                btnCompleteCurrentSet.text = I18n.tr(
+                    "✓  Зарахувати Підхід $currentSetNum",
+                    "✓  Complete Set $currentSetNum",
+                    "✓  Zalicz Serię $currentSetNum",
+                    "✓  Satz $currentSetNum abschließen",
+                    "✓  Completar Serie $currentSetNum"
+                )
                 btnCompleteCurrentSet.background = ThemeManager.pillPrimaryBg(this, c)
                 btnCompleteCurrentSet.setTextColor(c.onAccent)
             }
@@ -485,7 +574,7 @@ class ExerciseWorkoutActivity : Activity() {
         // All sets list card
         setsCard.visibility = View.VISIBLE
         setsCard.background = ThemeManager.cardBg(this, c)
-        tvSetsSectionTitle.text = "Підходи"
+        tvSetsSectionTitle.text = I18n.tr("Підходи", "Sets", "Serie", "Sätze", "Series")
         tvSetsSectionTitle.setTextColor(c.textPrimary)
         renderRestPresetControls(ex.restSeconds, c)
         renderWeightControls(effectiveWeight, c)
@@ -515,7 +604,8 @@ class ExerciseWorkoutActivity : Activity() {
             val setTargetVal = ex.targetForSet(entry.effectiveTarget, setIdx, usePyramid, dropPct)
             val setBtn = TextView(this).apply {
                 val detail = ex.formatValue(setTargetVal)
-                text = if (completed) "✓  Підхід $setIdx — $detail" else "○  Підхід $setIdx — $detail"
+                val setWord = I18n.tr("Підхід", "Set", "Seria", "Satz", "Serie")
+                text = if (completed) "✓  $setWord $setIdx — $detail" else "○  $setWord $setIdx — $detail"
                 textSize = 14f
                 setTypeface(typeface, Typeface.BOLD)
                 gravity = Gravity.CENTER_VERTICAL
@@ -571,7 +661,13 @@ class ExerciseWorkoutActivity : Activity() {
             }
             btnEffortHard.setOnClickListener {
                 repository.setEffortRating(ex.id, "HARD", today)
-                Toast.makeText(this, "Якщо було занадто важко — можна натиснути «Важко / Відкат» нижче", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, I18n.tr(
+                    "Якщо було занадто важко — можна натиснути «Важко / Відкат» нижче",
+                    "If it was too tough — tap «Hard / Rollback» below",
+                    "Jeśli było za ciężko — kliknij «Ciężko / Cofnij» poniżej",
+                    "War es zu hart? Tippe unten auf «Schwer / Rücksetzen»",
+                    "Si fue muy duro, toca «Difícil / Reducir» abajo"
+                ), Toast.LENGTH_SHORT).show()
                 render()
             }
         } else {
@@ -583,7 +679,11 @@ class ExerciseWorkoutActivity : Activity() {
 
         // Complete all / undo button
         btnCompleteAll.visibility = View.VISIBLE
-        btnCompleteAll.text = if (isDone) "Скасувати виконання" else "Виконати всі підходи"
+        btnCompleteAll.text = if (isDone) {
+            I18n.tr("Скасувати виконання", "Undo completion", "Cofnij wykonanie", "Rückgängig machen", "Deshacer completado")
+        } else {
+            I18n.tr("Виконати всі підходи", "Complete all sets", "Wykonaj wszystkie serie", "Alle Sätze abschließen", "Completar todas las series")
+        }
         if (isDone) {
             btnCompleteAll.background = ThemeManager.pillOutlineBg(this, c)
             btnCompleteAll.setTextColor(c.textSecondary)
@@ -605,9 +705,21 @@ class ExerciseWorkoutActivity : Activity() {
         // Hard / Rollback button
         btnHardRollback.visibility = View.VISIBLE
         btnHardRollback.text = if (isEasy) {
-            "Відкат активний ✓ (натисніть щоб вимкнути)"
+            I18n.tr(
+                "Відкат активний ✓ (натисніть щоб вимкнути)",
+                "Rollback active ✓ (tap to turn off)",
+                "Cofnięcie aktywne ✓ (kliknij, aby wyłączyć)",
+                "Rücksetzung aktiv ✓ (zum Ausstellen tippen)",
+                "Reducción activa ✓ (toca para desactivar)"
+            )
         } else {
-            "Важко / Відкат (пом’якшити норму −${ex.easyDayReductionPercent}%)"
+            I18n.tr(
+                "Важко / Відкат (пом’якшити норму −${ex.easyDayReductionPercent}%)",
+                "Hard / Rollback (soften target −${ex.easyDayReductionPercent}%)",
+                "Ciężko / Cofnij (zmniejsz cel −${ex.easyDayReductionPercent}%)",
+                "Schwer / Rücksetzen (Ziel −${ex.easyDayReductionPercent}%)",
+                "Difícil / Reducir (suavizar meta −${ex.easyDayReductionPercent}%)"
+            )
         }
         btnHardRollback.background = if (isEasy) ThemeManager.pillEasyBg(this, c) else ThemeManager.pillOutlineBg(this, c)
         btnHardRollback.setTextColor(c.easyAccent)
@@ -643,9 +755,9 @@ class ExerciseWorkoutActivity : Activity() {
     private fun renderWeightControls(weightKg: Double?, c: ThemeColors) {
         tvWeightSettingLabel.setTextColor(c.textSecondary)
         tvWeightSettingVal.text = if (weightKg != null && weightKg > 0.0) {
-            "${Exercise.formatWeightKg(weightKg)} кг"
+            "${Exercise.formatWeightKg(weightKg)} ${I18n.tr("кг", "kg", "kg", "kg", "kg")}"
         } else {
-            "Власна вага"
+            I18n.tr("Власна вага", "Bodyweight", "Masa ciała", "Eigengewicht", "Peso corporal")
         }
         tvWeightSettingVal.setTextColor(if (weightKg != null && weightKg > 0.0) c.accent else c.textMuted)
         btnWeightMinus.background = ThemeManager.pillOutlineBg(this, c)
@@ -673,7 +785,13 @@ class ExerciseWorkoutActivity : Activity() {
             setPadding(pad, UiHelpers.dp(this@ExerciseWorkoutActivity, 12), pad, UiHelpers.dp(this@ExerciseWorkoutActivity, 6))
         }
         val et = EditText(this).apply {
-            hint = "Напр.: 8 або 12.5 (0 = власна вага)"
+            hint = I18n.tr(
+                "Напр.: 8 або 12.5 (0 = власна вага)",
+                "e.g. 8 or 12.5 (0 = bodyweight)",
+                "np. 8 lub 12.5 (0 = masa ciała)",
+                "z. B. 8 oder 12.5 (0 = Eigengewicht)",
+                "ej. 8 o 12.5 (0 = peso corporal)"
+            )
             inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
             ex.weightKg?.takeIf { it > 0.0 }?.let { setText(Exercise.formatWeightKg(it)) }
             background = ThemeManager.inputBg(this@ExerciseWorkoutActivity, c)
@@ -685,9 +803,9 @@ class ExerciseWorkoutActivity : Activity() {
         box.addView(et)
 
         val dlg = AlertDialog.Builder(this)
-            .setTitle("Додаткова вага (кг)")
+            .setTitle(I18n.tr("Додаткова вага (кг)", "Added weight (kg)", "Dodatkowy ciężar (kg)", "Zusatzgewicht (kg)", "Peso adicional (kg)"))
             .setView(box)
-            .setPositiveButton("Зберегти") { _, _ ->
+            .setPositiveButton(I18n.tr("Зберегти", "Save", "Zapisz", "Speichern", "Guardar")) { _, _ ->
                 val raw = et.text.toString().trim().replace(',', '.')
                 val kg = raw.toDoubleOrNull()
                 val finalKg = if (raw.isEmpty() || kg == null || kg <= 0.0) null else kg.coerceAtMost(500.0)
@@ -695,12 +813,12 @@ class ExerciseWorkoutActivity : Activity() {
                 TodayWidgetProvider.requestUpdate(this)
                 render()
             }
-            .setNeutralButton("Власна вага") { _, _ ->
+            .setNeutralButton(I18n.tr("Власна вага", "Bodyweight", "Masa ciała", "Eigengewicht", "Peso corporal")) { _, _ ->
                 repository.updateExerciseWeight(ex.id, null, LocalDate.now())
                 TodayWidgetProvider.requestUpdate(this)
                 render()
             }
-            .setNegativeButton("Скасувати", null)
+            .setNegativeButton(I18n.tr("Скасувати", "Cancel", "Anuluj", "Abbrechen", "Cancelar"), null)
             .create()
         dlg.setOnShowListener { ThemeManager.styleDialog(dlg, c) }
         dlg.show()
@@ -714,7 +832,11 @@ class ExerciseWorkoutActivity : Activity() {
         if (showToast) {
             Toast.makeText(
                 this,
-                if (text.isNotEmpty()) "Нотатку збережено ✓" else "Нотатку очищено",
+                if (text.isNotEmpty()) {
+                    I18n.tr("Нотатку збережено ✓", "Note saved ✓", "Notatka zapisana ✓", "Notiz gespeichert ✓", "Nota guardada ✓")
+                } else {
+                    I18n.tr("Нотатку очищено", "Note cleared", "Notatka wyczyszczona", "Notiz gelöscht", "Nota borrada")
+                },
                 Toast.LENGTH_SHORT
             ).show()
         }
@@ -728,18 +850,30 @@ class ExerciseWorkoutActivity : Activity() {
         aiCard.visibility = View.VISIBLE
         aiCard.background = if (highlightHard) ThemeManager.cardEasyBg(this, c) else ThemeManager.cardBg(this, c)
         tvWorkoutAiTitle.text = if (highlightHard) {
-            "✨ Було важко? Порада ШІ по вправі"
+            I18n.tr(
+                "✨ Було важко? Порада ШІ по вправі",
+                "✨ Felt tough? AI advice for this exercise",
+                "✨ Było ciężko? Porada AI dla ćwiczenia",
+                "✨ War es schwer? KI-Tipp zur Übung",
+                "✨ ¿Fue duro? Consejo IA para este ejercicio"
+            )
         } else {
-            "✨ Порада ШІ по цій вправі"
+            I18n.tr(
+                "✨ Порада ШІ по цій вправі",
+                "✨ AI tip for this exercise",
+                "✨ Porada AI dla tego ćwiczenia",
+                "✨ KI-Tipp für diese Übung",
+                "✨ Consejo IA para este ejercicio"
+            )
         }
         tvWorkoutAiTitle.setTextColor(if (highlightHard) c.easyAccent else c.accent)
 
         val cached = GeminiConfig.getExerciseAdviceCache(this, today.toString(), exId)
         btnWorkoutAiAsk.isEnabled = !loadingAiAdvice
         btnWorkoutAiAsk.text = when {
-            loadingAiAdvice -> "Аналіз…"
-            cached != null -> "↻ Оновити"
-            else -> "Порада ШІ"
+            loadingAiAdvice -> I18n.tr("Аналіз…", "Analyzing…", "Analiza…", "Analyse…", "Analizando…")
+            cached != null -> I18n.tr("↻ Оновити", "↻ Refresh", "↻ Odśwież", "↻ Aktualisieren", "↻ Actualizar")
+            else -> I18n.tr("Порада ШІ", "AI advice", "Porada AI", "KI-Tipp", "Consejo IA")
         }
         btnWorkoutAiAsk.background = if (highlightHard && cached == null) {
             ThemeManager.pillEasyBg(this, c)
@@ -754,7 +888,13 @@ class ExerciseWorkoutActivity : Activity() {
             tvWorkoutAiBody.setTextColor(c.textPrimary)
         } else if (loadingAiAdvice) {
             tvWorkoutAiBody.visibility = View.VISIBLE
-            tvWorkoutAiBody.text = "Gemini аналізує твою історію по цій вправі…"
+            tvWorkoutAiBody.text = I18n.tr(
+                "Gemini аналізує твою історію по цій вправі…",
+                "Gemini is analyzing your history for this exercise…",
+                "Gemini analizuje Twoją historię tego ćwiczenia…",
+                "Gemini analysiert deinen Verlauf für diese Übung…",
+                "Gemini está analizando tu historial de este ejercicio…"
+            )
             tvWorkoutAiBody.setTextColor(c.textMuted)
         } else {
             tvWorkoutAiBody.visibility = View.GONE
@@ -785,9 +925,21 @@ class ExerciseWorkoutActivity : Activity() {
     ) {
         val fb = repository.setCompletedSets(exId, setNum, LocalDate.now())
         val msg = fb.message ?: if (autoFromTimer) {
-            "Час вийшов — підхід $setNum з $plannedSets зараховано!"
+            I18n.tr(
+                "Час вийшов — підхід $setNum з $plannedSets зараховано!",
+                "Time's up — set $setNum of $plannedSets completed!",
+                "Czas minął — seria $setNum z $plannedSets zaliczona!",
+                "Zeit um — Satz $setNum von $plannedSets erledigt!",
+                "¡Tiempo! Serie $setNum de $plannedSets completada"
+            )
         } else {
-            "Підхід $setNum з $plannedSets зараховано"
+            I18n.tr(
+                "Підхід $setNum з $plannedSets зараховано",
+                "Set $setNum of $plannedSets completed",
+                "Seria $setNum z $plannedSets zaliczona",
+                "Satz $setNum von $plannedSets erledigt",
+                "Serie $setNum de $plannedSets completada"
+            )
         }
         Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         TodayWidgetProvider.requestUpdate(this)
@@ -816,7 +968,13 @@ class ExerciseWorkoutActivity : Activity() {
         restCard.visibility = if (restRunning) View.VISIBLE else View.GONE
         if (!restRunning) return
         restCard.background = ThemeManager.cardDoneBg(this, c)
-        tvRestBadge.text = "ВІДПОЧИНОК ДО ПІДХОДУ $restNextSetNumber"
+        tvRestBadge.text = I18n.tr(
+            "ВІДПОЧИНОК ДО ПІДХОДУ $restNextSetNumber",
+            "REST BEFORE SET $restNextSetNumber",
+            "PRZERWA PRZED SERIĄ $restNextSetNumber",
+            "PAUSE VOR SATZ $restNextSetNumber",
+            "DESCANSO ANTES DE SERIE $restNextSetNumber"
+        )
         tvRestBadge.setTextColor(c.accent)
         tvRestDisplay.setTextColor(c.textPrimary)
         restProgressBar.progress = 1000
@@ -832,7 +990,9 @@ class ExerciseWorkoutActivity : Activity() {
 
     private fun renderRestPresetControls(currentRestSec: Int, c: ThemeColors) {
         tvRestSettingLabel.setTextColor(c.textSecondary)
-        tvRestSettingVal.text = if (currentRestSec <= 0) "Вимк." else formatMmSs(currentRestSec.toLong())
+        tvRestSettingVal.text = if (currentRestSec <= 0) {
+            I18n.tr("Вимк.", "Off", "Wył.", "Aus", "Off")
+        } else formatMmSs(currentRestSec.toLong())
         tvRestSettingVal.setTextColor(c.accent)
         btnRestPresetMinus.background = ThemeManager.pillOutlineBg(this, c)
         btnRestPresetMinus.setTextColor(c.textPrimary)
@@ -840,7 +1000,10 @@ class ExerciseWorkoutActivity : Activity() {
         btnRestPresetPlus.setTextColor(c.textPrimary)
 
         llRestPresets.removeAllViews()
-        val presets = listOf(0 to "Вимк", 60 to "60с", 90 to "90с", 120 to "2хв", 150 to "2.5хв", 180 to "3хв")
+        val offLabel = I18n.tr("Вимк", "Off", "Wył", "Aus", "Off")
+        val sUnit = I18n.tr("с", "s", "s", "s", "s")
+        val mUnit = I18n.tr("хв", "m", "m", "m", "m")
+        val presets = listOf(0 to offLabel, 60 to "60$sUnit", 90 to "90$sUnit", 120 to "2$mUnit", 150 to "2.5$mUnit", 180 to "3$mUnit")
         val radius = UiHelpers.dp(this, 8).toFloat()
         val gap = UiHelpers.dp(this, 5)
         val height = UiHelpers.dp(this, 32)
@@ -886,9 +1049,21 @@ class ExerciseWorkoutActivity : Activity() {
             stopRestTimer()
         }
         val msg = if (clamped == 0) {
-            "Перерву для «${ex.name}» вимкнено та збережено"
+            I18n.tr(
+                "Перерву для «${ex.name}» вимкнено та збережено",
+                "Rest timer for «${ex.name}» turned off & saved",
+                "Przerwa dla «${ex.name}» wyłączona i zapisana",
+                "Pause für «${ex.name}» deaktiviert & gespeichert",
+                "Descanso para «${ex.name}» desactivado y guardado"
+            )
         } else {
-            "Перерву ${formatMmSs(clamped.toLong())} збережено для «${ex.name}»"
+            I18n.tr(
+                "Перерву ${formatMmSs(clamped.toLong())} збережено для «${ex.name}»",
+                "Rest ${formatMmSs(clamped.toLong())} saved for «${ex.name}»",
+                "Przerwa ${formatMmSs(clamped.toLong())} zapisana dla «${ex.name}»",
+                "Pause ${formatMmSs(clamped.toLong())} für «${ex.name}» gespeichert",
+                "Descanso ${formatMmSs(clamped.toLong())} guardado para «${ex.name}»"
+            )
         }
         Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         render()
@@ -924,8 +1099,20 @@ class ExerciseWorkoutActivity : Activity() {
                 playFinishTone()
                 NotificationHelper.showTimerAlertNotification(
                     this@ExerciseWorkoutActivity,
-                    "$exName — час вийшов!",
-                    "Підхід $setNum з $plannedSets зараховано"
+                    I18n.tr(
+                        "$exName — час вийшов!",
+                        "$exName — time's up!",
+                        "$exName — czas minął!",
+                        "$exName — Zeit um!",
+                        "$exName — ¡tiempo terminado!"
+                    ),
+                    I18n.tr(
+                        "Підхід $setNum з $plannedSets зараховано",
+                        "Set $setNum of $plannedSets completed",
+                        "Seria $setNum z $plannedSets zaliczona",
+                        "Satz $setNum von $plannedSets erledigt",
+                        "Serie $setNum de $plannedSets completada"
+                    )
                 )
                 onCompleted()
             }
@@ -945,10 +1132,10 @@ class ExerciseWorkoutActivity : Activity() {
         val ratio = if (exTimerTotalMs > 0L) ((exTimerRemainingMs * 1000L) / exTimerTotalMs).toInt() else 0
         exTimerProgressBar.progress = ratio.coerceIn(0, 1000)
         btnExTimerToggle.text = when {
-            exTimerRunning -> "Пауза"
-            exTimerRemainingMs <= 0L -> "Заново"
-            exTimerRemainingMs < exTimerTotalMs -> "Продовжити"
-            else -> "Старт"
+            exTimerRunning -> I18n.tr("Пауза", "Pause", "Pauza", "Pause", "Pausa")
+            exTimerRemainingMs <= 0L -> I18n.tr("Заново", "Again", "Od nowa", "Neu", "Otra vez")
+            exTimerRemainingMs < exTimerTotalMs -> I18n.tr("Продовжити", "Resume", "Wznów", "Weiter", "Seguir")
+            else -> I18n.tr("Старт", "Start", "Start", "Start", "Iniciar")
         }
     }
 
@@ -984,10 +1171,26 @@ class ExerciseWorkoutActivity : Activity() {
                 playFinishTone()
                 NotificationHelper.showTimerAlertNotification(
                     this@ExerciseWorkoutActivity,
-                    "Відпочинок завершено",
-                    "$exName · Час для підходу $nextSetNum"
+                    I18n.tr("Відпочинок завершено", "Rest finished", "Przerwa zakończona", "Pause beendet", "Descanso terminado"),
+                    I18n.tr(
+                        "$exName · Час для підходу $nextSetNum",
+                        "$exName · Time for set $nextSetNum",
+                        "$exName · Czas na serię $nextSetNum",
+                        "$exName · Zeit für Satz $nextSetNum",
+                        "$exName · Hora de la serie $nextSetNum"
+                    )
                 )
-                Toast.makeText(this@ExerciseWorkoutActivity, "Відпочинок завершено — час для підходу $nextSetNum", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this@ExerciseWorkoutActivity,
+                    I18n.tr(
+                        "Відпочинок завершено — час для підходу $nextSetNum",
+                        "Rest finished — time for set $nextSetNum",
+                        "Przerwa zakończona — czas na serię $nextSetNum",
+                        "Pause beendet — Zeit für Satz $nextSetNum",
+                        "Descanso terminado — hora de la serie $nextSetNum"
+                    ),
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }.start()
     }

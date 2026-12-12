@@ -1,121 +1,75 @@
 package ua.softstep.tracker.data
 
+import ua.softstep.tracker.ui.I18n
+import ua.softstep.tracker.ui.LocaleManager
+
 object AiPromptBuilder {
 
-    fun buildPrompt(): String = """
+    fun buildPrompt(): String {
+        return when (LocaleManager.currentLang) {
+            "uk" -> buildUkPrompt()
+            else -> buildIntlPrompt(I18n.langNameForAi())
+        }
+    }
+
+    private fun buildUkPrompt(): String = """
 Ти — персональний тренер і помічник для Android-додатку «AI Тренер» (AI Coach).
 Склади для мене персональний, реалістичний план тренувань і видай його у форматі валідного JSON, який я одразу імпортую в додаток.
 
 === ЩО ВМІЄ ДОДАТОК «AI ТРЕНЕР» ===
-1. Філософія: м’яка, контрольована прогресія без різких стрибків навантаження, зазвичай 2–3 підходи (або 1–4 залежно від вправи).
-2. Типи вправ ("type"):
-   - "REPS" — повторення (наприклад, відтискання, присідання, підтягування).
-   - "SECONDS" — вправи на час у секундах (наприклад, планка, розтяжка, вис на турніку). Для них у додатку автоматично вмикається зворотний таймер з автозаліком підходу та секундомір для першого заміру!
-   - "CYCLES" — повільні дихальні або спеціалізовані цикли.
-3. Перше виконання = замір максимуму ("needsCalibration": true):
-   - Якщо поставити "needsCalibration": true, додаток при першому виконанні вправи попросить зробити 1 комфортний підхід, зарахує його за той день і сам розрахує робочу норму як startPercent% від заміряного максимуму.
-   - Якщо ж для якоїсь вправи краще задати фіксовану норму одразу (наприклад, розтяжка 60 сек), став "needsCalibration": false і вкажи "directStartValue": 60 (та "currentTarget": 60).
-4. М’яка прогресія, спадні підходи (піраміда) та відпочинок:
-   - Робоча норма збільшується на "progressionStep" ЛИШЕ після "successStreakToProgress" успішних виконань поспіль (зазвичай 2–3) без натискання «Важко / Відкат».
-   - У «Легкий день / Відкат» норма на сьогодні автоматично зменшується на "easyDayReductionPercent"% (зазвичай 20–30%) без штрафів.
-   - "pyramidEnabled": true — спадні підходи (1-й підхід найбільший, кожен наступний легший на "pyramidDropPercent"%, зазвичай 15%; наприклад 12–10–8); false — рівні підходи.
-   - "restSeconds": авто-таймер відпочинку між підходами в секундах (0..600; 90–150 для силових, 60–90 для пресу/планки, 0 = вимкнути).
-5. Розклад і сповіщення:
-   - "days": масив основних днів тижня числами 1..7 (1=Пн, 2=Вт, 3=Ср, 4=Чт, 5=Пт, 6=Сб, 7=Нд).
-   - "optionalDays": масив необов’язкових (бонусних) днів числами 1..7 (не псують календар, якщо пропустити; або []).
-   - "reminderTime": час нагадування у форматі "HH:mm" (наприклад "18:00").
+1. Філософія: м’яка, контрольована прогресія без різких стрибків навантаження (зазвичай 2–3 підходи).
+2. Типи вправ ("type"): "REPS" (повторення), "SECONDS" (час у сек — автотаймер і секундомір), "CYCLES" (дихальні/спеціальні цикли).
+3. "needsCalibration": true — перше виконання заміряє комфортний максимум і саме розраховує робочу норму (startPercent%).
+4. "pyramidEnabled": true — спадні підходи (1-й найбільший, спад на "pyramidDropPercent"%), "restSeconds": 0..600 (відпочинок між підходами), "weightKg": null або число > 0 (додаткова вага в кг).
+5. Розклад: "days" (1=Пн..7=Нд), "optionalDays" (бонусні дні або []), "reminderTime" ("HH:mm").
 
-=== СУВОРІ ВИМОГИ ДО JSON (ВАЛІДАЦІЯ ДОДАТКУ) ===
-- Поверни чистий валідний JSON в одному блоці коду (без коментарів // чи зайвих ком).
-- Кореневий об’єкт має містити "schemaVersion": 2 та непорожній масив "exercises".
-- Поля кожної вправи:
-  * "id": унікальний рядок латиницею (наприклад "push_ups")
-  * "name": назва українською (не порожня)
-  * "note": коротка зрозуміла підказка техніки виконання (1–2 речення українською)
-  * "type": строго "REPS", "SECONDS" або "CYCLES"
-  * "enabled": true
-  * "days": масив чисел 1..7
-  * "optionalDays": масив чисел 1..7 (може бути [])
-  * "reminderTime": строго "HH:mm" (від "00:00" до "23:59")
-  * "reminderEnabled": true або false
-  * "comfortableMax": ціле число 1..10000
-  * "startPercent": ціле число 10..100 (рекомендовано 60..70)
-  * "directStartValue": null або ціле число > 0
-  * "sets": ціле число 1..20 (рекомендовано 2..3)
-  * "progressionStep": ціле число 1..1000 (1..2 для повторень, 5..10 для секунд)
-  * "successStreakToProgress": ціле число 1..30 (рекомендовано 2..3)
-  * "easyDayReductionPercent": ціле число 5..70 (рекомендовано 20..30)
-  * "currentTarget": ціле число >= 1
-  * "consecutiveSuccesses": 0
-  * "needsCalibration": true або false
-  * "pyramidEnabled": true або false (опціонально, за замовчуванням false)
-  * "pyramidDropPercent": ціле число 5..40 (за замовчуванням 15)
-  * "restSeconds": ціле число 0..600 (відпочинок між підходами в сек, за замовчуванням 90)
-  * "weightKg": null або число > 0 (опціональна додаткова вага в кг, напр. 8 або 12.5 для гантелей/гирі)
+=== СУВОРІ ВИМОГИ ДО JSON ===
+Поверни ОДИН чистий валідний JSON у блоці ```json ... ``` (без коментарів //):
+- "schemaVersion": 2
+- "exercises": масив об’єктів із полями: "id", "name", "note", "type", "enabled", "days", "optionalDays", "reminderTime", "reminderEnabled", "comfortableMax" (1..10000), "startPercent" (10..100), "directStartValue" (null або >0), "sets" (1..20), "progressionStep" (1..1000), "successStreakToProgress" (1..30), "easyDayReductionPercent" (5..70), "currentTarget" (>=1), "consecutiveSuccesses" (0), "needsCalibration", "pyramidEnabled", "pyramidDropPercent" (5..40), "restSeconds" (0..600), "weightKg" (null або >0).
 
-=== ПРИКЛАД ФОРМАТУ ===
-```json
-{
-  "schemaVersion": 2,
-  "exercises": [
-    {
-      "id": "push_ups",
-      "name": "Відтискання",
-      "note": "Тіло в одній лінії, лікті під ~45° до корпусу. Опускайся під контролем",
-      "type": "REPS",
-      "enabled": true,
-      "days": [1, 4],
-      "optionalDays": [6],
-      "reminderTime": "18:00",
-      "reminderEnabled": true,
-      "comfortableMax": 15,
-      "startPercent": 65,
-      "directStartValue": null,
-      "sets": 3,
-      "progressionStep": 1,
-      "successStreakToProgress": 2,
-      "easyDayReductionPercent": 25,
-      "currentTarget": 10,
-      "consecutiveSuccesses": 0,
-      "needsCalibration": true,
-      "pyramidEnabled": true,
-      "pyramidDropPercent": 15,
-      "restSeconds": 120
-    },
-    {
-      "id": "plank",
-      "name": "Планка",
-      "note": "Упор на передпліччя. Підтягни живіт і сідниці, не прогинай поперек, дихай рівно",
-      "type": "SECONDS",
-      "enabled": true,
-      "days": [1, 4],
-      "optionalDays": [],
-      "reminderTime": "18:10",
-      "reminderEnabled": true,
-      "comfortableMax": 60,
-      "startPercent": 65,
-      "directStartValue": null,
-      "sets": 2,
-      "progressionStep": 5,
-      "successStreakToProgress": 2,
-      "easyDayReductionPercent": 25,
-      "currentTarget": 39,
-      "consecutiveSuccesses": 0,
-      "needsCalibration": true
-    }
-  ]
-}
-```
+=== ІНСТРУКЦІЯ ===
+Якщо я нижче не заповнив дані — постав 4–5 коротких запитань (ціль, рівень, інвентар, зручні дні/час, обмеження), а після відповідей згенеруй готовий JSON.
 
-=== ІНСТРУКЦІЯ ДЛЯ ТЕБЕ ===
-Якщо я нижче ще не заповнив дані про себе — спочатку постав мені 4–5 коротких запитань (ціль, рівень, інвентар, зручні дні/час, обмеження по здоров’ю), а після моїх відповідей згенеруй готовий JSON. Якщо дані вже заповнені — одразу дай коротке пояснення плану і готовий JSON.
+=== МОЇ ДАНІ ===
+- Ціль: 
+- Рівень: 
+- Інвентар: 
+- Дні та час: 
+- Обмеження / побажання: 
+""".trimIndent()
 
-=== МОЇ ДАНІ (заповніть перед відправкою або просто надішліть як є) ===
-- Моя ціль (тонус / сила / спина / витривалість / гнучкість): 
-- Мій рівень підготовки: 
-- Доступний інвентар (тільки власна вага / турнік / гантелі / гумки / зал): 
-- Зручні дні тижня та орієнтовний час: 
-- Скільки хвилин на день готовий(а) приділяти: 
-- Травми, обмеження або особливі побажання: 
+    private fun buildIntlPrompt(langReq: String): String = """
+You are a personal fitness coach and assistant for the Android app "AI Coach".
+Create a personalized, realistic workout plan for me and output it as valid JSON that I can import directly into the app.
+Please communicate with me $langReq (and write exercise names and short form cues $langReq).
+
+=== WHAT THE "AI COACH" APP SUPPORTS ===
+1. Philosophy: gentle, controlled progression without sudden spikes (usually 2–3 sets).
+2. Exercise types ("type"): "REPS", "SECONDS" (auto countdown timer & stopwatch), "CYCLES".
+3. "needsCalibration": true — on the first session the app asks for a comfortable max, counts it for that day, and calculates the working target as startPercent%.
+4. "pyramidEnabled": true — descending sets (1st set largest, dropping by "pyramidDropPercent"%), "restSeconds": 0..600 (rest timer between sets), "weightKg": null or number > 0 (optional added load in kg).
+5. Schedule: "days" (1=Mon..7=Sun), "optionalDays" (bonus days or []), "reminderTime" ("HH:mm").
+
+=== STRICT JSON SCHEMA ===
+Return ONE clean valid JSON block inside ```json ... ``` (no // comments):
+- "schemaVersion": 2
+- "exercises": array of objects with fields:
+  "id" (latin slug), "name", "note" (1–2 sentence form cue), "type" ("REPS"|"SECONDS"|"CYCLES"), "enabled": true,
+  "days": [1..7], "optionalDays": [], "reminderTime": "HH:mm", "reminderEnabled": true,
+  "comfortableMax": 1..10000, "startPercent": 65, "directStartValue": null, "sets": 3,
+  "progressionStep": 1, "successStreakToProgress": 2, "easyDayReductionPercent": 25,
+  "currentTarget": 10, "consecutiveSuccesses": 0, "needsCalibration": true,
+  "pyramidEnabled": false, "pyramidDropPercent": 15, "restSeconds": 90, "weightKg": null
+
+=== INSTRUCTIONS ===
+If I haven't filled out my details below yet, first ask me 4–5 short questions (goal, level, equipment, preferred days/time, injuries/limits), then generate the JSON.
+
+=== MY DETAILS ===
+- Goal: 
+- Level: 
+- Equipment: 
+- Days & time: 
+- Limits / notes: 
 """.trimIndent()
 }

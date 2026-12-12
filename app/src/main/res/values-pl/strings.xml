@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AI Trener</string>
+    <string name="widget_name">Dzisiejsze ćwiczenia</string>
+    <string name="widget_description">Lista dzisiejszych ćwiczeń z paskiem postępu i szybkim startem</string>
+    <string name="week_widget_name">Tydzień treningów</string>
+    <string name="week_widget_description">Pasek tygodnia (Pn–Nd) ze statusami treningów, przerw i odpoczynku</string>
+
+    <!-- Bottom navigation -->
+    <string name="tab_today">Dziś</string>
+    <string name="tab_calendar">Kalendarz</string>
+    <string name="tab_ai">AI Czat</string>
+    <string name="tab_charts">Wykresy</string>
+    <string name="tab_exercises">Ćwiczenia</string>
+    <string name="tab_settings">Ustawienia</string>
+
+    <!-- Today tab -->
+    <string name="today_subtitle">DZIŚ</string>
+    <string name="today_easy_btn">Lekki dzień</string>
+    <string name="today_skip_btn">Pomiń dzień</string>
+    <string name="today_pause_btn">Przerwa</string>
+    <string name="today_ai_title">✨ Podsumowanie dnia AI</string>
+    <string name="today_ai_action">Analizuj dzień</string>
+
+    <!-- Calendar tab -->
+    <string name="calendar_section">KALENDARZ TRENINGÓW</string>
+    <string name="legend_done">● Wszystko wykonane</string>
+    <string name="legend_easy">● Częściowo / Lekki</string>
+    <string name="legend_missed">● Pominięto</string>
+    <string name="legend_rest">● Odpoczynek / Przerwa</string>
+    <string name="calendar_day_details">Szczegóły dnia</string>
+
+    <!-- AI Chat tab -->
+    <string name="ai_section_label">OSOBISTY TRENER</string>
+    <string name="ai_title">AI Czat (Gemini)</string>
+    <string name="ai_clear">Wyczyść</string>
+    <string name="ai_setup_title">Połącz Gemini API w 1 minutę</string>
+    <string name="ai_setup_desc">Wbudowany czat AI zna Twój plan, ciężary, notatki i ostatnie 14 dni treningów: może ułożyć nowy plan do zastosowania 1 kliknięciem, przeanalizować postępy lub zaproponować łagodne zmiany.\n\nWystarczy darmowy klucz API z Google AI Studio (bez karty płatniczej).</string>
+    <string name="ai_open_settings">Skonfiguruj klucz Gemini API</string>
+    <string name="ai_copy_prompt">Skopiuj prompt dla zewnętrznego AI</string>
+    <string name="ai_open_web_gemini">Otwórz Gemini (gemini.google.com)</string>
+    <string name="ai_input_hint">Zapytaj trenera lub poproś o plan…</string>
+
+    <!-- Charts tab -->
+    <string name="charts_section">DYNAMIKA POSTĘPÓW</string>
+    <string name="charts_title">Wykresy</string>
+    <string name="charts_monthly_title">Podsumowanie miesiąca</string>
+    <string name="charts_empty_title">Brak ćwiczeń do analizy</string>
+    <string name="charts_empty_desc">Dodaj ćwiczenia na karcie Dziś lub Ćwiczenia, aby zobaczyć wykresy postępów.</string>
+    <string name="charts_stat_norm">Obecna norma</string>
+    <string name="charts_stat_max">Maksimum</string>
+    <string name="charts_stat_sessions">Treningi</string>
+    <string name="charts_metric_per_set">Cel na serię</string>
+    <string name="charts_metric_volume">Łączna objętość</string>
+    <string name="charts_legend_normal">● Zwykły</string>
+    <string name="charts_legend_easy">● Lekki / Deload</string>
+    <string name="charts_legend_cal">● Test maks.</string>
+    <string name="charts_pr_title">★ Rekordy osobiste (PR)</string>
+    <string name="charts_history_title">Historia treningów</string>
+
+    <!-- Exercises tab -->
+    <string name="exercises_section">PLAN I PROGRESJA</string>
+    <string name="exercises_title">Moje ćwiczenia</string>
+    <string name="exercises_templates_btn">Szablony</string>
+    <string name="exercises_add_btn">+ Dodaj</string>
+    <string name="exercises_hint">Dotknij ćwiczenia, aby zmienić maksimum, % startowy, progresję, dni i porę przypomnień.</string>
+
+    <!-- Settings screen -->
+    <string name="btn_back">← Wstecz</string>
+    <string name="settings_section">KONFIGURACJA</string>
+    <string name="settings_title">Ustawienia</string>
+    <string name="settings_appearance_title">Język, motyw i kolory</string>
+    <string name="settings_language_label">Język aplikacji</string>
+    <string name="settings_theme_label">Tryb motywu</string>
+    <string name="settings_accent_label">Kolor akcentu</string>
+    <string name="settings_gemini_title">AI Czat: integracja Gemini API</string>
+    <string name="settings_gemini_guide">Jak podłączyć za darmo (bez karty):\n1. Kliknij „Otwórz Google AI Studio” poniżej i zaloguj się przez Google.\n2. Kliknij „Create API key” i skopiuj klucz (zaczyna się od AIza…).\n3. Wklej klucz poniżej → „Zapisz” → „Sprawdź”.\nKlucz jest zapisywany wyłącznie lokalnie i nie trafia do eksportu JSON.</string>
+    <string name="settings_open_ai_studio">Otwórz Google AI Studio (pobierz klucz)</string>
+    <string name="settings_btn_save">Zapisz</string>
+    <string name="settings_btn_test">Sprawdź</string>
+    <string name="settings_btn_clear">Usuń</string>
+    <string name="settings_gemini_auto_daily">Automatyczne podsumowanie dnia AI po wykonaniu wszystkich ćwiczeń</string>
+    <string name="settings_json_title">Import i eksport JSON</string>
+    <string name="settings_json_desc">Zapisuj lub szybko aktualizuj ćwiczenia, dni tygodnia, przypomnienia i zasady progresji przez JSON.</string>
+    <string name="settings_include_history">Dołącz historię treningów przy eksporcie</string>
+    <string name="settings_export_copy">Eksportuj JSON</string>
+    <string name="settings_export_file">Zapisz do pliku</string>
+    <string name="settings_import_json">Importuj JSON</string>
+    <string name="settings_autobackup_title">Automatyczna kopia do folderu</string>
+    <string name="settings_autobackup_desc">Wybierz folder na urządzeniu — aplikacja automatycznie zaktualizuje plik softstep-auto-backup.json po treningach (bez klucza API).</string>
+    <string name="settings_autobackup_switch">Automatycznie zapisuj kopię przy zmianach</string>
+    <string name="settings_autobackup_pick">Wybierz folder</string>
+    <string name="settings_autobackup_now">Zrób kopię teraz</string>
+    <string name="settings_hc_title">Health Connect</string>
+    <string name="settings_hc_desc">Połącz raz — każde ukończone ćwiczenie automatycznie synchronizuje się z Health Connect (dla innych aplikacji i opaski).</string>
+    <string name="settings_hc_auto">Automatycznie przesyłaj ukończone ćwiczenia</string>
+    <string name="settings_hc_calories">Dodawaj szacunkowe kalorie (wg wagi)</string>
+    <string name="settings_hc_weight">Waga do obliczeń (kg)</string>
+    <string name="settings_ok">OK</string>
+    <string name="settings_hc_connect">Połącz Health Connect</string>
+    <string name="settings_hc_sync_history">Synchronizuj całą historię</string>
+    <string name="settings_notif_title">Lokalne powiadomienia</string>
+    <string name="settings_band_alerts">Sygnał timera i przerwy na opaskę</string>
+    <string name="settings_timer_sounds">Dźwięki timera (3-2-1 i koniec, bez głosu)</string>
+    <string name="settings_permissions">Uprawnienia</string>
+    <string name="settings_test_notif">Test powiadomienia</string>
+    <string name="settings_widget_title">Widżety ekranu głównego</string>
+    <string name="settings_widget_desc">Przytrzymaj ekran główny Androida → Widżety → „AI Trener”: dostępne „Dzisiejsze ćwiczenia” (pasek postępu i start 1 kliknięciem) oraz „Tydzień treningów” (Pn–Nd).</string>
+    <string name="settings_refresh_widget">Odśwież widżety teraz</string>
+    <string name="settings_plan_title">Zarządzanie planem</string>
+    <string name="settings_plan_desc">Włącz tydzień regeneracji Deload, załaduj bazowy plan 9 ćwiczeń lub wyczyść obecny harmonogram.</string>
+    <string name="settings_load_default">Załaduj plan bazowy (9 ćwiczeń)</string>
+    <string name="settings_clear_plan">Wyczyść plan</string>
+
+    <!-- Workout screen -->
+    <string name="workout_edit">✎ Edytuj</string>
+    <string name="workout_rest_badge">PRZERWA MIĘDZY SERIAMI</string>
+    <string name="workout_rest_sub15">−15 sek</string>
+    <string name="workout_rest_add30">+30 sek</string>
+    <string name="workout_rest_skip">Pomiń</string>
+    <string name="workout_timer_reset">Resetuj</string>
+    <string name="workout_timer_start">Start</string>
+    <string name="workout_timer_hint">Ekran nie gaśnie · autozaliczenie przy 00:00</string>
+    <string name="workout_sets_title">Serie</string>
+    <string name="workout_rest_label">Przerwa między seriami</string>
+    <string name="workout_weight_label">Dodatkowy ciężar</string>
+    <string name="workout_note_title">Notatka do dzisiejszego treningu</string>
+    <string name="workout_note_hint">Np.: mało snu, ciągnie bark, lżej niż ostatnio…</string>
+    <string name="workout_effort_title">Jak poszło ćwiczenie?</string>
+    <string name="workout_effort_easy">Łatwo</string>
+    <string name="workout_effort_ok">Komfortowo</string>
+    <string name="workout_effort_hard">Ciężko</string>
+    <string name="workout_postpone_btn">Przenieś na jutro →</string>
+
+    <!-- Exercise editor dialog -->
+    <string name="ed_name_label">Nazwa ćwiczenia</string>
+    <string name="ed_name_hint">Np. Podciąganie</string>
+    <string name="ed_note_label">Krótka wskazówka (opcjonalnie)</string>
+    <string name="ed_note_hint">Np. pauza w górnym punkcie</string>
+    <string name="ed_type_label">Typ pomiaru</string>
+    <string name="ed_enabled">Ćwiczenie aktywne</string>
+    <string name="ed_main_days">Główne dni tygodnia</string>
+    <string name="ed_opt_days">Opcjonalne dni (np. sobota)</string>
+    <string name="ed_reminder">Przypomnienie</string>
+    <string name="ed_prog_header">ŁAGODNA PROGRESJA</string>
+    <string name="ed_calibration">Zmierz maksimum przy pierwszym wykonaniu</string>
+    <string name="ed_calibration_hint">Za pierwszym razem aplikacja poprosi o komfortowe maksimum, zaliczy je na dziś i wyliczy normę roboczą.</string>
+    <string name="ed_recalibrate">Zaplanuj nowy test maksimum</string>
+    <string name="ed_max_label">Komfortowe maks.</string>
+    <string name="ed_start_pct_label">Start (% maks.)</string>
+    <string name="ed_direct_start_label">Lub bezpośredni start</string>
+    <string name="ed_direct_start_hint">puste = wg %</string>
+    <string name="ed_sets_label">Liczba serii</string>
+    <string name="ed_step_label">Krok progresji (+)</string>
+    <string name="ed_streak_label">Udane z rzędu (N)</string>
+    <string name="ed_easy_pct_label">Redukcja w lekki dzień (%)</string>
+    <string name="ed_current_target_label">Obecna norma robocza</string>
+    <string name="ed_recalc_btn">Przelicz normę z parametrów startowych</string>
+    <string name="ed_pyramid">Serie malejące (piramida: 1. największa)</string>
+    <string name="ed_pyramid_drop">Spadek piramidy (%)</string>
+    <string name="ed_rest_sec">Przerwa (sek, 0=wył.)</string>
+    <string name="ed_weight_label">Dodatkowy ciężar, kg (opcjonalnie — hantle, kettlebell, plecak)</string>
+    <string name="ed_weight_hint">puste = masa własna</string>
+
+    <!-- Import JSON dialog -->
+    <string name="imp_ai_badge">OSOBISTY PLAN PRZEZ AI</string>
+    <string name="imp_ai_title">Jak uzyskać własny plan od AI</string>
+    <string name="imp_ai_steps">1. Kliknij „Skopiuj prompt dla AI” — zawiera opis wszystkich funkcji, timerów, dni i zasad progresji.\n2. Wklej w ChatGPT, Gemini lub Claude i podaj cele, poziom i wolne dni.\n3. Skopiuj gotowy JSON, kliknij „Wklej” poniżej i „Zastosuj”.</string>
+    <string name="imp_copy_prompt">✨ Skopiuj prompt dla AI</string>
+    <string name="imp_hint">Wklej gotowy JSON poniżej (bezpośrednio z odpowiedzi AI) lub wczytaj z pliku:</string>
+    <string name="imp_paste">Wklej</string>
+    <string name="imp_pick_file">Z pliku</string>
+    <string name="imp_plan_only">Zaktualizuj tylko plan / ćwiczenia (zachowaj historię)</string>
+    <string name="imp_overwrite_all">Nadpisz całkowicie (ćwiczenia + historia)</string>
+
+    <!-- Calibration dialog -->
+    <string name="cal_badge">PIERWSZE WYKONANIE · TEST MAKSIMUM</string>
+    <string name="cal_hint">Wykonaj 1 komfortową serię bez przeciążania i zapisz wynik. Zostanie zaliczony na dziś i wyznaczy przyszłą normę roboczą.</string>
+    <string name="cal_stopwatch_label">Stoper do pomiaru</string>
+</resources>

@@ -84,13 +84,28 @@ class ChartsTabController(
 
         val monthStats = repository.getMonthlyStatsSummary()
         monthlyCard.background = ThemeManager.cardBg(context, c)
-        tvMonthlyTitle.text = "ПІДСУМОК: ${monthStats.monthLabel.uppercase()}"
+        val sumPrefix = I18n.tr("ПІДСУМОК", "SUMMARY", "PODSUMOWANIE", "ÜBERSICHT", "RESUMEN")
+        tvMonthlyTitle.text = "$sumPrefix: ${monthStats.monthLabel.uppercase()}"
         tvMonthlyTitle.setTextColor(c.accent)
         tvMonthlyMetrics.text = if (monthStats.activeDays == 0) {
-            "У цьому місяці ще немає завершених тренувань."
+            I18n.tr(
+                "У цьому місяці ще немає завершених тренувань.",
+                "No completed workouts this month yet.",
+                "Brak ukończonych treningów w tym miesiącu.",
+                "Diesen Monat noch keine abgeschlossenen Trainings.",
+                "Aún no hay sesiones completadas este mes."
+            )
         } else {
-            val softSuffix = if (monthStats.easyOrDeloadDays > 0) " · м’яких/Deload: ${monthStats.easyOrDeloadDays}" else ""
-            "Активних днів: ${monthStats.activeDays} · Виконано вправ: ${monthStats.completedExercises} · Підходів: ${monthStats.totalSets}$softSuffix"
+            val softSuffix = if (monthStats.easyOrDeloadDays > 0) {
+                " · " + I18n.tr("м’яких/Deload", "easy/Deload", "lekkich/Deload", "leicht/Deload", "suaves/Deload") + ": ${monthStats.easyOrDeloadDays}"
+            } else ""
+            I18n.tr(
+                "Активних днів: ${monthStats.activeDays} · Виконано вправ: ${monthStats.completedExercises} · Підходів: ${monthStats.totalSets}$softSuffix",
+                "Active days: ${monthStats.activeDays} · Exercises done: ${monthStats.completedExercises} · Sets: ${monthStats.totalSets}$softSuffix",
+                "Aktywne dni: ${monthStats.activeDays} · Ćwiczenia: ${monthStats.completedExercises} · Serie: ${monthStats.totalSets}$softSuffix",
+                "Aktive Tage: ${monthStats.activeDays} · Übungen: ${monthStats.completedExercises} · Sätze: ${monthStats.totalSets}$softSuffix",
+                "Días activos: ${monthStats.activeDays} · Ejercicios: ${monthStats.completedExercises} · Series: ${monthStats.totalSets}$softSuffix"
+            )
         }
         tvMonthlyMetrics.setTextColor(if (monthStats.activeDays == 0) c.textSecondary else c.textPrimary)
 
@@ -160,7 +175,7 @@ class ChartsTabController(
         tvStatMaxLabel.setTextColor(c.textSecondary)
         tvStatSessLabel.setTextColor(c.textSecondary)
 
-        tvStatNormVal.text = if (ex.needsCalibration) "Замір" else ex.formatNormWithWeight()
+        tvStatNormVal.text = if (ex.needsCalibration) I18n.tr("Замір", "Test", "Test", "Test", "Test") else ex.formatNormWithWeight()
         tvStatNormVal.setTextColor(c.accent)
 
         tvStatMaxVal.text = if (ex.needsCalibration) "—" else "${ex.comfortableMax} ${ex.type.unitShortUa}"
@@ -220,11 +235,12 @@ class ChartsTabController(
             val lines = mutableListOf<String>()
             val bestTargetDateStr = pr.bestTargetDate?.let { " (${it.dayOfMonth} ${DayNamesUa.monthNamesGenitive[it.monthValue] ?: ""})" } ?: ""
             val bestVolDateStr = pr.bestVolumeDate?.let { " (${it.dayOfMonth} ${DayNamesUa.monthNamesGenitive[it.monthValue] ?: ""})" } ?: ""
-            lines.add("• Найкращий підхід: ${pr.bestTarget} ${ex.type.unitShortUa}$bestTargetDateStr")
-            lines.add("• Найбільший об’єм: ${pr.bestVolume} ${ex.type.unitShortUa}$bestVolDateStr")
+            lines.add("• " + I18n.tr("Найкращий підхід", "Best single set", "Najlepsza seria", "Bester Satz", "Mejor serie") + ": ${pr.bestTarget} ${ex.type.unitShortUa}$bestTargetDateStr")
+            lines.add("• " + I18n.tr("Найбільший об’єм", "Best volume", "Największa objętość", "Bestes Volumen", "Mayor volumen") + ": ${pr.bestVolume} ${ex.type.unitShortUa}$bestVolDateStr")
             if (pr.maxWeightKg != null && pr.maxWeightKg > 0.0) {
                 val wtDateStr = pr.maxWeightDate?.let { " (${it.dayOfMonth} ${DayNamesUa.monthNamesGenitive[it.monthValue] ?: ""})" } ?: ""
-                lines.add("• Макс. додаткова вага: ${Exercise.formatWeightKg(pr.maxWeightKg)} кг$wtDateStr")
+                val kgUnit = I18n.tr("кг", "kg", "kg", "kg", "kg")
+                lines.add("• " + I18n.tr("Макс. додаткова вага", "Max added weight", "Maks. ciężar", "Max. Zusatzgewicht", "Peso máx.") + ": ${Exercise.formatWeightKg(pr.maxWeightKg)} $kgUnit$wtDateStr")
             }
             tvPrBody.text = lines.joinToString("\n")
             tvPrBody.setTextColor(c.textPrimary)
@@ -238,7 +254,13 @@ class ChartsTabController(
 
         if (history.isEmpty()) {
             historyList.addView(TextView(context).apply {
-                text = "Ще немає виконаних тренувань по цій вправі."
+                text = I18n.tr(
+                    "Ще немає виконаних тренувань по цій вправі.",
+                    "No completed sessions for this exercise yet.",
+                    "Brak ukończonych treningów dla tego ćwiczenia.",
+                    "Noch keine abgeschlossenen Einheiten für diese Übung.",
+                    "Aún no hay sesiones completadas para este ejercicio."
+                )
                 textSize = 13f
                 setTextColor(c.textSecondary)
                 setPadding(0, UiHelpers.dp(context, 4), 0, UiHelpers.dp(context, 4))
@@ -270,11 +292,15 @@ class ChartsTabController(
             setTextColor(c.textPrimary)
         })
 
-        val wtSuffix = pt.weightKg?.takeIf { it > 0.0 }?.let { " · ${Exercise.formatWeightKg(it)} кг" } ?: ""
+        val kgUnit = I18n.tr("кг", "kg", "kg", "kg", "kg")
+        val wtSuffix = pt.weightKg?.takeIf { it > 0.0 }?.let { " · ${Exercise.formatWeightKg(it)} $kgUnit" } ?: ""
+        val setsWord = I18n.tr("підх.", "sets", "ser.", "Sätze", "ser.")
+        val totalWord = I18n.tr("разом", "total", "razem", "gesamt", "total")
+        val calPrefix = I18n.tr("Замір максимуму", "Max test", "Test maks.", "Max-Test", "Test máx.")
         val sub = if (pt.isCalibration) {
-            "Замір максимуму: ${pt.targetPerSet} ${ex.type.unitShortUa}$wtSuffix"
+            "$calPrefix: ${pt.targetPerSet} ${ex.type.unitShortUa}$wtSuffix"
         } else {
-            "${pt.completedSets}/${pt.plannedSets} підх. × ${pt.targetPerSet} ${ex.type.unitShortUa}$wtSuffix  (разом ${pt.totalVolume})"
+            "${pt.completedSets}/${pt.plannedSets} $setsWord × ${pt.targetPerSet} ${ex.type.unitShortUa}$wtSuffix  ($totalWord ${pt.totalVolume})"
         }
         left.addView(TextView(context).apply {
             text = sub
@@ -292,11 +318,11 @@ class ChartsTabController(
         row.addView(left)
 
         val (badge, badgeColor) = when {
-            pt.isCalibration -> "Замір" to c.optionalText
+            pt.isCalibration -> I18n.tr("Замір", "Test", "Test", "Test", "Test") to c.optionalText
             pt.isDeload -> "Deload" to c.easyAccent
-            pt.isEasyDay -> "Легкий" to c.easyAccent
-            pt.completedSets >= pt.plannedSets -> "Виконано" to c.accent
-            else -> "Частково" to c.easyAccent
+            pt.isEasyDay -> I18n.tr("Легкий", "Easy", "Lekki", "Leicht", "Suave") to c.easyAccent
+            pt.completedSets >= pt.plannedSets -> I18n.tr("Виконано", "Done", "Gotowe", "Erledigt", "Hecho") to c.accent
+            else -> I18n.tr("Частково", "Partial", "Częściowo", "Teilweise", "Parcial") to c.easyAccent
         }
         row.addView(TextView(context).apply {
             text = badge

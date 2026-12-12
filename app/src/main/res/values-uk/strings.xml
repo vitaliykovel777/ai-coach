@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AI Тренер</string>
+    <string name="widget_name">Сьогоднішні вправи</string>
+    <string name="widget_description">Список вправ на сьогодні з прогрес-баром і швидким запуском вправи</string>
+    <string name="week_widget_name">Тиждень тренувань</string>
+    <string name="week_widget_description">Смужка днів тижня (Пн–Нд) зі статусами виконання, пауз і відпочинку</string>
+
+    <!-- Bottom navigation -->
+    <string name="tab_today">Сьогодні</string>
+    <string name="tab_calendar">Календар</string>
+    <string name="tab_ai">ШІ-чат</string>
+    <string name="tab_charts">Графіки</string>
+    <string name="tab_exercises">Вправи</string>
+    <string name="tab_settings">Налаштування</string>
+
+    <!-- Today tab -->
+    <string name="today_subtitle">СЬОГОДНІ</string>
+    <string name="today_easy_btn">Легкий день</string>
+    <string name="today_skip_btn">Пропустити</string>
+    <string name="today_pause_btn">Взяти паузу</string>
+    <string name="today_ai_title">✨ Підсумок дня від ШІ</string>
+    <string name="today_ai_action">Розібрати день</string>
+
+    <!-- Calendar tab -->
+    <string name="calendar_section">КАЛЕНДАР ВИКОНАННЯ</string>
+    <string name="legend_done">● Усе виконано</string>
+    <string name="legend_easy">● Частково / Легкий</string>
+    <string name="legend_missed">● Пропущено</string>
+    <string name="legend_rest">● Відпочинок / Пауза</string>
+    <string name="calendar_day_details">Деталі дня</string>
+
+    <!-- AI Chat tab -->
+    <string name="ai_section_label">ПЕРСОНАЛЬНИЙ ТРЕНЕР</string>
+    <string name="ai_title">ШІ-чат (Gemini)</string>
+    <string name="ai_clear">Очистити</string>
+    <string name="ai_setup_title">Підключіть Gemini API за 1 хвилину</string>
+    <string name="ai_setup_desc">Вбудований ШІ-чат знає ваш поточний план, вагу обтяжень, нотатки та останні 14 днів тренувань: може скласти новий розклад і застосувати його в 1 натискання, проаналізувати прогрес або порадити м’яке коригування.\n\nПотрібен лише безкоштовний API-ключ із Google AI Studio (без банківської картки).</string>
+    <string name="ai_open_settings">Налаштувати Gemini API-ключ</string>
+    <string name="ai_copy_prompt">Скопіювати промпт для зовнішнього ШІ</string>
+    <string name="ai_open_web_gemini">Відкрити Gemini (gemini.google.com)</string>
+    <string name="ai_input_hint">Запитайте тренера або попросіть план…</string>
+
+    <!-- Charts tab -->
+    <string name="charts_section">ДИНАМІКА ПРОГРЕСУ</string>
+    <string name="charts_title">Графіки</string>
+    <string name="charts_monthly_title">Підсумок місяця</string>
+    <string name="charts_empty_title">Немає вправ для аналізу</string>
+    <string name="charts_empty_desc">Додайте вправи на вкладці «Сьогодні» або «Вправи», і тут з’являться графіки вашого прогресу.</string>
+    <string name="charts_stat_norm">Поточна норма</string>
+    <string name="charts_stat_max">Максимум</string>
+    <string name="charts_stat_sessions">Тренувань</string>
+    <string name="charts_metric_per_set">Норма за підхід</string>
+    <string name="charts_metric_volume">Загальний об’єм</string>
+    <string name="charts_legend_normal">● Звичайне</string>
+    <string name="charts_legend_easy">● Легкий / Deload</string>
+    <string name="charts_legend_cal">● Замір макс.</string>
+    <string name="charts_pr_title">★ Особисті рекорди (PR)</string>
+    <string name="charts_history_title">Історія виконань</string>
+
+    <!-- Exercises tab -->
+    <string name="exercises_section">ПЛАН І ПРОГРЕСІЯ</string>
+    <string name="exercises_title">Мої вправи</string>
+    <string name="exercises_templates_btn">Шаблони</string>
+    <string name="exercises_add_btn">+ Додати</string>
+    <string name="exercises_hint">Натисніть на вправу, щоб змінити максимум, стартовий %, кроки прогресії, дні та час.</string>
+
+    <!-- Settings screen -->
+    <string name="btn_back">← Назад</string>
+    <string name="settings_section">КОНФІГУРАЦІЯ</string>
+    <string name="settings_title">Налаштування</string>
+    <string name="settings_appearance_title">Мова, тема та кольори</string>
+    <string name="settings_language_label">Мова додатку</string>
+    <string name="settings_theme_label">Режим теми</string>
+    <string name="settings_accent_label">Колір акценту</string>
+    <string name="settings_gemini_title">ШІ-чат: інтеграція Gemini API</string>
+    <string name="settings_gemini_guide">Як підключити безкоштовно (без картки):\n1. Натисніть «Відкрити Google AI Studio» нижче та увійдіть у Google.\n2. Натисніть «Create API key» і скопіюйте ключ (починається з AIza…).\n3. Вставте ключ у поле нижче → «Зберегти» → «Перевірити».\nКлюч зберігається тільки локально на вашому телефоні й не потрапляє в експорт JSON.</string>
+    <string name="settings_open_ai_studio">Відкрити Google AI Studio (отримати ключ)</string>
+    <string name="settings_btn_save">Зберегти</string>
+    <string name="settings_btn_test">Перевірити</string>
+    <string name="settings_btn_clear">Стерти</string>
+    <string name="settings_gemini_auto_daily">Автопідсумок дня від ШІ після завершення всіх вправ</string>
+    <string name="settings_json_title">Імпорт та експорт JSON</string>
+    <string name="settings_json_desc">Зберігайте або швидко оновлюйте список вправ, дні тижня, час нагадувань та правила м’якої прогресії через JSON.</string>
+    <string name="settings_include_history">Включити історію виконань при експорті</string>
+    <string name="settings_export_copy">Експортувати JSON</string>
+    <string name="settings_export_file">Зберегти у файл</string>
+    <string name="settings_import_json">Імпортувати JSON</string>
+    <string name="settings_autobackup_title">Автобекап у папку</string>
+    <string name="settings_autobackup_desc">Оберіть папку на пристрої — додаток автоматично оновлюватиме резервну копію softstep-auto-backup.json після ваших тренувань (без API-ключа).</string>
+    <string name="settings_autobackup_switch">Автоматично зберігати бекап при змінах</string>
+    <string name="settings_autobackup_pick">Обрати папку</string>
+    <string name="settings_autobackup_now">Зробити бекап зараз</string>
+    <string name="settings_hc_title">Health Connect</string>
+    <string name="settings_hc_desc">Підключіть один раз — і кожна завершена вправа автоматично передаватиметься у Health Connect (для синхронізації з іншими додатками та браслетом).</string>
+    <string name="settings_hc_auto">Автоматично передавати завершені вправи</string>
+    <string name="settings_hc_calories">Додавати приблизні калорії (за вагою)</string>
+    <string name="settings_hc_weight">Вага для розрахунку (кг)</string>
+    <string name="settings_ok">Ок</string>
+    <string name="settings_hc_connect">Підключити Health Connect</string>
+    <string name="settings_hc_sync_history">Синхронізувати всю історію</string>
+    <string name="settings_notif_title">Локальні сповіщення</string>
+    <string name="settings_band_alerts">Сигнал таймера і відпочинку на браслет</string>
+    <string name="settings_timer_sounds">Звукові сигнали таймера (3-2-1 і фініш, без голосу)</string>
+    <string name="settings_permissions">Дозволи</string>
+    <string name="settings_test_notif">Тест сповіщення</string>
+    <string name="settings_widget_title">Віджети головного екрана</string>
+    <string name="settings_widget_desc">Утримуйте вільне місце на робочому столі Android → Віджети → «AI Тренер»: доступні «Сьогоднішні вправи» (із прогрес-баром і запуском вправи в 1 дотик) та «Тиждень тренувань» (Пн–Нд зі статусами днів).</string>
+    <string name="settings_refresh_widget">Оновити віджети зараз</string>
+    <string name="settings_plan_title">Управління планом</string>
+    <string name="settings_plan_desc">Увімкніть тиждень відновлення Deload, завантажте базовий план із 9 вправ або очистіть поточний графік.</string>
+    <string name="settings_load_default">Завантажити базовий план (9 вправ)</string>
+    <string name="settings_clear_plan">Очистити план</string>
+
+    <!-- Workout screen -->
+    <string name="workout_edit">✎ Змінити</string>
+    <string name="workout_rest_badge">ВІДПОЧИНОК МІЖ ПІДХОДАМИ</string>
+    <string name="workout_rest_sub15">−15 сек</string>
+    <string name="workout_rest_add30">+30 сек</string>
+    <string name="workout_rest_skip">Пропустити</string>
+    <string name="workout_timer_reset">Скинути</string>
+    <string name="workout_timer_start">Старт</string>
+    <string name="workout_timer_hint">Екран не гасне під час відліку · автозалік на 00:00</string>
+    <string name="workout_sets_title">Підходи</string>
+    <string name="workout_rest_label">Перерва між підходами</string>
+    <string name="workout_weight_label">Додаткова вага</string>
+    <string name="workout_note_title">Нотатка до сьогоднішнього виконання</string>
+    <string name="workout_note_hint">Напр.: мало спав, тягне плече, легше ніж минулого разу…</string>
+    <string name="workout_effort_title">Як далась вправа?</string>
+    <string name="workout_effort_easy">Легко</string>
+    <string name="workout_effort_ok">Комфортно</string>
+    <string name="workout_effort_hard">Важко</string>
+    <string name="workout_postpone_btn">Перенести на завтра →</string>
+
+    <!-- Exercise editor dialog -->
+    <string name="ed_name_label">Назва вправи</string>
+    <string name="ed_name_hint">Наприклад, Підтягування</string>
+    <string name="ed_note_label">Коротка нотатка (необов’язково)</string>
+    <string name="ed_note_hint">Наприклад, пауза у верхній точці</string>
+    <string name="ed_type_label">Тип вимірювання</string>
+    <string name="ed_enabled">Вправа активна</string>
+    <string name="ed_main_days">Основні дні тижня</string>
+    <string name="ed_opt_days">Опціональні дні (напр., субота)</string>
+    <string name="ed_reminder">Нагадування</string>
+    <string name="ed_prog_header">М’ЯКА ПРОГРЕСІЯ</string>
+    <string name="ed_calibration">Заміряти максимум при першому виконанні</string>
+    <string name="ed_calibration_hint">Першого разу додаток запитає ваш комфортний максимум, зарахує його за той день і автоматично розрахує робочу норму.</string>
+    <string name="ed_recalibrate">Запланувати новий замір максимуму</string>
+    <string name="ed_max_label">Комфортний макс.</string>
+    <string name="ed_start_pct_label">Старт (% від макс.)</string>
+    <string name="ed_direct_start_label">Або прямий старт</string>
+    <string name="ed_direct_start_hint">порожньо = за %</string>
+    <string name="ed_sets_label">Кількість підходів</string>
+    <string name="ed_step_label">Крок збільшення (+)</string>
+    <string name="ed_streak_label">Успішних поспіль (N)</string>
+    <string name="ed_easy_pct_label">Зменшення в легкий день (%)</string>
+    <string name="ed_current_target_label">Поточна робоча норма</string>
+    <string name="ed_recalc_btn">Перерахувати норму зі стартових параметрів</string>
+    <string name="ed_pyramid">Спадні підходи (піраміда: 1-й найбільший)</string>
+    <string name="ed_pyramid_drop">Спад піраміди (%)</string>
+    <string name="ed_rest_sec">Відпочинок (сек, 0=вимк)</string>
+    <string name="ed_weight_label">Додаткова вага, кг (необов’язково — гантелі, гиря, рюкзак)</string>
+    <string name="ed_weight_hint">порожньо = власна вага</string>
+
+    <!-- Import JSON dialog -->
+    <string name="imp_ai_badge">ПЕРСОНАЛЬНИЙ ПЛАН ЧЕРЕЗ ШІ</string>
+    <string name="imp_ai_title">Як отримати власний розклад від ШІ</string>
+    <string name="imp_ai_steps">1. Натисніть «Скопіювати промпт для ШІ» — у ньому вже описані всі можливості, таймери, дні й правила прогресії додатку.\n2. Вставте запит у ChatGPT, Gemini або Claude та вкажіть свої цілі, рівень і вільні дні.\n3. Скопіюйте готовий JSON від ШІ, натисніть нижче «З буфера» та «Застосувати».</string>
+    <string name="imp_copy_prompt">✨ Скопіювати промпт для ШІ</string>
+    <string name="imp_hint">Вставте готовий JSON нижче (можна прямо з відповіді ШІ) або завантажте з файлу:</string>
+    <string name="imp_paste">З буфера</string>
+    <string name="imp_pick_file">З файлу</string>
+    <string name="imp_plan_only">Оновити лише план / вправи (зберегти історію)</string>
+    <string name="imp_overwrite_all">Перезаписати повністю (вправи + історія)</string>
+
+    <!-- Calibration dialog -->
+    <string name="cal_badge">ПЕРШЕ ВИКОНАННЯ · ЗАМІР МАКСИМУМУ</string>
+    <string name="cal_hint">Зробіть 1 комфортний підхід без перенавантаження та запишіть результат. Він зарахується на сьогодні і стане основою для розрахунку робочої норми.</string>
+    <string name="cal_stopwatch_label">Секундомір для заміру</string>
+</resources>

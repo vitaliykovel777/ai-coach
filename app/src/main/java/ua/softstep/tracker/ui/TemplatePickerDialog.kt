@@ -26,7 +26,13 @@ class TemplatePickerDialog(
         }
 
         list.addView(TextView(context).apply {
-            text = "Оберіть шаблон — ви зможете одразу налаштувати дні, час і режим першого заміру максимуму."
+            text = I18n.tr(
+                "Оберіть шаблон — ви зможете одразу налаштувати дні, час і режим першого заміру максимуму.",
+                "Pick a template — you can customize days, reminder time, and first max test right away.",
+                "Wybierz szablon — od razu dostosujesz dni, godzinę i tryb pierwszego testu maks.",
+                "Wähle eine Vorlage — du kannst Tage, Zeit und den ersten Max-Test direkt anpassen.",
+                "Elige una plantilla — podrás ajustar días, hora y el primer test de máximo enseguida."
+            )
             textSize = 12f
             setTextColor(c.textSecondary)
             setPadding(0, 0, 0, UiHelpers.dp(context, 12))
@@ -63,7 +69,9 @@ class TemplatePickerDialog(
                     })
                 }
 
-                val meta = "${tpl.type.labelUa} · ${tpl.sets} підх. · Реком.: ${DayNamesUa.formatDaysCompact(tpl.days, tpl.optionalDays)}"
+                val setsWord = I18n.tr("підх.", "sets", "serii", "Sätze", "series")
+                val recWord = I18n.tr("Реком.", "Rec.", "Zalec.", "Empf.", "Rec.")
+                val meta = "${tpl.type.labelUa} · ${tpl.sets} $setsWord · $recWord: ${DayNamesUa.formatDaysCompact(tpl.days, tpl.optionalDays)}"
                 addView(TextView(context).apply {
                     text = meta
                     textSize = 11f
@@ -83,9 +91,15 @@ class TemplatePickerDialog(
         scroll.addView(list)
 
         val dialog = AlertDialog.Builder(context)
-            .setTitle("Бібліотека шаблонів (${templates.size})")
+            .setTitle(I18n.tr(
+                "Бібліотека шаблонів (${templates.size})",
+                "Template library (${templates.size})",
+                "Biblioteka szablonów (${templates.size})",
+                "Vorlagen-Bibliothek (${templates.size})",
+                "Biblioteca de plantillas (${templates.size})"
+            ))
             .setView(scroll)
-            .setNegativeButton("Закрити", null)
+            .setNegativeButton(I18n.tr("Закрити", "Close", "Zamknij", "Schließen", "Cerrar"), null)
             .create()
         dialogRef = dialog
         dialog.setOnShowListener { ThemeManager.styleDialog(dialog, c) }

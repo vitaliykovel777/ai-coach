@@ -1,18 +1,32 @@
 package ua.softstep.tracker.model
 
+import ua.softstep.tracker.ui.I18n
+import ua.softstep.tracker.ui.LocaleManager
 import java.time.LocalDate
 import kotlin.math.max
 import kotlin.math.roundToInt
 
 enum class ExerciseType(
     val code: String,
-    val labelUa: String,
-    val unitShortUa: String,
     val isTimed: Boolean
 ) {
-    REPS("REPS", "Повторення", "повт.", false),
-    SECONDS("SECONDS", "Секунди", "сек", true),
-    CYCLES("CYCLES", "Цикли", "циклів", false);
+    REPS("REPS", false),
+    SECONDS("SECONDS", true),
+    CYCLES("CYCLES", false);
+
+    val labelUa: String
+        get() = when (this) {
+            REPS -> I18n.tr("Повторення", "Reps", "Powtórzenia", "Wiederholungen", "Repeticiones")
+            SECONDS -> I18n.tr("Секунди", "Seconds", "Sekundy", "Sekunden", "Segundos")
+            CYCLES -> I18n.tr("Цикли", "Cycles", "Cykle", "Zyklen", "Ciclos")
+        }
+
+    val unitShortUa: String
+        get() = when (this) {
+            REPS -> I18n.tr("повт.", "reps", "powt.", "Wdh.", "reps")
+            SECONDS -> I18n.tr("сек", "sec", "sek", "Sek", "seg")
+            CYCLES -> I18n.tr("циклів", "cycles", "cykli", "Zyklen", "ciclos")
+        }
 
     companion object {
         fun fromCode(raw: String?): ExerciseType? {
@@ -117,15 +131,17 @@ data class Exercise(
 
     fun formatValue(value: Int): String = when (type) {
         ExerciseType.SECONDS -> {
+            val secUnit = type.unitShortUa
+            val minUnit = I18n.tr("хв", "min", "min", "Min", "min")
             if (value >= 60 && value % 60 == 0) {
                 val mins = value / 60
-                "$value сек ($mins хв)"
+                "$value $secUnit ($mins $minUnit)"
             } else {
-                "$value сек"
+                "$value $secUnit"
             }
         }
-        ExerciseType.REPS -> "$value повт."
-        ExerciseType.CYCLES -> "$value циклів"
+        ExerciseType.REPS -> "$value ${type.unitShortUa}"
+        ExerciseType.CYCLES -> "$value ${type.unitShortUa}"
     }
 
     fun formatNorm(
@@ -145,7 +161,8 @@ data class Exercise(
     fun formatWeightSuffix(overrideWeightKg: Double? = weightKg): String {
         val w = overrideWeightKg ?: return ""
         if (w <= 0.0) return ""
-        return " · ${formatWeightKg(w)} кг"
+        val kgUnit = I18n.tr("кг", "kg", "kg", "kg", "kg")
+        return " · ${formatWeightKg(w)} $kgUnit"
     }
 
     fun formatNormWithWeight(
@@ -306,8 +323,14 @@ object DefaultPlan {
     fun createExercises(): List<Exercise> = listOf(
         Exercise(
             id = "pull_ups",
-            name = "Підтягування",
-            note = "Прямий хват. Тягнися грудьми до перекладини, опускайся плавно без ривків",
+            name = I18n.tr("Підтягування", "Pull-ups", "Podciąganie", "Klimmzüge", "Dominadas"),
+            note = I18n.tr(
+                "Прямий хват. Тягнися грудьми до перекладини, опускайся плавно без ривків",
+                "Overhand grip. Pull your chest toward the bar and lower slowly with control",
+                "Nachwyt. Przyciągaj klatkę do drążka, opuszczaj się płynnie bez szarpania",
+                "Obergriff. Ziehe die Brust zur Stange und senke dich langsam kontrolliert ab",
+                "Agarre prono. Lleva el pecho hacia la barra y baja suavemente con control"
+            ),
             type = ExerciseType.REPS,
             enabled = true,
             days = setOf(1),
@@ -327,8 +350,14 @@ object DefaultPlan {
         ),
         Exercise(
             id = "push_ups",
-            name = "Відтискання",
-            note = "Тіло в одній лінії, лікті під ~45° до корпусу. Опускайся під контролем",
+            name = I18n.tr("Відтискання", "Push-ups", "Pompki", "Liegestütze", "Flexiones"),
+            note = I18n.tr(
+                "Тіло в одній лінії, лікті під ~45° до корпусу. Опускайся під контролем",
+                "Keep body in a straight line, elbows ~45° from torso. Lower under control",
+                "Ciało w jednej linii, łokcie pod ~45° do tułowia. Opuszczaj się pod kontrolą",
+                "Körper in einer Linie, Ellbogen ~45° zum Oberkörper. Kontrolliert absenken",
+                "Cuerpo en línea recta, codos a ~45° del torso. Baja de forma controlada"
+            ),
             type = ExerciseType.REPS,
             enabled = true,
             days = setOf(1),
@@ -348,8 +377,14 @@ object DefaultPlan {
         ),
         Exercise(
             id = "plank",
-            name = "Планка",
-            note = "Упор на передпліччя. Підтягни живіт і сідниці, не прогинай поперек, дихай рівно",
+            name = I18n.tr("Планка", "Plank", "Deska (Plank)", "Plank (Unterarmstütz)", "Plancha"),
+            note = I18n.tr(
+                "Упор на передпліччя. Підтягни живіт і сідниці, не прогинай поперек, дихай рівно",
+                "On forearms. Brace core and glutes, keep lower back neutral, breathe steadily",
+                "Podpór na przedramionach. Napnij brzuch i pośladki, nie zapadaj lędźwi, oddychaj równo",
+                "Auf den Unterarmen. Bauch und Gesäß anspannen, kein Hohlkreuz, ruhig atmen",
+                "Sobre los antebrazos. Activa abdomen y glúteos, espalda recta, respira tranquilo"
+            ),
             type = ExerciseType.SECONDS,
             enabled = true,
             days = setOf(1, 5),
@@ -369,8 +404,14 @@ object DefaultPlan {
         ),
         Exercise(
             id = "squats",
-            name = "Присідання",
-            note = "Стопи на ширині плечей, коліна в напрямку носків, спина рівна, спускайся плавно",
+            name = I18n.tr("Присідання", "Squats", "Przysiady", "Kniebeugen", "Sentadillas"),
+            note = I18n.tr(
+                "Стопи на ширині плечей, коліна в напрямку носків, спина рівна, спускайся плавно",
+                "Feet shoulder-width apart, knees track toes, straight back, descend smoothly",
+                "Stopy na szerokość barków, kolana w kierunku palców, proste plecy, płynny ruch",
+                "Füße schulterbreit, Knie Richtung Zehen, gerader Rücken, langsam absenken",
+                "Pies al ancho de hombros, rodillas hacia las puntas, espalda recta, baja suave"
+            ),
             type = ExerciseType.REPS,
             enabled = true,
             days = setOf(2, 5),
@@ -390,8 +431,14 @@ object DefaultPlan {
         ),
         Exercise(
             id = "glute_bridge",
-            name = "Місток",
-            note = "Лежачи на спині, зігни коліна. Підніми таз вгору, затримайся на 1–2 сек і плавно опусти",
+            name = I18n.tr("Місток", "Glute Bridge", "Mostek biodrowy", "Beckenheben", "Puente de glúteos"),
+            note = I18n.tr(
+                "Лежачи на спині, зігни коліна. Підніми таз вгору, затримайся на 1–2 сек і плавно опусти",
+                "Lie on your back, knees bent. Lift hips, pause 1–2 sec at the top, lower smoothly",
+                "Leżąc na plecach zegnij kolana. Unieś biodra, zatrzymaj na 1–2 sek i płynnie opuść",
+                "Rückenlage, Knie gebeugt. Hüfte anheben, oben 1–2 Sek halten und langsam senken",
+                "Boca arriba con rodillas flexionadas. Eleva la cadera, pausa 1–2 seg y baja suave"
+            ),
             type = ExerciseType.REPS,
             enabled = true,
             days = setOf(2, 5),
@@ -411,8 +458,14 @@ object DefaultPlan {
         ),
         Exercise(
             id = "lying_leg_raises",
-            name = "Підіймання ніг лежачи",
-            note = "Лежачи на спині, притисни поперек до підлоги. Плавно піднімай і опускай ноги",
+            name = I18n.tr("Підіймання ніг лежачи", "Lying Leg Raises", "Unoszenie nóg leżąc", "Beinheben liegend", "Elevación de piernas"),
+            note = I18n.tr(
+                "Лежачи на спині, притисни поперек до підлоги. Плавно піднімай і опускай ноги",
+                "Lie on your back, press lower back into the floor. Raise and lower legs slowly",
+                "Leżąc na plecach dociśnij lędźwia do podłogi. Płynnie unoś i opuszczaj nogi",
+                "In Rückenlage unteren Rücken auf den Boden drücken. Beine langsam heben und senken",
+                "Boca arriba, pega la zona lumbar al suelo. Sube y baja las piernas con control"
+            ),
             type = ExerciseType.REPS,
             enabled = true,
             days = setOf(2),
@@ -432,8 +485,14 @@ object DefaultPlan {
         ),
         Exercise(
             id = "chin_ups",
-            name = "Зворотні підтягування",
-            note = "Хват долонями до себе на ширині плечей. Плавний підйом і повільне опускання",
+            name = I18n.tr("Зворотні підтягування", "Chin-ups", "Podciąganie podchwytem", "Klimmzüge Untergriff", "Dominadas supinas"),
+            note = I18n.tr(
+                "Хват долонями до себе на ширині плечей. Плавний підйом і повільне опускання",
+                "Underhand shoulder-width grip. Smooth pull up and slow controlled descent",
+                "Podchwyt na szerokość barków. Płynne podciągnięcie i powolne opuszczanie",
+                "Schulterbreiter Untergriff. Ruhig hochziehen und langsam kontrolliert ablassen",
+                "Agarre supino al ancho de hombros. Sube fluido y baja lentamente con control"
+            ),
             type = ExerciseType.REPS,
             enabled = true,
             days = setOf(4),
@@ -453,8 +512,14 @@ object DefaultPlan {
         ),
         Exercise(
             id = "wide_push_ups",
-            name = "Широкі відтискання",
-            note = "Долоні ширше плечей, рух плавний. Не провалюй поперек, відчувай грудні м’язи",
+            name = I18n.tr("Широкі відтискання", "Wide Push-ups", "Szerokie pompki", "Breite Liegestütze", "Flexiones abiertas"),
+            note = I18n.tr(
+                "Долоні ширше плечей, рух плавний. Не провалюй поперек, відчувай грудні м’язи",
+                "Hands wider than shoulders, smooth tempo. Keep core tight and feel chest engagement",
+                "Dłonie szerzej niż barki, płynny ruch. Trzymaj napięty brzuch i czuj pracę klatki",
+                "Hände breiter als schulterbreit, ruhige Bewegung. Rumpf stabil halten",
+                "Manos más anchas que los hombros, ritmo suave. Mantén firme el abdomen"
+            ),
             type = ExerciseType.REPS,
             enabled = true,
             days = setOf(4),
@@ -474,8 +539,14 @@ object DefaultPlan {
         ),
         Exercise(
             id = "crunches",
-            name = "Скручування",
-            note = "Скручуй верх спини на видиху, поперек на підлозі. Не тягни себе руками за шию",
+            name = I18n.tr("Скручування", "Crunches", "Brzuszki", "Crunches", "Abdominales"),
+            note = I18n.tr(
+                "Скручуй верх спини на видиху, поперек на підлозі. Не тягни себе руками за шию",
+                "Curl upper back on exhale, lower back stays on floor. Don’t pull on your neck",
+                "Unoś górną część pleców na wydechu, lędźwia na podłodze. Nie ciągnij za szyję",
+                "Oberen Rücken beim Ausatmen einrollen, unterer Rücken bleibt am Boden. Nicht am Nacken ziehen",
+                "Eleva la parte alta de la espalda al exhalar, lumbar apoyada. No tires del cuello"
+            ),
             type = ExerciseType.REPS,
             enabled = true,
             days = setOf(4),
@@ -497,71 +568,96 @@ object DefaultPlan {
 }
 
 object DayNamesUa {
-    val shortNames = mapOf(
-        1 to "Пн",
-        2 to "Вт",
-        3 to "Ср",
-        4 to "Чт",
-        5 to "Пт",
-        6 to "Сб",
-        7 to "Нд"
-    )
+    val shortNames: Map<Int, String>
+        get() = when (LocaleManager.currentLang) {
+            "uk" -> mapOf(1 to "Пн", 2 to "Вт", 3 to "Ср", 4 to "Чт", 5 to "Пт", 6 to "Сб", 7 to "Нд")
+            "pl" -> mapOf(1 to "Pn", 2 to "Wt", 3 to "Śr", 4 to "Cz", 5 to "Pt", 6 to "Sb", 7 to "Nd")
+            "de" -> mapOf(1 to "Mo", 2 to "Di", 3 to "Mi", 4 to "Do", 5 to "Fr", 6 to "Sa", 7 to "So")
+            "es" -> mapOf(1 to "Lun", 2 to "Mar", 3 to "Mié", 4 to "Jue", 5 to "Vie", 6 to "Sáb", 7 to "Dom")
+            else -> mapOf(1 to "Mon", 2 to "Tue", 3 to "Wed", 4 to "Thu", 5 to "Fri", 6 to "Sat", 7 to "Sun")
+        }
 
-    val fullNames = mapOf(
-        1 to "Понеділок",
-        2 to "Вівторок",
-        3 to "Середа",
-        4 to "Четвер",
-        5 to "П’ятниця",
-        6 to "Субота",
-        7 to "Неділя"
-    )
+    val fullNames: Map<Int, String>
+        get() = when (LocaleManager.currentLang) {
+            "uk" -> mapOf(1 to "Понеділок", 2 to "Вівторок", 3 to "Середа", 4 to "Четвер", 5 to "П’ятниця", 6 to "Субота", 7 to "Неділя")
+            "pl" -> mapOf(1 to "Poniedziałek", 2 to "Wtorek", 3 to "Środa", 4 to "Czwartek", 5 to "Piątek", 6 to "Sobota", 7 to "Niedziela")
+            "de" -> mapOf(1 to "Montag", 2 to "Dienstag", 3 to "Mittwoch", 4 to "Donnerstag", 5 to "Freitag", 6 to "Samstag", 7 to "Sonntag")
+            "es" -> mapOf(1 to "Lunes", 2 to "Martes", 3 to "Miércoles", 4 to "Jueves", 5 to "Viernes", 6 to "Sábado", 7 to "Domingo")
+            else -> mapOf(1 to "Monday", 2 to "Tuesday", 3 to "Wednesday", 4 to "Thursday", 5 to "Friday", 6 to "Saturday", 7 to "Sunday")
+        }
 
-    val monthNamesGenitive = mapOf(
-        1 to "січня",
-        2 to "лютого",
-        3 to "березня",
-        4 to "квітня",
-        5 to "травня",
-        6 to "червня",
-        7 to "липня",
-        8 to "серпня",
-        9 to "вересня",
-        10 to "жовтня",
-        11 to "листопада",
-        12 to "грудня"
-    )
+    val monthNamesGenitive: Map<Int, String>
+        get() = when (LocaleManager.currentLang) {
+            "uk" -> mapOf(
+                1 to "січня", 2 to "лютого", 3 to "березня", 4 to "квітня", 5 to "травня", 6 to "червня",
+                7 to "липня", 8 to "серпня", 9 to "вересня", 10 to "жовтня", 11 to "листопада", 12 to "грудня"
+            )
+            "pl" -> mapOf(
+                1 to "stycznia", 2 to "lutego", 3 to "marca", 4 to "kwietnia", 5 to "maja", 6 to "czerwca",
+                7 to "lipca", 8 to "sierpnia", 9 to "września", 10 to "października", 11 to "listopada", 12 to "grudnia"
+            )
+            "de" -> mapOf(
+                1 to "Januar", 2 to "Februar", 3 to "März", 4 to "April", 5 to "Mai", 6 to "Juni",
+                7 to "Juli", 8 to "August", 9 to "September", 10 to "Oktober", 11 to "November", 12 to "Dezember"
+            )
+            "es" -> mapOf(
+                1 to "enero", 2 to "febrero", 3 to "marzo", 4 to "abril", 5 to "mayo", 6 to "junio",
+                7 to "julio", 8 to "agosto", 9 to "septiembre", 10 to "octubre", 11 to "noviembre", 12 to "diciembre"
+            )
+            else -> mapOf(
+                1 to "January", 2 to "February", 3 to "March", 4 to "April", 5 to "May", 6 to "June",
+                7 to "July", 8 to "August", 9 to "September", 10 to "October", 11 to "November", 12 to "December"
+            )
+        }
 
-    val monthNamesNominative = mapOf(
-        1 to "Січень",
-        2 to "Лютий",
-        3 to "Березень",
-        4 to "Квітень",
-        5 to "Травень",
-        6 to "Червень",
-        7 to "Липень",
-        8 to "Серпень",
-        9 to "Вересень",
-        10 to "Жовтень",
-        11 to "Листопад",
-        12 to "Грудень"
-    )
+    val monthNamesNominative: Map<Int, String>
+        get() = when (LocaleManager.currentLang) {
+            "uk" -> mapOf(
+                1 to "Січень", 2 to "Лютий", 3 to "Березень", 4 to "Квітень", 5 to "Травень", 6 to "Червень",
+                7 to "Липень", 8 to "Серпень", 9 to "Вересень", 10 to "Жовтень", 11 to "Листопад", 12 to "Грудень"
+            )
+            "pl" -> mapOf(
+                1 to "Styczeń", 2 to "Luty", 3 to "Marzec", 4 to "Kwiecień", 5 to "Maj", 6 to "Czerwiec",
+                7 to "Lipiec", 8 to "Sierpień", 9 to "Wrzesień", 10 to "Październik", 11 to "Listopad", 12 to "Grudzień"
+            )
+            "de" -> mapOf(
+                1 to "Januar", 2 to "Februar", 3 to "März", 4 to "April", 5 to "Mai", 6 to "Juni",
+                7 to "Juli", 8 to "August", 9 to "September", 10 to "Oktober", 11 to "November", 12 to "Dezember"
+            )
+            "es" -> mapOf(
+                1 to "Enero", 2 to "Febrero", 3 to "Marzo", 4 to "Abril", 5 to "Mayo", 6 to "Junio",
+                7 to "Julio", 8 to "Agosto", 9 to "Septiembre", 10 to "Octubre", 11 to "Noviembre", 12 to "Diciembre"
+            )
+            else -> mapOf(
+                1 to "January", 2 to "February", 3 to "March", 4 to "April", 5 to "May", 6 to "June",
+                7 to "July", 8 to "August", 9 to "September", 10 to "October", 11 to "November", 12 to "December"
+            )
+        }
 
     fun formatDateFull(date: LocalDate): String {
         val dow = fullNames[date.dayOfWeek.value] ?: ""
         val month = monthNamesGenitive[date.monthValue] ?: ""
-        return "$dow, ${date.dayOfMonth} $month"
+        return when (LocaleManager.currentLang) {
+            "de" -> "$dow, ${date.dayOfMonth}. $month"
+            "es" -> "$dow, ${date.dayOfMonth} de $month"
+            "en" -> "$dow, $month ${date.dayOfMonth}"
+            else -> "$dow, ${date.dayOfMonth} $month"
+        }
     }
 
     fun formatDaysCompact(days: Set<Int>, optionalDays: Set<Int>): String {
+        val everyday = I18n.tr("Щодня", "Every day", "Codziennie", "Täglich", "Cada día")
+        val optPrefix = I18n.tr("опц. ", "opt. ", "opc. ", "opt. ", "opc. ")
+        val noDays = I18n.tr("Дні не обрано", "No days selected", "Nie wybrano dni", "Keine Tage gewählt", "Sin días")
+        val names = shortNames
         val mainStr = if (days.size == 7) {
-            "Щодня"
+            everyday
         } else {
-            days.sorted().mapNotNull { shortNames[it] }.joinToString(", ")
+            days.sorted().mapNotNull { names[it] }.joinToString(", ")
         }
         val optOnly = optionalDays.filter { !days.contains(it) }.sorted()
         val optStr = if (optOnly.isNotEmpty()) {
-            "опц. " + optOnly.mapNotNull { shortNames[it] }.joinToString(", ")
+            optPrefix + optOnly.mapNotNull { names[it] }.joinToString(", ")
         } else {
             ""
         }
@@ -569,7 +665,7 @@ object DayNamesUa {
             mainStr.isNotEmpty() && optStr.isNotEmpty() -> "$mainStr · $optStr"
             mainStr.isNotEmpty() -> mainStr
             optStr.isNotEmpty() -> optStr
-            else -> "Дні не обрано"
+            else -> noDays
         }
     }
 }
