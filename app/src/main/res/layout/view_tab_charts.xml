@@ -33,6 +33,35 @@
             android:textSize="24sp"
             android:textStyle="bold" />
 
+        <!-- Monthly Summary Card -->
+        <LinearLayout
+            android:id="@+id/charts_monthly_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                android:id="@+id/charts_monthly_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Підсумок місяця"
+                android:textColor="@color/accent_primary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/charts_monthly_metrics"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:lineSpacingExtra="2dp"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+        </LinearLayout>
+
         <!-- Horizontal Exercise Selector -->
         <HorizontalScrollView
             android:id="@+id/charts_exercise_scroll"
@@ -291,6 +320,36 @@
                         android:text="● Замір макс."
                         android:textSize="11sp" />
                 </LinearLayout>
+            </LinearLayout>
+
+            <!-- Personal Records (PR) Card -->
+            <LinearLayout
+                android:id="@+id/charts_pr_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="14dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/charts_pr_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="★ Особисті рекорди (PR)"
+                    android:textColor="@color/accent_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/charts_pr_body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:lineSpacingExtra="3dp"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp" />
             </LinearLayout>
 
             <!-- Recent history card -->

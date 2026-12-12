@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">М’який Крок</string>
+    <string name="app_name">AI Тренер</string>
     <string name="widget_name">Сьогоднішні вправи</string>
-    <string name="widget_description">Список вправ на сьогодні з поточною нормою та прогресом</string>
+    <string name="widget_description">Список вправ на сьогодні з прогрес-баром і швидким запуском вправи</string>
+    <string name="week_widget_name">Тиждень тренувань</string>
+    <string name="week_widget_description">Смужка днів тижня (Пн–Нд) зі статусами виконання, пауз і відпочинку</string>
     <string name="tab_today">Сьогодні</string>
     <string name="tab_calendar">Календар</string>
     <string name="tab_ai">ШІ-чат</string>

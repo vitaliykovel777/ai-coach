@@ -18,6 +18,7 @@ import android.widget.TextView
 import android.widget.Toast
 import ua.softstep.tracker.R
 import ua.softstep.tracker.data.AppRepository
+import ua.softstep.tracker.data.AutoBackupManager
 import ua.softstep.tracker.health.HealthConnectSync
 import ua.softstep.tracker.notification.NotificationHelper
 import ua.softstep.tracker.notification.ReminderScheduler
@@ -118,6 +119,7 @@ class MainActivity : Activity() {
             repository = repository,
             onRequestExportFile = { json -> launchCreateJsonDocument(json) },
             onRequestImportFile = { cb -> launchOpenJsonDocument(cb) },
+            onRequestPickBackupFolder = { launchPickBackupFolder() },
             onRequestNotificationPermissions = { requestNotificationAndAlarmPermissions() },
             onRequestHealthConnect = { HealthConnectSync.requestPermissions(this, REQ_HEALTH_CONNECT) },
             onOpenHealthConnectSettings = { HealthConnectSync.openHealthConnectSettings(this) },
@@ -148,6 +150,7 @@ class MainActivity : Activity() {
         }
         ReminderScheduler.rescheduleAll(this)
         TodayWidgetProvider.requestUpdate(this)
+        maybeLaunchExerciseFromIntent(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -156,6 +159,17 @@ class MainActivity : Activity() {
         val tab = intent.getIntExtra(EXTRA_OPEN_TAB, TAB_TODAY)
         isSettingsOpen = false
         selectTab(tab)
+        maybeLaunchExerciseFromIntent(intent)
+    }
+
+    private fun maybeLaunchExerciseFromIntent(intent: Intent?) {
+        val exId = intent?.getStringExtra(EXTRA_OPEN_EXERCISE_ID)?.trim()
+        if (exId.isNullOrEmpty()) return
+        intent.removeExtra(EXTRA_OPEN_EXERCISE_ID)
+        val ex = repository.getExerciseById(exId) ?: return
+        if (!ex.needsCalibration) {
+            startActivity(ExerciseWorkoutActivity.createIntent(this, ex.id))
+        }
     }
 
     override fun onResume() {
@@ -430,6 +444,23 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun launchPickBackupFolder() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
+            addFlags(
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+                    Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or
+                    Intent.FLAG_GRANT_PREFIX_URI_PERMISSION
+            )
+        }
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(intent, REQ_PICK_BACKUP_FOLDER)
+        } catch (_: Exception) {
+            Toast.makeText(this, "Не вдалося відкрити вибір папки", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     @Deprecated("Using native Activity API without AndroidX")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION")
@@ -462,11 +493,28 @@ class MainActivity : Activity() {
                     Toast.makeText(this, "Помилка читання файлу: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }
+            REQ_PICK_BACKUP_FOLDER -> {
+                try {
+                    val takeFlags = (data.flags and (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION))
+                    val finalFlags = if (takeFlags != 0) takeFlags else (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                    contentResolver.takePersistableUriPermission(uri, finalFlags)
+                    AutoBackupManager.setBackupFolder(this, uri)
+                    val json = repository.exportJson(includeHistory = true)
+                    AutoBackupManager.backupNow(this, json) { _, msg ->
+                        Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+                        if (isSettingsOpen) settingsController.render()
+                    }
+                    if (isSettingsOpen) settingsController.render()
+                } catch (e: Exception) {
+                    Toast.makeText(this, "Не вдалося надати доступ до папки: ${e.message}", Toast.LENGTH_LONG).show()
+                }
+            }
         }
     }
 
     companion object {
         const val EXTRA_OPEN_TAB = "extra_open_tab"
+        const val EXTRA_OPEN_EXERCISE_ID = "extra_open_exercise_id"
         const val TAB_TODAY = 0
         const val TAB_CALENDAR = 1
         const val TAB_AI = 2
@@ -479,5 +527,6 @@ class MainActivity : Activity() {
         private const val REQ_CREATE_JSON_FILE = 2002
         private const val REQ_OPEN_JSON_FILE = 2003
         private const val REQ_HEALTH_CONNECT = 2004
+        private const val REQ_PICK_BACKUP_FOLDER = 2005
     }
 }

@@ -22,6 +22,7 @@ object NotificationHelper {
     private const val TIMER_CHANNEL_DESC = "Короткі сповіщення по завершенню таймера підходу чи відпочинку (зручно для фітнес-браслета)"
     private const val PREFS_NAME = "softstep_notif_prefs"
     private const val KEY_BAND_TIMER_ALERTS = "band_timer_alerts"
+    private const val KEY_TIMER_SOUNDS = "timer_sounds_enabled"
     private const val TIMER_ALERT_NOTIF_ID = 9992
 
     fun isBandTimerAlertsEnabled(context: Context): Boolean =
@@ -32,6 +33,17 @@ object NotificationHelper {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
             .putBoolean(KEY_BAND_TIMER_ALERTS, enabled)
+            .apply()
+    }
+
+    fun isTimerSoundsEnabled(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_TIMER_SOUNDS, true)
+
+    fun setTimerSoundsEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_TIMER_SOUNDS, enabled)
             .apply()
     }
 
@@ -144,7 +156,7 @@ object NotificationHelper {
 
         val notification = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("М’який Крок — перевірка сповіщень")
+            .setContentTitle("AI Тренер — перевірка сповіщень")
             .setContentText("Нагадування працюють коректно. Гарного й спокійного тренування!")
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)

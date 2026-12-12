@@ -512,6 +512,26 @@
         </LinearLayout>
 
         <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Додаткова вага, кг (необов’язково — гантелі, гиря, рюкзак)"
+            android:textColor="@color/text_secondary"
+            android:textSize="11sp" />
+
+        <EditText
+            android:id="@+id/et_ex_weight_kg"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/bg_input"
+            android:hint="порожньо = власна вага"
+            android:inputType="numberDecimal"
+            android:padding="10dp"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
+
+        <TextView
             android:id="@+id/tv_ex_editor_error"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

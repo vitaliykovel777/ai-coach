@@ -19,6 +19,9 @@ class ChartsTabController(
 ) {
     private val tvSectionLabel: TextView = rootView.findViewById(R.id.charts_section_label)
     private val tvTitle: TextView = rootView.findViewById(R.id.charts_title)
+    private val monthlyCard: View = rootView.findViewById(R.id.charts_monthly_card)
+    private val tvMonthlyTitle: TextView = rootView.findViewById(R.id.charts_monthly_title)
+    private val tvMonthlyMetrics: TextView = rootView.findViewById(R.id.charts_monthly_metrics)
     private val chipsContainer: LinearLayout = rootView.findViewById(R.id.charts_exercise_chips)
 
     private val emptyState: View = rootView.findViewById(R.id.charts_empty_state)
@@ -45,6 +48,10 @@ class ChartsTabController(
     private val legendNormal: TextView = rootView.findViewById(R.id.chart_legend_normal)
     private val legendEasy: TextView = rootView.findViewById(R.id.chart_legend_easy)
     private val legendCal: TextView = rootView.findViewById(R.id.chart_legend_cal)
+
+    private val prCard: View = rootView.findViewById(R.id.charts_pr_card)
+    private val tvPrTitle: TextView = rootView.findViewById(R.id.charts_pr_title)
+    private val tvPrBody: TextView = rootView.findViewById(R.id.charts_pr_body)
 
     private val historyCard: View = rootView.findViewById(R.id.charts_history_card)
     private val tvHistoryTitle: TextView = rootView.findViewById(R.id.charts_history_title)
@@ -74,6 +81,18 @@ class ChartsTabController(
 
         tvSectionLabel.setTextColor(c.accent)
         tvTitle.setTextColor(c.textPrimary)
+
+        val monthStats = repository.getMonthlyStatsSummary()
+        monthlyCard.background = ThemeManager.cardBg(context, c)
+        tvMonthlyTitle.text = "ПІДСУМОК: ${monthStats.monthLabel.uppercase()}"
+        tvMonthlyTitle.setTextColor(c.accent)
+        tvMonthlyMetrics.text = if (monthStats.activeDays == 0) {
+            "У цьому місяці ще немає завершених тренувань."
+        } else {
+            val softSuffix = if (monthStats.easyOrDeloadDays > 0) " · м’яких/Deload: ${monthStats.easyOrDeloadDays}" else ""
+            "Активних днів: ${monthStats.activeDays} · Виконано вправ: ${monthStats.completedExercises} · Підходів: ${monthStats.totalSets}$softSuffix"
+        }
+        tvMonthlyMetrics.setTextColor(if (monthStats.activeDays == 0) c.textSecondary else c.textPrimary)
 
         if (exercises.isEmpty()) {
             chipsContainer.removeAllViews()
@@ -141,7 +160,7 @@ class ChartsTabController(
         tvStatMaxLabel.setTextColor(c.textSecondary)
         tvStatSessLabel.setTextColor(c.textSecondary)
 
-        tvStatNormVal.text = if (ex.needsCalibration) "Замір" else ex.formatNorm()
+        tvStatNormVal.text = if (ex.needsCalibration) "Замір" else ex.formatNormWithWeight()
         tvStatNormVal.setTextColor(c.accent)
 
         tvStatMaxVal.text = if (ex.needsCalibration) "—" else "${ex.comfortableMax} ${ex.type.unitShortUa}"
@@ -192,6 +211,27 @@ class ChartsTabController(
         legendEasy.setTextColor(c.easyAccent)
         legendCal.setTextColor(c.optionalText)
 
+        // Personal Records (PR) card
+        val pr = repository.getExerciseRecords(ex.id)
+        if (pr.bestTarget > 0) {
+            prCard.visibility = View.VISIBLE
+            prCard.background = ThemeManager.cardDoneBg(context, c)
+            tvPrTitle.setTextColor(c.accent)
+            val lines = mutableListOf<String>()
+            val bestTargetDateStr = pr.bestTargetDate?.let { " (${it.dayOfMonth} ${DayNamesUa.monthNamesGenitive[it.monthValue] ?: ""})" } ?: ""
+            val bestVolDateStr = pr.bestVolumeDate?.let { " (${it.dayOfMonth} ${DayNamesUa.monthNamesGenitive[it.monthValue] ?: ""})" } ?: ""
+            lines.add("• Найкращий підхід: ${pr.bestTarget} ${ex.type.unitShortUa}$bestTargetDateStr")
+            lines.add("• Найбільший об’єм: ${pr.bestVolume} ${ex.type.unitShortUa}$bestVolDateStr")
+            if (pr.maxWeightKg != null && pr.maxWeightKg > 0.0) {
+                val wtDateStr = pr.maxWeightDate?.let { " (${it.dayOfMonth} ${DayNamesUa.monthNamesGenitive[it.monthValue] ?: ""})" } ?: ""
+                lines.add("• Макс. додаткова вага: ${Exercise.formatWeightKg(pr.maxWeightKg)} кг$wtDateStr")
+            }
+            tvPrBody.text = lines.joinToString("\n")
+            tvPrBody.setTextColor(c.textPrimary)
+        } else {
+            prCard.visibility = View.GONE
+        }
+
         // Recent history rows (newest first)
         tvHistoryTitle.setTextColor(c.textPrimary)
         historyList.removeAllViews()
@@ -230,20 +270,30 @@ class ChartsTabController(
             setTextColor(c.textPrimary)
         })
 
+        val wtSuffix = pt.weightKg?.takeIf { it > 0.0 }?.let { " · ${Exercise.formatWeightKg(it)} кг" } ?: ""
         val sub = if (pt.isCalibration) {
-            "Замір максимуму: ${pt.targetPerSet} ${ex.type.unitShortUa}"
+            "Замір максимуму: ${pt.targetPerSet} ${ex.type.unitShortUa}$wtSuffix"
         } else {
-            "${pt.completedSets}/${pt.plannedSets} підх. × ${pt.targetPerSet} ${ex.type.unitShortUa}  (разом ${pt.totalVolume})"
+            "${pt.completedSets}/${pt.plannedSets} підх. × ${pt.targetPerSet} ${ex.type.unitShortUa}$wtSuffix  (разом ${pt.totalVolume})"
         }
         left.addView(TextView(context).apply {
             text = sub
             textSize = 12f
             setTextColor(c.textSecondary)
         })
+        if (pt.userNote.isNotBlank()) {
+            left.addView(TextView(context).apply {
+                text = "📝 ${pt.userNote}"
+                textSize = 11.5f
+                setTextColor(c.textMuted)
+                setPadding(0, UiHelpers.dp(context, 2), 0, 0)
+            })
+        }
         row.addView(left)
 
         val (badge, badgeColor) = when {
             pt.isCalibration -> "Замір" to c.optionalText
+            pt.isDeload -> "Deload" to c.easyAccent
             pt.isEasyDay -> "Легкий" to c.easyAccent
             pt.completedSets >= pt.plannedSets -> "Виконано" to c.accent
             else -> "Частково" to c.easyAccent

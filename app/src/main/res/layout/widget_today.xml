@@ -36,6 +36,14 @@
             android:textColor="@color/accent_primary"
             android:textSize="12sp"
             android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/widget_progress_bar"
+            android:layout_width="match_parent"
+            android:layout_height="6dp"
+            android:layout_marginTop="6dp"
+            android:contentDescription="@string/widget_name"
+            android:scaleType="fitXY" />
     </LinearLayout>
 
     <ListView

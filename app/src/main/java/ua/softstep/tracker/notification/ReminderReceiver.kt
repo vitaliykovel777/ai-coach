@@ -18,7 +18,8 @@ class ReminderReceiver : BroadcastReceiver() {
         if (exercise != null && exercise.enabled && exercise.reminderEnabled) {
             val today = LocalDate.now()
             val alreadyDone = repo.isExerciseCompletedOn(exercise.id, today)
-            if (!alreadyDone) {
+            val muted = repo.isNotificationsMutedOn(today)
+            if (!alreadyDone && !muted) {
                 val isOpt = exercise.isOptionalOn(today.dayOfWeek.value)
                 NotificationHelper.showExerciseReminder(context, exercise, isOpt)
             }

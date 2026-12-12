@@ -54,7 +54,7 @@ class HealthPrivacyActivity : Activity() {
         })
 
         card.addView(TextView(this).apply {
-            text = "М’який Крок"
+            text = "AI Тренер (AI Coach)"
             textSize = 22f
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(c.textPrimary)

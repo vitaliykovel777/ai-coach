@@ -24,6 +24,7 @@ import ua.softstep.tracker.ai.GeminiConfig
 import ua.softstep.tracker.ai.GeminiResult
 import ua.softstep.tracker.data.AiPromptBuilder
 import ua.softstep.tracker.data.AppRepository
+import ua.softstep.tracker.data.AutoBackupManager
 import ua.softstep.tracker.data.JsonImportResult
 import ua.softstep.tracker.health.HealthConnectSync
 import ua.softstep.tracker.model.ImportMode
@@ -38,6 +39,7 @@ class SettingsTabController(
     private val repository: AppRepository,
     private val onRequestExportFile: (jsonContent: String) -> Unit,
     private val onRequestImportFile: (onLoaded: (String) -> Unit) -> Unit,
+    private val onRequestPickBackupFolder: () -> Unit,
     private val onRequestNotificationPermissions: () -> Unit,
     private val onRequestHealthConnect: () -> Unit,
     private val onOpenHealthConnectSettings: () -> Unit,
@@ -66,6 +68,7 @@ class SettingsTabController(
     private val btnGeminiTest: TextView = rootView.findViewById(R.id.btn_gemini_test)
     private val btnGeminiClear: TextView = rootView.findViewById(R.id.btn_gemini_clear)
     private val tvGeminiModelHint: TextView = rootView.findViewById(R.id.tv_gemini_model_hint)
+    private val swGeminiAutoDaily: Switch = rootView.findViewById(R.id.sw_gemini_auto_daily)
 
     private val cardJson: View = rootView.findViewById(R.id.card_json)
     private val tvJsonTitle: TextView = rootView.findViewById(R.id.tv_json_title)
@@ -74,6 +77,14 @@ class SettingsTabController(
     private val btnExportCopy: TextView = rootView.findViewById(R.id.btn_export_copy)
     private val btnExportFile: TextView = rootView.findViewById(R.id.btn_export_file)
     private val btnImportJson: TextView = rootView.findViewById(R.id.btn_import_json)
+
+    private val cardAutoBackup: View = rootView.findViewById(R.id.card_autobackup)
+    private val tvAutoBackupTitle: TextView = rootView.findViewById(R.id.tv_autobackup_title)
+    private val tvAutoBackupDesc: TextView = rootView.findViewById(R.id.tv_autobackup_desc)
+    private val tvAutoBackupStatus: TextView = rootView.findViewById(R.id.tv_autobackup_status)
+    private val swAutoBackupEnabled: Switch = rootView.findViewById(R.id.sw_autobackup_enabled)
+    private val btnAutoBackupPick: TextView = rootView.findViewById(R.id.btn_autobackup_pick_folder)
+    private val btnAutoBackupNow: TextView = rootView.findViewById(R.id.btn_autobackup_now)
 
     private val cardHealthConnect: View = rootView.findViewById(R.id.card_health_connect)
     private val tvHcTitle: TextView = rootView.findViewById(R.id.tv_hc_title)
@@ -96,6 +107,7 @@ class SettingsTabController(
     private val tvNotifStatus: TextView = rootView.findViewById(R.id.tv_notif_status)
     private val tvExactAlarmStatus: TextView = rootView.findViewById(R.id.tv_exact_alarm_status)
     private val swBandTimerAlerts: Switch = rootView.findViewById(R.id.sw_band_timer_alerts)
+    private val swTimerSounds: Switch = rootView.findViewById(R.id.sw_timer_sounds)
     private val btnRequestNotifPerm: TextView = rootView.findViewById(R.id.btn_request_notif_perm)
     private val btnTestNotif: TextView = rootView.findViewById(R.id.btn_test_notif)
 
@@ -107,6 +119,7 @@ class SettingsTabController(
     private val cardReset: View = rootView.findViewById(R.id.card_reset)
     private val tvResetTitle: TextView = rootView.findViewById(R.id.tv_reset_title)
     private val tvResetDesc: TextView = rootView.findViewById(R.id.tv_reset_desc)
+    private val btnToggleDeload: TextView = rootView.findViewById(R.id.btn_toggle_deload)
     private val btnResetDefault: TextView = rootView.findViewById(R.id.btn_reset_default)
     private val btnClearPlan: TextView = rootView.findViewById(R.id.btn_clear_plan)
 
@@ -167,6 +180,41 @@ class SettingsTabController(
             etGeminiKey.setText("")
             Toast.makeText(context, "API-ключ видалено", Toast.LENGTH_SHORT).show()
             render()
+        }
+
+        swGeminiAutoDaily.setOnCheckedChangeListener { _, isChecked ->
+            if (bindingHealthSwitches) return@setOnCheckedChangeListener
+            GeminiConfig.setAutoDailySummaryEnabled(context, isChecked)
+        }
+
+        swAutoBackupEnabled.setOnCheckedChangeListener { _, isChecked ->
+            if (bindingHealthSwitches) return@setOnCheckedChangeListener
+            if (isChecked && !AutoBackupManager.hasFolder(context)) {
+                onRequestPickBackupFolder()
+            } else {
+                AutoBackupManager.setEnabled(context, isChecked)
+                render()
+            }
+        }
+
+        btnAutoBackupPick.setOnClickListener {
+            onRequestPickBackupFolder()
+        }
+
+        btnAutoBackupNow.setOnClickListener {
+            if (!AutoBackupManager.hasFolder(context)) {
+                onRequestPickBackupFolder()
+                return@setOnClickListener
+            }
+            val json = repository.exportJson(includeHistory = true)
+            btnAutoBackupNow.isEnabled = false
+            btnAutoBackupNow.text = "Збереження…"
+            AutoBackupManager.backupNow(context, json) { _, msg ->
+                btnAutoBackupNow.isEnabled = true
+                btnAutoBackupNow.text = "Зробити бекап зараз"
+                Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                render()
+            }
         }
 
         btnExportCopy.setOnClickListener {
@@ -270,6 +318,11 @@ class SettingsTabController(
             NotificationHelper.setBandTimerAlertsEnabled(context, isChecked)
         }
 
+        swTimerSounds.setOnCheckedChangeListener { _, isChecked ->
+            if (bindingHealthSwitches) return@setOnCheckedChangeListener
+            NotificationHelper.setTimerSoundsEnabled(context, isChecked)
+        }
+
         btnRequestNotifPerm.setOnClickListener {
             onRequestNotificationPermissions()
         }
@@ -289,6 +342,18 @@ class SettingsTabController(
             Toast.makeText(context, "Віджет оновлено", Toast.LENGTH_SHORT).show()
         }
 
+        btnToggleDeload.setOnClickListener {
+            val active = repository.loadData().isDeloadActiveOn()
+            val fb = if (active) {
+                repository.stopDeloadWeek()
+            } else {
+                repository.startDeloadWeek(days = 7, reductionPercent = 25)
+            }
+            fb.message?.let { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
+            onConfigUpdated()
+            render()
+        }
+
         btnResetDefault.setOnClickListener {
             showResetDialog()
         }
@@ -306,17 +371,18 @@ class SettingsTabController(
         tvSectionLabel.setTextColor(c.accent)
         tvTitle.setTextColor(c.textPrimary)
 
-        for (card in listOf(cardAppearance, cardGemini, cardJson, cardHealthConnect, cardNotifications, cardWidget, cardReset)) {
+        for (card in listOf(cardAppearance, cardGemini, cardJson, cardAutoBackup, cardHealthConnect, cardNotifications, cardWidget, cardReset)) {
             card.background = ThemeManager.cardBg(context, c)
         }
-        for (title in listOf(tvAppearanceTitle, tvGeminiTitle, tvJsonTitle, tvHcTitle, tvNotifTitle, tvWidgetTitle, tvResetTitle)) {
+        for (title in listOf(tvAppearanceTitle, tvGeminiTitle, tvJsonTitle, tvAutoBackupTitle, tvHcTitle, tvNotifTitle, tvWidgetTitle, tvResetTitle)) {
             title.setTextColor(c.textPrimary)
         }
-        for (desc in listOf(tvAppearanceModeLabel, tvAppearanceAccentLabel, tvGeminiGuide, tvJsonDesc, tvHcDesc, tvHcWeightLabel, tvExactAlarmStatus, tvWidgetDesc, tvResetDesc)) {
+        for (desc in listOf(tvAppearanceModeLabel, tvAppearanceAccentLabel, tvGeminiGuide, tvJsonDesc, tvAutoBackupDesc, tvHcDesc, tvHcWeightLabel, tvExactAlarmStatus, tvWidgetDesc, tvResetDesc)) {
             desc.setTextColor(c.textSecondary)
         }
         ThemeManager.tintCompoundButton(cbIncludeHistory, c)
         renderGeminiSection(c)
+        renderAutoBackupSection(c)
         renderHealthConnectSection(c)
 
         btnExportCopy.background = ThemeManager.pillPrimaryBg(context, c)
@@ -334,6 +400,15 @@ class SettingsTabController(
         btnRefreshWidget.background = ThemeManager.pillOutlineBg(context, c)
         btnRefreshWidget.setTextColor(c.textPrimary)
 
+        val deloadActive = repository.loadData().isDeloadActiveOn()
+        btnToggleDeload.text = if (deloadActive) {
+            "Завершити тиждень відновлення (Deload ✓)"
+        } else {
+            "Увімкнути тиждень відновлення Deload (−25% · 7 днів)"
+        }
+        btnToggleDeload.background = if (deloadActive) ThemeManager.pillEasyBg(context, c) else ThemeManager.pillOutlineBg(context, c)
+        btnToggleDeload.setTextColor(c.easyAccent)
+
         btnResetDefault.background = ThemeManager.pillOutlineBg(context, c)
         btnResetDefault.setTextColor(c.accent)
         btnClearPlan.background = ThemeManager.pillOutlineBg(context, c)
@@ -345,8 +420,10 @@ class SettingsTabController(
         val hasNotif = NotificationHelper.hasNotificationPermission(context)
         bindingHealthSwitches = true
         swBandTimerAlerts.isChecked = NotificationHelper.isBandTimerAlertsEnabled(context)
+        swTimerSounds.isChecked = NotificationHelper.isTimerSoundsEnabled(context)
         bindingHealthSwitches = false
         ThemeManager.tintSwitch(swBandTimerAlerts, c)
+        ThemeManager.tintSwitch(swTimerSounds, c)
         tvNotifStatus.text = if (hasNotif) {
             "Сповіщення: дозволено ✓"
         } else {
@@ -396,6 +473,45 @@ class SettingsTabController(
         } else {
             "Модель Gemini підбирається автоматично (актуальна безкоштовна Flash-версія)."
         }
+
+        bindingHealthSwitches = true
+        swGeminiAutoDaily.isChecked = GeminiConfig.isAutoDailySummaryEnabled(context)
+        bindingHealthSwitches = false
+        ThemeManager.tintSwitch(swGeminiAutoDaily, c)
+    }
+
+    private fun renderAutoBackupSection(c: ThemeColors) {
+        val hasFolder = AutoBackupManager.hasFolder(context)
+        val enabled = AutoBackupManager.isEnabled(context)
+        val folderLabel = AutoBackupManager.getFolderLabel(context)
+        val lastTime = AutoBackupManager.getLastBackupTime(context)
+        val lastErr = AutoBackupManager.getLastError(context)
+
+        bindingHealthSwitches = true
+        swAutoBackupEnabled.isChecked = hasFolder && enabled
+        bindingHealthSwitches = false
+        ThemeManager.tintSwitch(swAutoBackupEnabled, c)
+
+        tvAutoBackupStatus.text = when {
+            lastErr.isNotBlank() -> "⚠ $lastErr"
+            hasFolder && enabled && lastTime.isNotBlank() -> "Папка: $folderLabel · останній бекап: $lastTime ✓"
+            hasFolder && enabled -> "Папка: $folderLabel · автобекап активний ✓"
+            hasFolder -> "Папка: $folderLabel · автобекап вимкнено"
+            else -> "Папку не обрано"
+        }
+        tvAutoBackupStatus.setTextColor(
+            when {
+                lastErr.isNotBlank() -> c.missedAccent
+                hasFolder && enabled -> c.accent
+                else -> c.textSecondary
+            }
+        )
+
+        btnAutoBackupPick.text = if (hasFolder) "Змінити папку" else "Обрати папку"
+        btnAutoBackupPick.background = ThemeManager.pillDoneBg(context, c)
+        btnAutoBackupPick.setTextColor(c.accent)
+        btnAutoBackupNow.background = ThemeManager.pillOutlineBg(context, c)
+        btnAutoBackupNow.setTextColor(if (hasFolder) c.textPrimary else c.textMuted)
     }
 
     private fun renderHealthConnectSection(c: ThemeColors) {

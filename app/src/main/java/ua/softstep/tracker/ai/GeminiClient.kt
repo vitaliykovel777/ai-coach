@@ -29,13 +29,14 @@ sealed class GeminiModelsResult {
 }
 
 object GeminiClient {
-    private val executor = Executors.newSingleThreadExecutor()
+    private val executor = Executors.newCachedThreadPool()
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private data class HttpCallResult(
         val code: Int,
         val replyText: String?,
-        val errorMessage: String?
+        val errorMessage: String?,
+        val thinkingConfigUnsupported: Boolean = false
     )
 
     fun sendChat(
@@ -57,8 +58,9 @@ object GeminiClient {
                 context = appCtx,
                 apiKey = apiKey,
                 systemInstruction = systemPrompt,
-                messages = history.takeLast(16),
-                forceRefreshModels = false
+                messages = history.takeLast(10),
+                forceRefreshModels = false,
+                maxOutputTokens = 2400
             )
             mainHandler.post { callback(result) }
         }
@@ -78,8 +80,133 @@ object GeminiClient {
                 apiKey = key,
                 systemInstruction = "Ти помічник фітнес-додатку.",
                 messages = testMessages,
-                forceRefreshModels = true
+                forceRefreshModels = true,
+                maxOutputTokens = 32
             )
+            mainHandler.post { callback(result) }
+        }
+    }
+
+    fun analyzeToday(
+        context: Context,
+        repository: AppRepository,
+        date: LocalDate = LocalDate.now(),
+        callback: (GeminiResult) -> Unit
+    ) {
+        val appCtx = context.applicationContext
+        val apiKey = GeminiConfig.getApiKey(appCtx)
+        if (apiKey.isBlank()) {
+            mainHandler.post { callback(GeminiResult.Error("API-ключ Gemini не налаштовано.")) }
+            return
+        }
+        val dateKey = date.toString()
+        val systemPrompt = buildSystemInstruction(repository)
+        val summary = repository.getTodaySummary(date)
+        val todayLines = (summary.requiredItems + summary.optionalItems).joinToString("\n") { item ->
+            val e = item.entry
+            val wt = e.weightKg?.takeIf { it > 0.0 }?.let { " · ${ua.softstep.tracker.model.Exercise.formatWeightKg(it)} кг" } ?: ""
+            val tags = buildList {
+                if (e.isCalibration) add("замір макс.")
+                if (e.isDeload) add("deload")
+                if (e.isEasyDay) add("легкий")
+                if (e.effortRating != null) add("відчуття=${e.effortRating}")
+                if (e.userNote.isNotBlank()) add("нотатка: «${e.userNote}»")
+            }.joinToString(", ")
+            "- ${item.exercise.name}: ${e.completedSets}/${e.plannedSets} × ${e.effectiveTarget} ${item.exercise.type.unitShortUa}$wt" +
+                if (tags.isNotEmpty()) " [$tags]" else ""
+        }
+        val userPrompt = """
+Зроби короткий, спокійний підсумок мого сьогоднішнього тренування ($dateKey).
+Сьогоднішні вправи:
+${if (todayLines.isBlank()) "Сьогодні день відпочинку." else todayLines}
+
+Формат відповіді (БЕЗ JSON, максимум 4 короткі пункти з «•»):
+1. Коротка похвала / оцінка сьогоднішньої роботи.
+2. На що звернути увагу (особливо якщо були оцінки HARD, легкий день, deload або нотатки про самопочуття).
+3. Одна практична м’яка порада на наступне тренування (відновлення, перерва, техніка або навантаження).
+Пиши дуже лаконічно українською, без зайвої води.
+""".trimIndent()
+
+        executor.execute {
+            val result = executeAutoModel(
+                context = appCtx,
+                apiKey = apiKey,
+                systemInstruction = systemPrompt,
+                messages = listOf(ChatMessage("user", userPrompt)),
+                forceRefreshModels = false,
+                maxOutputTokens = 650
+            )
+            if (result is GeminiResult.Success) {
+                GeminiConfig.saveDailySummaryCache(appCtx, dateKey, result.replyText)
+            }
+            mainHandler.post { callback(result) }
+        }
+    }
+
+    fun analyzeSingleExercise(
+        context: Context,
+        repository: AppRepository,
+        exerciseId: String,
+        date: LocalDate = LocalDate.now(),
+        callback: (GeminiResult) -> Unit
+    ) {
+        val appCtx = context.applicationContext
+        val apiKey = GeminiConfig.getApiKey(appCtx)
+        if (apiKey.isBlank()) {
+            mainHandler.post { callback(GeminiResult.Error("API-ключ Gemini не налаштовано.")) }
+            return
+        }
+        val ex = repository.getExerciseById(exerciseId)
+        if (ex == null) {
+            mainHandler.post { callback(GeminiResult.Error("Вправу не знайдено.")) }
+            return
+        }
+        val dateKey = date.toString()
+        val systemPrompt = buildSystemInstruction(repository)
+        val history = repository.getExerciseHistory(exerciseId).takeLast(10)
+        val histText = if (history.isEmpty()) {
+            "Ще немає попередніх виконань."
+        } else {
+            history.joinToString("\n") { pt ->
+                val wt = pt.weightKg?.takeIf { it > 0.0 }?.let { " · ${ua.softstep.tracker.model.Exercise.formatWeightKg(it)} кг" } ?: ""
+                val extra = buildList {
+                    if (pt.isCalibration) add("замір")
+                    if (pt.isDeload) add("deload")
+                    if (pt.isEasyDay) add("легкий")
+                    if (pt.effortRating != null) add(pt.effortRating)
+                    if (pt.userNote.isNotBlank()) add("нотатка: «${pt.userNote}»")
+                }.joinToString(", ")
+                "- ${pt.date}: ${pt.completedSets}/${pt.plannedSets}×${pt.targetPerSet} (об’єм ${pt.totalVolume})$wt" +
+                    if (extra.isNotEmpty()) " [$extra]" else ""
+            }
+        }
+        val wtInfo = ex.formatWeightSuffix()
+        val pyrInfo = if (ex.pyramidEnabled) "піраміда -${ex.pyramidDropPercent}%" else "рівні підходи"
+        val userPrompt = """
+Дай точкову, коротку пораду саме для вправи «${ex.name}».
+Параметри: ${ex.formatNorm()}$wtInfo, $pyrInfo, перерва=${ex.restSeconds}с, крок=+${ex.progressionStep} після ${ex.successStreakToProgress} успішних.
+Останні виконання:
+$histText
+
+Формат (БЕЗ JSON, 3 короткі пункти з «•»):
+• Що видно по динаміці та відчуттях.
+• Чи варто підлаштувати перерву, піраміду, вагу або зробити легкий день.
+• Одна конкретна порада на наступне тренування цієї вправи.
+Пиши дуже коротко і по суті українською.
+""".trimIndent()
+
+        executor.execute {
+            val result = executeAutoModel(
+                context = appCtx,
+                apiKey = apiKey,
+                systemInstruction = systemPrompt,
+                messages = listOf(ChatMessage("user", userPrompt)),
+                forceRefreshModels = false,
+                maxOutputTokens = 650
+            )
+            if (result is GeminiResult.Success) {
+                GeminiConfig.saveExerciseAdviceCache(appCtx, dateKey, exerciseId, result.replyText)
+            }
             mainHandler.post { callback(result) }
         }
     }
@@ -102,8 +229,14 @@ object GeminiClient {
         apiKey: String,
         systemInstruction: String,
         messages: List<ChatMessage>,
-        forceRefreshModels: Boolean
+        forceRefreshModels: Boolean,
+        maxOutputTokens: Int = 2400
     ): GeminiResult {
+        val totalStart = System.currentTimeMillis()
+        GeminiConfig.appendAiLog(
+            context,
+            "START req: msgs=${messages.size}, sysLen=${systemInstruction.length}, maxTok=$maxOutputTokens, forceRefresh=$forceRefreshModels"
+        )
         val candidates = LinkedHashSet<String>()
         val resolved = GeminiConfig.getResolvedAutoModelId(context)
         if (resolved.isNotBlank() && !forceRefreshModels) {
@@ -112,14 +245,21 @@ object GeminiClient {
 
         var refreshedLive = false
         if (forceRefreshModels || candidates.isEmpty()) {
+            val mStart = System.currentTimeMillis()
             val live = fetchAvailableModelsSync(apiKey)
+            val mElapsed = System.currentTimeMillis() - mStart
             refreshedLive = true
             when (live) {
                 is GeminiModelsResult.Success -> {
                     GeminiConfig.saveCachedModels(context, live.models)
-                    for (m in live.models.take(6)) candidates.add(m.id)
+                    GeminiConfig.appendAiLog(
+                        context,
+                        "GET /models OK (${mElapsed}ms): count=${live.models.size}, top=${live.models.take(6).joinToString { it.id }}"
+                    )
+                    for (m in live.models.take(5)) candidates.add(m.id)
                 }
                 is GeminiModelsResult.Error -> {
+                    GeminiConfig.appendAiLog(context, "GET /models ERR (${mElapsed}ms): ${live.message}")
                     if (live.message.contains("Невірний API-ключ") || live.message.contains("403") || live.message.contains("інтернету")) {
                         return GeminiResult.Error(live.message)
                     }
@@ -127,50 +267,114 @@ object GeminiClient {
                 }
             }
         } else {
-            for (m in GeminiConfig.getCachedModels(context).take(5)) {
+            for (m in GeminiConfig.getCachedModels(context).take(4)) {
                 candidates.add(m.id)
             }
             for (m in GeminiConfig.FALLBACK_MODELS) {
                 candidates.add(m.id)
             }
+            GeminiConfig.appendAiLog(context, "Using cached candidates: ${candidates.take(4).joinToString()}")
         }
 
         val tried = HashSet<String>()
         var lastError: String? = null
 
-        for (modelId in candidates.toList().take(5)) {
+        for (modelId in candidates.toList().take(4)) {
             if (!tried.add(modelId)) continue
-            val res = executeGenerateContent(apiKey, modelId, systemInstruction, messages)
+            val res = executeGenerateContentFast(context, apiKey, modelId, systemInstruction, messages, maxOutputTokens)
             if (res.replyText != null) {
                 GeminiConfig.setResolvedAutoModelId(context, modelId)
+                GeminiConfig.appendAiLog(
+                    context,
+                    "DONE OK model=$modelId total=${System.currentTimeMillis() - totalStart}ms replyLen=${res.replyText.length}"
+                )
                 return GeminiResult.Success(res.replyText, modelId)
             }
             lastError = res.errorMessage
-            // Stop immediately on auth / network errors
-            if (res.code == 401 || res.code == 403 || res.code == -1) {
+            // Stop immediately only on auth or no-internet errors (on timeout/429/404, try next model!)
+            if (res.code == 401 || res.code == 403 || res.code == CODE_NO_INTERNET) {
+                GeminiConfig.appendAiLog(
+                    context,
+                    "ABORT code=${res.code} total=${System.currentTimeMillis() - totalStart}ms err=$lastError"
+                )
                 return GeminiResult.Error(lastError ?: "Помилка підключення.")
             }
         }
 
         // If cached models all failed (e.g., Google rotated or retired models), refresh live list and retry
         if (!refreshedLive) {
+            val mStart = System.currentTimeMillis()
             val live = fetchAvailableModelsSync(apiKey)
+            val mElapsed = System.currentTimeMillis() - mStart
             if (live is GeminiModelsResult.Success && live.models.isNotEmpty()) {
                 GeminiConfig.saveCachedModels(context, live.models)
-                val freshCandidates = live.models.map { it.id }.filter { !tried.contains(it) }.take(4)
+                GeminiConfig.appendAiLog(
+                    context,
+                    "REFRESH /models OK (${mElapsed}ms): top=${live.models.take(6).joinToString { it.id }}"
+                )
+                val freshCandidates = live.models.map { it.id }.filter { !tried.contains(it) }.take(3)
                 for (modelId in freshCandidates) {
-                    val res = executeGenerateContent(apiKey, modelId, systemInstruction, messages)
+                    val res = executeGenerateContentFast(context, apiKey, modelId, systemInstruction, messages, maxOutputTokens)
                     if (res.replyText != null) {
                         GeminiConfig.setResolvedAutoModelId(context, modelId)
+                        GeminiConfig.appendAiLog(
+                            context,
+                            "DONE OK (refreshed) model=$modelId total=${System.currentTimeMillis() - totalStart}ms"
+                        )
                         return GeminiResult.Success(res.replyText, modelId)
                     }
                     lastError = res.errorMessage
-                    if (res.code == 401 || res.code == 403 || res.code == -1) break
+                    if (res.code == 401 || res.code == 403 || res.code == CODE_NO_INTERNET) break
                 }
+            } else if (live is GeminiModelsResult.Error) {
+                GeminiConfig.appendAiLog(context, "REFRESH /models ERR (${mElapsed}ms): ${live.message}")
             }
         }
 
+        GeminiConfig.appendAiLog(
+            context,
+            "FAILED all candidates total=${System.currentTimeMillis() - totalStart}ms lastErr=$lastError"
+        )
         return GeminiResult.Error(lastError ?: "Не вдалося отримати відповідь від Gemini. Спробуйте за хвилину.")
+    }
+
+    private fun executeGenerateContentFast(
+        context: Context,
+        apiKey: String,
+        modelId: String,
+        systemInstruction: String,
+        messages: List<ChatMessage>,
+        maxOutputTokens: Int
+    ): HttpCallResult {
+        val tryDisableThinking = shouldDisableThinking(modelId)
+        val first = executeGenerateContent(
+            context = context,
+            apiKey = apiKey,
+            modelId = modelId,
+            systemInstruction = systemInstruction,
+            messages = messages,
+            maxOutputTokens = maxOutputTokens,
+            disableThinking = tryDisableThinking
+        )
+        if (tryDisableThinking && first.thinkingConfigUnsupported) {
+            GeminiConfig.appendAiLog(context, "Retrying $modelId without thinkingConfig")
+            return executeGenerateContent(
+                context = context,
+                apiKey = apiKey,
+                modelId = modelId,
+                systemInstruction = systemInstruction,
+                messages = messages,
+                maxOutputTokens = maxOutputTokens,
+                disableThinking = false
+            )
+        }
+        return first
+    }
+
+    private fun shouldDisableThinking(modelId: String): Boolean {
+        val lower = modelId.lowercase()
+        // Only send thinkingBudget=0 to 2.5-flash models (3.x and latest aliases may differ)
+        return lower.contains("2.5-flash")
     }
 
     private fun fetchAvailableModelsSync(apiKey: String): GeminiModelsResult {
@@ -250,47 +454,51 @@ object GeminiClient {
     }
 
     /**
-     * Ranks models for free-tier Gemini API users:
-     * stable Flash & Flash-Lite first (highest free-tier RPM/RPD), Pro & preview/experimental last.
+     * Ranks models for speed + free-tier Gemini API reliability:
+     * Flash-Lite first (lowest latency & highest free quota), then Flash, Pro & preview/exp last.
      */
     private fun rankFreeTierModel(id: String): Int {
         val lower = id.lowercase()
         var score = 0
 
-        // Stable latest aliases are always safe and auto-updated by Google
-        if (lower == "gemini-flash-latest") score += 980
-        if (lower == "gemini-flash-lite-latest") score += 940
+        // Stable latest aliases: prefer flash-lite-latest first for instant response
+        if (lower == "gemini-flash-lite-latest") score += 1080
+        if (lower == "gemini-flash-latest") score += 960
 
         // Version score (e.g. 2.5, 3.0, 3.5...)
         val verMatch = Regex("gemini-(\\d+)(?:\\.(\\d+))?").find(lower)
         if (verMatch != null) {
             val major = verMatch.groupValues[1].toIntOrNull() ?: 1
             val minor = verMatch.groupValues[2].toIntOrNull() ?: 0
-            score += major * 200 + minor * 25
+            score += major * 200 + minor * 20
         }
 
-        // Strongly prefer flash & flash-lite over pro for free-tier reliability
+        // Strongly prefer flash-lite > flash > pro for fast mobile responses & free-tier limits
         when {
-            lower.contains("flash-lite") -> score += 240
-            lower.contains("flash") -> score += 260
-            lower.contains("pro") -> score -= 200
+            lower.contains("flash-lite") -> score += 320
+            lower.contains("flash") -> score += 240
+            lower.contains("pro") -> score -= 220
         }
 
         // Penalize unstable / dated / experimental snapshots
         if (lower.contains("-exp") || lower.contains("experimental")) score -= 180
         if (lower.contains("-preview")) score -= 120
         if (Regex("-\\d{3,4}$").containsMatchIn(lower)) score -= 60
-        if (lower.contains("thinking")) score -= 40
+        if (lower.contains("thinking")) score -= 80
 
         return score
     }
 
     private fun executeGenerateContent(
+        context: Context,
         apiKey: String,
         modelId: String,
         systemInstruction: String,
-        messages: List<ChatMessage>
+        messages: List<ChatMessage>,
+        maxOutputTokens: Int,
+        disableThinking: Boolean
     ): HttpCallResult {
+        val t0 = System.currentTimeMillis()
         var conn: HttpURLConnection? = null
         return try {
             val encodedKey = URLEncoder.encode(apiKey, "UTF-8")
@@ -298,8 +506,8 @@ object GeminiClient {
             val endpoint = "https://generativelanguage.googleapis.com/v1beta/models/$encodedModel:generateContent?key=$encodedKey"
             conn = (URL(endpoint).openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
-                connectTimeout = 20_000
-                readTimeout = 45_000
+                connectTimeout = 8_000
+                readTimeout = if (maxOutputTokens <= 100) 10_000 else 18_000
                 doOutput = true
                 setRequestProperty("Content-Type", "application/json; charset=UTF-8")
             }
@@ -317,8 +525,11 @@ object GeminiClient {
                 }
                 put("contents", contents)
                 put("generationConfig", JSONObject().apply {
-                    put("temperature", 0.6)
-                    put("maxOutputTokens", 4096)
+                    put("temperature", 0.5)
+                    put("maxOutputTokens", maxOutputTokens)
+                    if (disableThinking) {
+                        put("thinkingConfig", JSONObject().put("thinkingBudget", 0))
+                    }
                 })
             }
 
@@ -334,16 +545,33 @@ object GeminiClient {
             } else {
                 ""
             }
+            val elapsed = System.currentTimeMillis() - t0
 
             if (code !in 200..299) {
+                val thinkingErr = code == 400 && responseText.contains("thinking", ignoreCase = true)
+                val shortErr = responseText.replace("\n", " ").take(180)
+                GeminiConfig.appendAiLog(
+                    context,
+                    "POST $modelId (noThink=$disableThinking) -> HTTP $code (${elapsed}ms) err=$shortErr"
+                )
                 return HttpCallResult(
                     code = code,
                     replyText = null,
-                    errorMessage = parseGoogleError(responseText, code)
+                    errorMessage = parseGoogleError(responseText, code),
+                    thinkingConfigUnsupported = thinkingErr
                 )
             }
 
             val json = JSONObject(responseText)
+            val usage = json.optJSONObject("usageMetadata")
+            val pTok = usage?.optInt("promptTokenCount", -1) ?: -1
+            val cTok = usage?.optInt("candidatesTokenCount", -1) ?: -1
+            val tTok = usage?.optInt("thoughtsTokenCount", 0) ?: 0
+            GeminiConfig.appendAiLog(
+                context,
+                "POST $modelId (noThink=$disableThinking) -> HTTP $code (${elapsed}ms) tok[in=$pTok, out=$cTok, think=$tTok]"
+            )
+
             val candidates = json.optJSONArray("candidates")
             if (candidates == null || candidates.length() == 0) {
                 return HttpCallResult(code, null, "Gemini не повернув відповіді. Спробуйте переформулювати запит.")
@@ -366,15 +594,22 @@ object GeminiClient {
                 HttpCallResult(code, reply, null)
             }
         } catch (_: java.net.UnknownHostException) {
-            HttpCallResult(-1, null, "Немає підключення до інтернету.")
+            GeminiConfig.appendAiLog(context, "POST $modelId -> UnknownHost (${System.currentTimeMillis() - t0}ms)")
+            HttpCallResult(CODE_NO_INTERNET, null, "Немає підключення до інтернету.")
         } catch (_: java.net.SocketTimeoutException) {
-            HttpCallResult(-1, null, "Перевищено час очікування відповіді. Спробуйте ще раз.")
+            GeminiConfig.appendAiLog(context, "POST $modelId -> TIMEOUT (${System.currentTimeMillis() - t0}ms) — trying next")
+            HttpCallResult(CODE_TIMEOUT, null, "Перевищено час очікування відповіді. Спробуйте ще раз.")
         } catch (e: Exception) {
-            HttpCallResult(-1, null, "Помилка запиту: ${e.message ?: "невідома помилка"}")
+            GeminiConfig.appendAiLog(context, "POST $modelId -> EX ${e.javaClass.simpleName}: ${e.message} (${System.currentTimeMillis() - t0}ms)")
+            HttpCallResult(CODE_OTHER_ERR, null, "Помилка запиту: ${e.message ?: "невідома помилка"}")
         } finally {
             conn?.disconnect()
         }
     }
+
+    private const val CODE_NO_INTERNET = -2
+    private const val CODE_TIMEOUT = -3
+    private const val CODE_OTHER_ERR = -4
 
     private fun parseGoogleError(responseText: String, httpCode: Int): String {
         return try {
@@ -406,9 +641,19 @@ object GeminiClient {
                 val daysStr = DayNamesUa.formatDaysCompact(ex.days, ex.optionalDays)
                 val cal = if (ex.needsCalibration) " [очікує замір макс.]" else ""
                 val pyr = if (ex.pyramidEnabled) " [піраміда -${ex.pyramidDropPercent}%]" else ""
-                "- ${ex.name} (${ex.type.code}): ${ex.formatNorm()}, макс=${ex.comfortableMax}, відп=${ex.restSeconds}с, дні=$daysStr, час=${ex.reminderTime}$pyr$cal"
+                val wt = ex.formatWeightSuffix()
+                "- ${ex.name} (${ex.type.code}): ${ex.formatNorm()}$wt, макс=${ex.comfortableMax}, відп=${ex.restSeconds}с, дні=$daysStr, час=${ex.reminderTime}$pyr$cal"
             }
         }
+        val deloadInfo = buildList {
+            if (data.isDeloadActiveOn(today)) {
+                add("АКТИВНИЙ ТИЖДЕНЬ ВІДНОВЛЕННЯ (Deload -${data.deloadPercent}% до ${data.deloadUntilDate}).")
+            }
+            if (data.isPausedOn(today)) {
+                val r = if (data.pauseReason.isNotBlank()) ", причина: ${data.pauseReason}" else ""
+                add("АКТИВНА ПАУЗА до ${data.pauseUntilDate}$r.")
+            }
+        }.joinToString(" ")
 
         val recentHistory = data.history.entries
             .filter {
@@ -421,27 +666,35 @@ object GeminiClient {
             .sortedBy { it.key }
             .joinToString("\n") { (dateKey, rec) ->
                 val items = rec.entries.values
-                    .filter { it.completedSets > 0 }
+                    .filter { it.completedSets > 0 || it.userNote.isNotBlank() }
                     .joinToString(", ") { e ->
+                        val wt = e.weightKg?.takeIf { it > 0.0 }?.let { " ${ua.softstep.tracker.model.Exercise.formatWeightKg(it)}кг" } ?: ""
                         val tag = buildList {
                             if (e.isCalibration) add("замір")
+                            if (e.isDeload) add("deload")
                             if (e.isEasyDay) add("легкий")
                             if (e.effortRating != null) add(e.effortRating)
+                            if (e.userNote.isNotBlank()) add("нотатка:«${e.userNote}»")
                         }.joinToString("/")
                         val extra = if (tag.isNotEmpty()) " [$tag]" else ""
-                        "${e.exerciseName} ${e.completedSets}/${e.plannedSets}×${e.effectiveTarget}$extra"
+                        "${e.exerciseName} ${e.completedSets}/${e.plannedSets}×${e.effectiveTarget}$wt$extra"
                     }
-                if (items.isNotEmpty()) "$dateKey: $items" else ""
+                val skipPart = if (rec.isSkippedDay) {
+                    val r = rec.skipReason.ifBlank { "без причини" }
+                    "ПАУЗА ($r)"
+                } else ""
+                val combined = listOf(skipPart, items).filter { it.isNotBlank() }.joinToString("; ")
+                if (combined.isNotEmpty()) "$dateKey: $combined" else ""
             }
             .lines()
             .filter { it.isNotBlank() }
             .joinToString("\n")
 
         return """
-Ти — вбудований персональний тренер у Android-додатку «М’який Крок» (SoftStep Tracker).
+Ти — вбудований персональний тренер у Android-додатку «AI Тренер» (AI Coach).
 Відповідай українською, спокійно, лаконічно і по суті. Філософія: м’яка контрольована прогресія без перенавантаження й травм.
 
-Сьогодні: ${DayNamesUa.formatDateFull(today)} ($today).
+Сьогодні: ${DayNamesUa.formatDateFull(today)} ($today). $deloadInfo
 
 ПОТОЧНИЙ ПЛАН КОРИСТУВАЧА:
 $planSummary
@@ -464,6 +717,7 @@ ${if (recentHistory.isBlank()) "Ще немає записів за останн
      * "needsCalibration": true (для нових вправ, де варто заміряти максимум при першому виконанні) або false
      * "pyramidEnabled": true|false (спадні підходи), "pyramidDropPercent": 5..40 (рек. 15)
      * "restSeconds": 0..600 (відпочинок між підходами, рек. 90..120)
+     * "weightKg": null або число > 0 (опціональна додаткова вага в кг)
 4. Коли користувач просто питає пораду або аналіз прогресу — відповідай текстом БЕЗ JSON, поки він не попросить змінити план.
 """.trimIndent()
     }

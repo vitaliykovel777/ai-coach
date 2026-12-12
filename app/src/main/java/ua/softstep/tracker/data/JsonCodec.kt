@@ -12,7 +12,12 @@ sealed class JsonImportResult {
     data class Success(
         val exercises: List<Exercise>,
         val history: Map<String, DayRecord>?,
-        val warning: String? = null
+        val warning: String? = null,
+        val deloadUntilDate: String? = null,
+        val deloadPercent: Int = 25,
+        val pauseStartDate: String? = null,
+        val pauseUntilDate: String? = null,
+        val pauseReason: String = ""
     ) : JsonImportResult()
 
     data class Error(val message: String) : JsonImportResult()
@@ -26,6 +31,15 @@ object JsonCodec {
         val root = JSONObject()
         root.put("schemaVersion", data.schemaVersion)
         root.put("exportedAt", LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME))
+        if (!data.deloadUntilDate.isNullOrBlank()) {
+            root.put("deloadUntilDate", data.deloadUntilDate)
+            root.put("deloadPercent", data.deloadPercent)
+        }
+        if (!data.pauseUntilDate.isNullOrBlank()) {
+            if (!data.pauseStartDate.isNullOrBlank()) root.put("pauseStartDate", data.pauseStartDate)
+            root.put("pauseUntilDate", data.pauseUntilDate)
+            if (data.pauseReason.isNotBlank()) root.put("pauseReason", data.pauseReason)
+        }
 
         val exArray = JSONArray()
         for (ex in data.exercises) {
@@ -56,7 +70,12 @@ object JsonCodec {
             is JsonImportResult.Success -> AppData(
                 schemaVersion = version,
                 exercises = result.exercises,
-                history = result.history ?: emptyMap()
+                history = result.history ?: emptyMap(),
+                deloadUntilDate = result.deloadUntilDate,
+                deloadPercent = result.deloadPercent,
+                pauseStartDate = result.pauseStartDate,
+                pauseUntilDate = result.pauseUntilDate,
+                pauseReason = result.pauseReason
             )
             is JsonImportResult.Error -> null
         }
@@ -201,6 +220,12 @@ object JsonCodec {
             val pyramidEnabled = item.optBoolean("pyramidEnabled", false)
             val pyramidDropPercent = item.optInt("pyramidDropPercent", 15).coerceIn(5, 40)
             val restSeconds = item.optInt("restSeconds", 90).coerceIn(0, 600)
+            val weightKg = if (item.has("weightKg") && !item.isNull("weightKg")) {
+                val w = item.optDouble("weightKg", -1.0)
+                if (w > 0.0 && w <= 500.0) w else null
+            } else {
+                null
+            }
 
             parsedExercises.add(
                 Exercise(
@@ -225,7 +250,8 @@ object JsonCodec {
                     needsCalibration = needsCalibration,
                     pyramidEnabled = pyramidEnabled,
                     pyramidDropPercent = pyramidDropPercent,
-                    restSeconds = restSeconds
+                    restSeconds = restSeconds,
+                    weightKg = weightKg
                 )
             )
         }
@@ -248,7 +274,31 @@ object JsonCodec {
             null
         }
 
-        return JsonImportResult.Success(parsedExercises, parsedHistory)
+        val deloadUntil = if (root.has("deloadUntilDate") && !root.isNull("deloadUntilDate")) {
+            val d = root.optString("deloadUntilDate", "").trim()
+            if (DATE_REGEX.matches(d)) d else null
+        } else null
+        val deloadPercent = root.optInt("deloadPercent", 25).coerceIn(10, 50)
+
+        val pauseStart = if (root.has("pauseStartDate") && !root.isNull("pauseStartDate")) {
+            val d = root.optString("pauseStartDate", "").trim()
+            if (DATE_REGEX.matches(d)) d else null
+        } else null
+        val pauseUntil = if (root.has("pauseUntilDate") && !root.isNull("pauseUntilDate")) {
+            val d = root.optString("pauseUntilDate", "").trim()
+            if (DATE_REGEX.matches(d)) d else null
+        } else null
+        val pauseReason = root.optString("pauseReason", "").trim()
+
+        return JsonImportResult.Success(
+            exercises = parsedExercises,
+            history = parsedHistory,
+            deloadUntilDate = deloadUntil,
+            deloadPercent = deloadPercent,
+            pauseStartDate = pauseStart,
+            pauseUntilDate = pauseUntil,
+            pauseReason = pauseReason
+        )
     }
 
     private fun exerciseToJson(ex: Exercise): JSONObject {
@@ -279,12 +329,23 @@ object JsonCodec {
         obj.put("pyramidEnabled", ex.pyramidEnabled)
         obj.put("pyramidDropPercent", ex.pyramidDropPercent)
         obj.put("restSeconds", ex.restSeconds)
+        if (ex.weightKg != null && ex.weightKg > 0.0) {
+            obj.put("weightKg", ex.weightKg)
+        }
         return obj
     }
 
     private fun dayRecordToJson(record: DayRecord): JSONObject {
         val obj = JSONObject()
         obj.put("globalEasyDay", record.globalEasyDay)
+        if (record.isSkippedDay) obj.put("isSkippedDay", true)
+        if (record.skipReason.isNotBlank()) obj.put("skipReason", record.skipReason)
+        if (record.postponedIds.isNotEmpty()) {
+            obj.put("postponedIds", JSONArray(record.postponedIds.sorted()))
+        }
+        if (record.rescheduledIds.isNotEmpty()) {
+            obj.put("rescheduledIds", JSONArray(record.rescheduledIds.sorted()))
+        }
         val arr = JSONArray()
         for (entry in record.entries.values) {
             val eObj = JSONObject()
@@ -302,6 +363,9 @@ object JsonCodec {
             eObj.put("pyramidEnabled", entry.pyramidEnabled)
             eObj.put("pyramidDropPercent", entry.pyramidDropPercent)
             if (entry.effortRating != null) eObj.put("effortRating", entry.effortRating)
+            if (entry.weightKg != null && entry.weightKg > 0.0) eObj.put("weightKg", entry.weightKg)
+            if (entry.userNote.isNotBlank()) eObj.put("userNote", entry.userNote)
+            if (entry.isDeload) eObj.put("isDeload", true)
             eObj.put("progressionApplied", entry.progressionApplied)
             if (entry.preCompletionTarget != null) eObj.put("preCompletionTarget", entry.preCompletionTarget)
             if (entry.preCompletionStreak != null) eObj.put("preCompletionStreak", entry.preCompletionStreak)
@@ -315,6 +379,10 @@ object JsonCodec {
 
     private fun parseDayRecord(dateKey: String, obj: JSONObject): DayRecord {
         val globalEasy = obj.optBoolean("globalEasyDay", false)
+        val isSkippedDay = obj.optBoolean("isSkippedDay", false)
+        val skipReason = obj.optString("skipReason", "").trim()
+        val postponedIds = parseStringSet(obj.optJSONArray("postponedIds"))
+        val rescheduledIds = parseStringSet(obj.optJSONArray("rescheduledIds"))
         val entriesMap = linkedMapOf<String, DailyExerciseEntry>()
         val arr = obj.optJSONArray("entries")
         if (arr != null) {
@@ -327,6 +395,10 @@ object JsonCodec {
                 val completedSets = e.optInt("completedSets", 0).coerceIn(0, plannedSets)
                 val normalTarget = e.optInt("normalTarget", 1).coerceAtLeast(1)
                 val effectiveTarget = e.optInt("effectiveTarget", normalTarget).coerceAtLeast(1)
+                val entryWeight = if (e.has("weightKg") && !e.isNull("weightKg")) {
+                    val w = e.optDouble("weightKg", -1.0)
+                    if (w > 0.0 && w <= 500.0) w else null
+                } else null
                 entriesMap[exId] = DailyExerciseEntry(
                     exerciseId = exId,
                     exerciseName = e.optString("exerciseName", exId),
@@ -342,6 +414,9 @@ object JsonCodec {
                     pyramidEnabled = e.optBoolean("pyramidEnabled", false),
                     pyramidDropPercent = e.optInt("pyramidDropPercent", 15).coerceIn(5, 40),
                     effortRating = if (e.has("effortRating") && !e.isNull("effortRating")) e.optString("effortRating") else null,
+                    weightKg = entryWeight,
+                    userNote = e.optString("userNote", "").trim(),
+                    isDeload = e.optBoolean("isDeload", false),
                     progressionApplied = e.optBoolean("progressionApplied", false),
                     preCompletionTarget = if (e.has("preCompletionTarget") && !e.isNull("preCompletionTarget")) e.optInt("preCompletionTarget") else null,
                     preCompletionStreak = if (e.has("preCompletionStreak") && !e.isNull("preCompletionStreak")) e.optInt("preCompletionStreak") else null,
@@ -350,7 +425,25 @@ object JsonCodec {
                 )
             }
         }
-        return DayRecord(date = dateKey, globalEasyDay = globalEasy, entries = entriesMap)
+        return DayRecord(
+            date = dateKey,
+            globalEasyDay = globalEasy,
+            entries = entriesMap,
+            postponedIds = postponedIds,
+            rescheduledIds = rescheduledIds,
+            isSkippedDay = isSkippedDay,
+            skipReason = skipReason
+        )
+    }
+
+    private fun parseStringSet(arr: JSONArray?): Set<String> {
+        if (arr == null) return emptySet()
+        val set = linkedSetOf<String>()
+        for (i in 0 until arr.length()) {
+            val s = arr.optString(i, "").trim()
+            if (s.isNotEmpty()) set.add(s)
+        }
+        return set
     }
 
     private fun parseDaySet(arr: JSONArray?, allowEmpty: Boolean): Pair<Set<Int>, String?> {

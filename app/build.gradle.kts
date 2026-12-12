@@ -11,8 +11,8 @@ android {
         applicationId = "ua.softstep.tracker"
         minSdk = 26
         targetSdk = 35
-        versionCode = 16
-        versionName = "1.8.2"
+        versionCode = 23
+        versionName = "1.9.6"
     }
 
     buildTypes {

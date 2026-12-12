@@ -169,13 +169,15 @@ class CalendarTabController(
 
         tvDetailDate.text = DayNamesUa.formatDateFull(selectedDate)
 
+        val pauseReason = repository.getDayPauseReason(selectedDate)
         val radius = UiHelpers.dp(context, 10).toFloat()
-        val (badgeText, badgeBg, badgeTextColor) = when (status) {
-            CalendarDayStatus.COMPLETED_ALL -> Triple("Усе виконано", c.accentSoft, c.accent)
-            CalendarDayStatus.PARTIAL_OR_EASY -> Triple("Частково / Легкий", c.easySoft, c.easyAccent)
-            CalendarDayStatus.MISSED -> Triple("Пропущено", c.missedSoft, c.missedAccent)
-            CalendarDayStatus.REST -> Triple("Відпочинок", c.restBg, c.restText)
-            CalendarDayStatus.FUTURE_PLANNED ->
+        val (badgeText, badgeBg, badgeTextColor) = when {
+            pauseReason != null && status == CalendarDayStatus.REST -> Triple("Пауза", c.easySoft, c.easyAccent)
+            status == CalendarDayStatus.COMPLETED_ALL -> Triple("Усе виконано", c.accentSoft, c.accent)
+            status == CalendarDayStatus.PARTIAL_OR_EASY -> Triple("Частково / Легкий", c.easySoft, c.easyAccent)
+            status == CalendarDayStatus.MISSED -> Triple("Пропущено", c.missedSoft, c.missedAccent)
+            status == CalendarDayStatus.REST -> Triple("Відпочинок", c.restBg, c.restText)
+            else ->
                 Triple(
                     if (selectedDate == today) "У процесі" else "Заплановано",
                     c.surfaceSubtle,
@@ -188,13 +190,25 @@ class CalendarTabController(
 
         detailList.removeAllViews()
 
-        if (items.isEmpty()) {
+        if (pauseReason != null) {
             detailList.addView(TextView(context).apply {
-                text = "На цей день вправи не заплановані (день відпочинку)."
+                text = "⏸ Пауза: $pauseReason (без штрафів і без пропуску)"
                 textSize = 13f
-                setTextColor(c.textSecondary)
-                setPadding(0, UiHelpers.dp(context, 4), 0, UiHelpers.dp(context, 4))
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(c.easyAccent)
+                setPadding(0, UiHelpers.dp(context, 4), 0, UiHelpers.dp(context, 8))
             })
+        }
+
+        if (items.isEmpty()) {
+            if (pauseReason == null) {
+                detailList.addView(TextView(context).apply {
+                    text = "На цей день вправи не заплановані (день відпочинку)."
+                    textSize = 13f
+                    setTextColor(c.textSecondary)
+                    setPadding(0, UiHelpers.dp(context, 4), 0, UiHelpers.dp(context, 4))
+                })
+            }
             return
         }
 
@@ -223,16 +237,33 @@ class CalendarTabController(
             setTextColor(c.textPrimary)
         })
 
+        val wtSuffix = item.weightKg?.takeIf { it > 0.0 }?.let {
+            " · ${ua.softstep.tracker.model.Exercise.formatWeightKg(it)} кг"
+        } ?: ""
+        val effortSuffix = when (item.effortRating) {
+            "EASY" -> " · Легко"
+            "COMFORTABLE" -> " · Комфортно"
+            "HARD" -> " · Важко"
+            else -> ""
+        }
         val normSub = if (item.isCalibration) {
-            "Замір максимуму · ${item.targetValue} ${item.type.unitShortUa}"
+            "Замір максимуму · ${item.targetValue} ${item.type.unitShortUa}$wtSuffix"
         } else {
-            "${item.completedSets}/${item.plannedSets} підх. · ${item.targetValue} ${item.type.unitShortUa}"
+            "${item.completedSets}/${item.plannedSets} підх. · ${item.targetValue} ${item.type.unitShortUa}$wtSuffix$effortSuffix"
         }
         left.addView(TextView(context).apply {
             text = normSub
             textSize = 12f
             setTextColor(c.textSecondary)
         })
+        if (item.userNote.isNotBlank()) {
+            left.addView(TextView(context).apply {
+                text = "📝 ${item.userNote}"
+                textSize = 11.5f
+                setTextColor(c.textMuted)
+                setPadding(0, UiHelpers.dp(context, 2), 0, 0)
+            })
+        }
         row.addView(left)
 
         val isCompleted = item.completedSets >= item.plannedSets && item.plannedSets > 0
@@ -240,9 +271,11 @@ class CalendarTabController(
 
         val (statusLabel, statusColor) = when {
             item.isCalibration && isCompleted -> "Замір макс." to c.accent
+            isCompleted && item.isDeload -> "Deload" to c.easyAccent
             isCompleted && item.isEasyDay -> "Легкий день" to c.easyAccent
             isCompleted -> "Виконано" to c.accent
             isPartial -> "Частково" to c.easyAccent
+            item.isDeload -> "Deload" to c.easyAccent
             item.isEasyDay -> "Легкий день" to c.easyAccent
             item.isFuture -> "Заплановано" to c.textMuted
             item.isOptional -> "Опціонально" to c.optionalText

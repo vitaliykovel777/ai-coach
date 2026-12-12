@@ -31,7 +31,11 @@ private class TodayWidgetFactory(private val context: Context) : RemoteViewsServ
         val repo = AppRepository.getInstance(context)
         repo.reloadFromDisk()
         val summary = repo.getTodaySummary(LocalDate.now())
-        items = summary.requiredItems + summary.optionalItems
+        items = if (summary.isPausedToday || summary.isSkippedToday) {
+            emptyList()
+        } else {
+            summary.requiredItems + summary.optionalItems
+        }
     }
 
     override fun onDestroy() {
@@ -50,17 +54,24 @@ private class TodayWidgetFactory(private val context: Context) : RemoteViewsServ
 
         val statusSymbol = when {
             isDone -> "✓"
-            entry.isEasyDay -> "◐"
+            entry.isEasyDay || entry.isDeload -> "◐"
             entry.isPartial -> "◔"
             item.isOptional -> "◇"
             else -> "○"
         }
 
         val nameDisplay = if (item.isOptional) "${item.exercise.name} (опц.)" else item.exercise.name
+        val effWeight = entry.weightKg ?: item.exercise.weightKg
         val normDisplay = when {
             item.exercise.needsCalibration && !isDone -> "Замір макс."
             entry.isCalibration && isDone -> "Макс: ${entry.effectiveTarget} ${item.exercise.type.unitShortUa}"
-            else -> item.exercise.formatNorm(entry.effectiveTarget, entry.plannedSets, entry.pyramidEnabled, entry.pyramidDropPercent)
+            else -> item.exercise.formatNormWithWeight(
+                entry.effectiveTarget,
+                entry.plannedSets,
+                entry.pyramidEnabled,
+                entry.pyramidDropPercent,
+                effWeight
+            )
         }
 
         rv.setTextViewText(R.id.widget_item_status, statusSymbol)
@@ -69,9 +80,9 @@ private class TodayWidgetFactory(private val context: Context) : RemoteViewsServ
 
         val colors = ua.softstep.tracker.ui.ThemeManager.resolve(context)
         val statusColor = when {
-            isDone && entry.isEasyDay -> colors.easyAccent
+            isDone && (entry.isEasyDay || entry.isDeload) -> colors.easyAccent
             isDone -> colors.accent
-            entry.isEasyDay -> colors.easyAccent
+            entry.isEasyDay || entry.isDeload -> colors.easyAccent
             else -> colors.textMuted
         }
         val nameColor = if (isDone) colors.textMuted else colors.textPrimary
@@ -80,7 +91,10 @@ private class TodayWidgetFactory(private val context: Context) : RemoteViewsServ
         rv.setTextColor(R.id.widget_item_name, nameColor)
         rv.setTextColor(R.id.widget_item_norm, colors.textSecondary)
 
-        rv.setOnClickFillInIntent(R.id.widget_item_root, Intent())
+        val fillIn = Intent().apply {
+            putExtra(ua.softstep.tracker.ui.MainActivity.EXTRA_OPEN_EXERCISE_ID, item.exercise.id)
+        }
+        rv.setOnClickFillInIntent(R.id.widget_item_root, fillIn)
         return rv
     }
 

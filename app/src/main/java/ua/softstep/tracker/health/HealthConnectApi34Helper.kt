@@ -489,11 +489,11 @@ internal object HealthConnectApi34Helper {
         val norm = exercise.formatNorm(entry.effectiveTarget, entry.completedSets, entry.pyramidEnabled, entry.pyramidDropPercent)
         return when {
             entry.isCalibration ->
-                "Замір максимуму: ${exercise.formatValue(entry.calibratedMax ?: entry.effectiveTarget)} · М’який Крок"
+                "Замір максимуму: ${exercise.formatValue(entry.calibratedMax ?: entry.effectiveTarget)} · AI Тренер"
             entry.isEasyDay ->
-                "$norm (Легкий день) · М’який Крок"
+                "$norm (Легкий день) · AI Тренер"
             else ->
-                "$norm · М’який Крок"
+                "$norm · AI Тренер"
         }
     }
 }

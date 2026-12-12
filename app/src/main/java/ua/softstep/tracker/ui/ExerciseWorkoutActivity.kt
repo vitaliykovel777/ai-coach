@@ -1,6 +1,7 @@
 package ua.softstep.tracker.ui
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.graphics.Typeface
@@ -13,12 +14,17 @@ import android.view.Gravity
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowManager
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import ua.softstep.tracker.R
+import ua.softstep.tracker.ai.GeminiClient
+import ua.softstep.tracker.ai.GeminiConfig
+import ua.softstep.tracker.ai.GeminiResult
 import ua.softstep.tracker.data.AppRepository
+import ua.softstep.tracker.model.Exercise
 import ua.softstep.tracker.notification.NotificationHelper
 import ua.softstep.tracker.notification.ReminderScheduler
 import ua.softstep.tracker.widget.TodayWidgetProvider
@@ -43,6 +49,11 @@ class ExerciseWorkoutActivity : Activity() {
     private var restTotalMs = 0L
     private var restRemainingMs = 0L
     private var restNextSetNumber = 2
+    private var lastExCueSec = -1
+    private var lastRestCueSec = -1
+    private var toneGenerator: ToneGenerator? = null
+    private var loadingAiAdvice = false
+    private var lastLoadedNoteForId: String? = null
 
     // Views
     private lateinit var rootView: View
@@ -86,6 +97,15 @@ class ExerciseWorkoutActivity : Activity() {
     private lateinit var tvRestSettingVal: TextView
     private lateinit var btnRestPresetPlus: TextView
     private lateinit var llRestPresets: LinearLayout
+    private lateinit var tvWeightSettingLabel: TextView
+    private lateinit var btnWeightMinus: TextView
+    private lateinit var tvWeightSettingVal: TextView
+    private lateinit var btnWeightPlus: TextView
+
+    private lateinit var noteCard: View
+    private lateinit var tvSessionNoteTitle: TextView
+    private lateinit var etSessionNote: EditText
+    private lateinit var btnSaveSessionNote: TextView
 
     private lateinit var effortCard: View
     private lateinit var tvEffortTitle: TextView
@@ -93,8 +113,14 @@ class ExerciseWorkoutActivity : Activity() {
     private lateinit var btnEffortOk: TextView
     private lateinit var btnEffortHard: TextView
 
+    private lateinit var aiCard: View
+    private lateinit var tvWorkoutAiTitle: TextView
+    private lateinit var btnWorkoutAiAsk: TextView
+    private lateinit var tvWorkoutAiBody: TextView
+
     private lateinit var btnCompleteAll: TextView
     private lateinit var btnHardRollback: TextView
+    private lateinit var btnPostpone: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeManager.applyActivityTheme(this)
@@ -117,14 +143,33 @@ class ExerciseWorkoutActivity : Activity() {
         btnRestSkip.setOnClickListener { stopRestTimer() }
         btnRestPresetMinus.setOnClickListener { adjustSavedRestSeconds(-15) }
         btnRestPresetPlus.setOnClickListener { adjustSavedRestSeconds(15) }
+        btnWeightMinus.setOnClickListener { adjustExerciseWeight(-1.0) }
+        btnWeightPlus.setOnClickListener { adjustExerciseWeight(1.0) }
+        tvWeightSettingVal.setOnClickListener { showWeightInputDialog() }
+        btnSaveSessionNote.setOnClickListener {
+            saveSessionNote(showToast = true)
+            render()
+        }
+        btnWorkoutAiAsk.setOnClickListener { requestExerciseAiAdvice() }
 
         render()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        saveSessionNote(showToast = false)
     }
 
     override fun onDestroy() {
         super.onDestroy()
         stopExTimer()
         stopRestTimer(updateUi = false)
+        try {
+            toneGenerator?.release()
+        } catch (_: Exception) {
+            // ignore
+        }
+        toneGenerator = null
     }
 
     private fun bindViews() {
@@ -169,6 +214,15 @@ class ExerciseWorkoutActivity : Activity() {
         tvRestSettingVal = findViewById(R.id.tv_rest_setting_val)
         btnRestPresetPlus = findViewById(R.id.btn_rest_preset_plus)
         llRestPresets = findViewById(R.id.ll_rest_presets)
+        tvWeightSettingLabel = findViewById(R.id.tv_weight_setting_label)
+        btnWeightMinus = findViewById(R.id.btn_weight_minus)
+        tvWeightSettingVal = findViewById(R.id.tv_weight_setting_val)
+        btnWeightPlus = findViewById(R.id.btn_weight_plus)
+
+        noteCard = findViewById(R.id.workout_note_card)
+        tvSessionNoteTitle = findViewById(R.id.tv_session_note_title)
+        etSessionNote = findViewById(R.id.et_session_note)
+        btnSaveSessionNote = findViewById(R.id.btn_save_session_note)
 
         effortCard = findViewById(R.id.workout_effort_card)
         tvEffortTitle = findViewById(R.id.tv_effort_title)
@@ -176,8 +230,14 @@ class ExerciseWorkoutActivity : Activity() {
         btnEffortOk = findViewById(R.id.btn_effort_ok)
         btnEffortHard = findViewById(R.id.btn_effort_hard)
 
+        aiCard = findViewById(R.id.workout_ai_card)
+        tvWorkoutAiTitle = findViewById(R.id.tv_workout_ai_title)
+        btnWorkoutAiAsk = findViewById(R.id.btn_workout_ai_ask)
+        tvWorkoutAiBody = findViewById(R.id.tv_workout_ai_body)
+
         btnCompleteAll = findViewById(R.id.btn_workout_complete_all)
         btnHardRollback = findViewById(R.id.btn_workout_hard_rollback)
+        btnPostpone = findViewById(R.id.btn_workout_postpone)
     }
 
     private fun applySystemBarInsets() {
@@ -244,8 +304,10 @@ class ExerciseWorkoutActivity : Activity() {
         val entry = item.entry
         val isDone = entry.isCompleted
         val isEasy = entry.isEasyDay
+        val isDeload = entry.isDeload
         val usePyramid = entry.pyramidEnabled
         val dropPct = entry.pyramidDropPercent
+        val effectiveWeight = entry.weightKg ?: ex.weightKg
 
         rootView.setBackgroundColor(c.canvas)
         btnBack.background = ThemeManager.pillOutlineBg(this, c)
@@ -257,19 +319,22 @@ class ExerciseWorkoutActivity : Activity() {
 
         // Header card
         headerCard.background = when {
-            isEasy -> ThemeManager.cardEasyBg(this, c)
+            isEasy || isDeload -> ThemeManager.cardEasyBg(this, c)
             isDone -> ThemeManager.cardDoneBg(this, c)
             else -> ThemeManager.cardBg(this, c)
         }
         tvBadge.text = when {
             entry.isCalibration && isDone -> "ЗАМІР МАКСИМУМУ ВИКОНАНО ✓"
+            isDone && isDeload -> "ВИКОНАНО (ТИЖДЕНЬ ВІДНОВЛЕННЯ) ✓"
             isDone && isEasy -> "ВИКОНАНО В М’ЯКОМУ РЕЖИМІ ✓"
             isDone -> "ВИКОНАНО СЬОГОДНІ ✓"
+            isDeload -> "ТИЖДЕНЬ ВІДНОВЛЕННЯ (DELOAD)"
             isEasy -> "М’ЯКИЙ РЕЖИМ / ВІДКАТ"
+            item.isRescheduled -> "ПЕРЕНЕСЕНО НА СЬОГОДНІ"
             item.isOptional -> "ОПЦІОНАЛЬНА ВПРАВА"
             else -> "ВИКОНАННЯ ВПРАВИ"
         }
-        tvBadge.setTextColor(if (isEasy) c.easyAccent else c.accent)
+        tvBadge.setTextColor(if (isEasy || isDeload) c.easyAccent else c.accent)
 
         tvTitle.text = ex.name
         tvTitle.setTextColor(c.textPrimary)
@@ -298,8 +363,11 @@ class ExerciseWorkoutActivity : Activity() {
             restCard.visibility = View.GONE
             focusCard.visibility = View.GONE
             setsCard.visibility = View.GONE
+            noteCard.visibility = View.GONE
             effortCard.visibility = View.GONE
+            aiCard.visibility = View.GONE
             btnHardRollback.visibility = View.GONE
+            btnPostpone.visibility = View.GONE
 
             btnCompleteAll.text = "Скасувати замір"
             btnCompleteAll.background = ThemeManager.pillOutlineBg(this, c)
@@ -313,15 +381,15 @@ class ExerciseWorkoutActivity : Activity() {
             return
         }
 
-        val normFormatted = ex.formatNorm(entry.effectiveTarget, entry.plannedSets, usePyramid, dropPct)
-        tvNorm.text = if (isEasy && entry.effectiveTarget < entry.normalTarget) {
+        val normFormatted = ex.formatNormWithWeight(entry.effectiveTarget, entry.plannedSets, usePyramid, dropPct, effectiveWeight)
+        tvNorm.text = if ((isEasy || isDeload) && entry.effectiveTarget < entry.normalTarget) {
             "$normFormatted  (звичайно: ${entry.normalTarget})"
         } else if (usePyramid && entry.plannedSets > 1) {
             "$normFormatted  (піраміда)"
         } else {
             normFormatted
         }
-        tvNorm.setTextColor(if (isEasy) c.easyAccent else c.accent)
+        tvNorm.setTextColor(if (isEasy || isDeload) c.easyAccent else c.accent)
 
         tvSetsCounter.text = "${entry.completedSets} / ${entry.plannedSets}"
         tvSetsCounter.setTextColor(if (isDone) c.accent else c.textSecondary)
@@ -331,6 +399,8 @@ class ExerciseWorkoutActivity : Activity() {
         tvProgression.text = when {
             entry.upgradedToTarget != null ->
                 "Чудово! Наступна норма: ${ex.formatNorm(entry.upgradedToTarget, ex.sets)} (+${ex.progressionStep})"
+            isDeload ->
+                "Тиждень відновлення — навантаження знижено, прогресія збережена"
             isEasy ->
                 "М’який день / відкат — серія скинута без штрафів"
             else ->
@@ -418,6 +488,21 @@ class ExerciseWorkoutActivity : Activity() {
         tvSetsSectionTitle.text = "Підходи"
         tvSetsSectionTitle.setTextColor(c.textPrimary)
         renderRestPresetControls(ex.restSeconds, c)
+        renderWeightControls(effectiveWeight, c)
+
+        // Session note card
+        noteCard.visibility = View.VISIBLE
+        noteCard.background = ThemeManager.cardBg(this, c)
+        tvSessionNoteTitle.setTextColor(c.textPrimary)
+        etSessionNote.background = ThemeManager.inputBg(this, c)
+        etSessionNote.setTextColor(c.textPrimary)
+        etSessionNote.setHintTextColor(c.textMuted)
+        btnSaveSessionNote.background = ThemeManager.pillOutlineBg(this, c)
+        btnSaveSessionNote.setTextColor(c.accent)
+        if (!etSessionNote.hasFocus() && lastLoadedNoteForId != "${ex.id}:${entry.userNote}") {
+            etSessionNote.setText(entry.userNote)
+            lastLoadedNoteForId = "${ex.id}:${entry.userNote}"
+        }
 
         setsList.removeAllViews()
         val dp8 = UiHelpers.dp(this, 8)
@@ -493,6 +578,9 @@ class ExerciseWorkoutActivity : Activity() {
             effortCard.visibility = View.GONE
         }
 
+        // AI Single-Exercise Advice Card (shown if Gemini API key is configured)
+        renderAiAdviceCard(ex.id, entry.effortRating == "HARD" || isEasy, today, c)
+
         // Complete all / undo button
         btnCompleteAll.visibility = View.VISIBLE
         btnCompleteAll.text = if (isDone) "Скасувати виконання" else "Виконати всі підходи"
@@ -530,6 +618,159 @@ class ExerciseWorkoutActivity : Activity() {
             fb.message?.let { Toast.makeText(this, it, Toast.LENGTH_SHORT).show() }
             TodayWidgetProvider.requestUpdate(this)
             lastExTimerTargetSec = -1
+            render()
+        }
+
+        // Postpone to tomorrow button (only when not completed yet)
+        if (!isDone) {
+            btnPostpone.visibility = View.VISIBLE
+            btnPostpone.background = ThemeManager.pillOutlineBg(this, c)
+            btnPostpone.setTextColor(c.textSecondary)
+            btnPostpone.setOnClickListener {
+                stopExTimer()
+                stopRestTimer()
+                saveSessionNote(showToast = false)
+                val fb = repository.postponeExerciseToTomorrow(ex.id, today)
+                fb.message?.let { Toast.makeText(this, it, Toast.LENGTH_SHORT).show() }
+                TodayWidgetProvider.requestUpdate(this)
+                finish()
+            }
+        } else {
+            btnPostpone.visibility = View.GONE
+        }
+    }
+
+    private fun renderWeightControls(weightKg: Double?, c: ThemeColors) {
+        tvWeightSettingLabel.setTextColor(c.textSecondary)
+        tvWeightSettingVal.text = if (weightKg != null && weightKg > 0.0) {
+            "${Exercise.formatWeightKg(weightKg)} кг"
+        } else {
+            "Власна вага"
+        }
+        tvWeightSettingVal.setTextColor(if (weightKg != null && weightKg > 0.0) c.accent else c.textMuted)
+        btnWeightMinus.background = ThemeManager.pillOutlineBg(this, c)
+        btnWeightMinus.setTextColor(c.textPrimary)
+        btnWeightPlus.background = ThemeManager.pillOutlineBg(this, c)
+        btnWeightPlus.setTextColor(c.textPrimary)
+    }
+
+    private fun adjustExerciseWeight(deltaKg: Double) {
+        val ex = repository.getExerciseById(exerciseId) ?: return
+        val current = ex.weightKg ?: 0.0
+        val next = (current + deltaKg).coerceIn(0.0, 500.0)
+        val finalWeight = if (next <= 0.0) null else kotlin.math.round(next * 10.0) / 10.0
+        repository.updateExerciseWeight(ex.id, finalWeight, LocalDate.now())
+        TodayWidgetProvider.requestUpdate(this)
+        render()
+    }
+
+    private fun showWeightInputDialog() {
+        val ex = repository.getExerciseById(exerciseId) ?: return
+        val c = ThemeManager.resolve(this)
+        val pad = UiHelpers.dp(this, 18)
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, UiHelpers.dp(this@ExerciseWorkoutActivity, 12), pad, UiHelpers.dp(this@ExerciseWorkoutActivity, 6))
+        }
+        val et = EditText(this).apply {
+            hint = "Напр.: 8 або 12.5 (0 = власна вага)"
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+            ex.weightKg?.takeIf { it > 0.0 }?.let { setText(Exercise.formatWeightKg(it)) }
+            background = ThemeManager.inputBg(this@ExerciseWorkoutActivity, c)
+            setTextColor(c.textPrimary)
+            setHintTextColor(c.textMuted)
+            val p = UiHelpers.dp(this@ExerciseWorkoutActivity, 12)
+            setPadding(p, p, p, p)
+        }
+        box.addView(et)
+
+        val dlg = AlertDialog.Builder(this)
+            .setTitle("Додаткова вага (кг)")
+            .setView(box)
+            .setPositiveButton("Зберегти") { _, _ ->
+                val raw = et.text.toString().trim().replace(',', '.')
+                val kg = raw.toDoubleOrNull()
+                val finalKg = if (raw.isEmpty() || kg == null || kg <= 0.0) null else kg.coerceAtMost(500.0)
+                repository.updateExerciseWeight(ex.id, finalKg, LocalDate.now())
+                TodayWidgetProvider.requestUpdate(this)
+                render()
+            }
+            .setNeutralButton("Власна вага") { _, _ ->
+                repository.updateExerciseWeight(ex.id, null, LocalDate.now())
+                TodayWidgetProvider.requestUpdate(this)
+                render()
+            }
+            .setNegativeButton("Скасувати", null)
+            .create()
+        dlg.setOnShowListener { ThemeManager.styleDialog(dlg, c) }
+        dlg.show()
+    }
+
+    private fun saveSessionNote(showToast: Boolean) {
+        if (!::etSessionNote.isInitialized) return
+        val text = etSessionNote.text.toString().trim()
+        repository.setExerciseSessionNote(exerciseId, text, LocalDate.now())
+        lastLoadedNoteForId = "$exerciseId:$text"
+        if (showToast) {
+            Toast.makeText(
+                this,
+                if (text.isNotEmpty()) "Нотатку збережено ✓" else "Нотатку очищено",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    private fun renderAiAdviceCard(exId: String, highlightHard: Boolean, today: LocalDate, c: ThemeColors) {
+        if (!GeminiConfig.hasApiKey(this)) {
+            aiCard.visibility = View.GONE
+            return
+        }
+        aiCard.visibility = View.VISIBLE
+        aiCard.background = if (highlightHard) ThemeManager.cardEasyBg(this, c) else ThemeManager.cardBg(this, c)
+        tvWorkoutAiTitle.text = if (highlightHard) {
+            "✨ Було важко? Порада ШІ по вправі"
+        } else {
+            "✨ Порада ШІ по цій вправі"
+        }
+        tvWorkoutAiTitle.setTextColor(if (highlightHard) c.easyAccent else c.accent)
+
+        val cached = GeminiConfig.getExerciseAdviceCache(this, today.toString(), exId)
+        btnWorkoutAiAsk.isEnabled = !loadingAiAdvice
+        btnWorkoutAiAsk.text = when {
+            loadingAiAdvice -> "Аналіз…"
+            cached != null -> "↻ Оновити"
+            else -> "Порада ШІ"
+        }
+        btnWorkoutAiAsk.background = if (highlightHard && cached == null) {
+            ThemeManager.pillEasyBg(this, c)
+        } else {
+            ThemeManager.pillDoneBg(this, c)
+        }
+        btnWorkoutAiAsk.setTextColor(if (highlightHard && cached == null) c.easyAccent else c.accent)
+
+        if (!cached.isNullOrBlank()) {
+            tvWorkoutAiBody.visibility = View.VISIBLE
+            tvWorkoutAiBody.text = cached
+            tvWorkoutAiBody.setTextColor(c.textPrimary)
+        } else if (loadingAiAdvice) {
+            tvWorkoutAiBody.visibility = View.VISIBLE
+            tvWorkoutAiBody.text = "Gemini аналізує твою історію по цій вправі…"
+            tvWorkoutAiBody.setTextColor(c.textMuted)
+        } else {
+            tvWorkoutAiBody.visibility = View.GONE
+        }
+    }
+
+    private fun requestExerciseAiAdvice() {
+        if (loadingAiAdvice) return
+        saveSessionNote(showToast = false)
+        loadingAiAdvice = true
+        render()
+        GeminiClient.analyzeSingleExercise(this, repository, exerciseId, LocalDate.now()) { res ->
+            loadingAiAdvice = false
+            if (res is GeminiResult.Error) {
+                Toast.makeText(this, res.message, Toast.LENGTH_LONG).show()
+            }
             render()
         }
     }
@@ -659,17 +900,24 @@ class ExerciseWorkoutActivity : Activity() {
         }
         stopExTimer()
         exTimerRunning = true
+        lastExCueSec = -1
         updateKeepScreenOn()
         updateExTimerUi()
         exTimer = object : CountDownTimer(exTimerRemainingMs, 100L) {
             override fun onTick(millisUntilFinished: Long) {
                 exTimerRemainingMs = millisUntilFinished
+                val secLeft = ((millisUntilFinished + 999L) / 1000L).toInt()
+                if (secLeft != lastExCueSec) {
+                    lastExCueSec = secLeft
+                    maybePlayCountdownTick(secLeft, (exTimerTotalMs / 1000L).toInt())
+                }
                 updateExTimerUi()
             }
 
             override fun onFinish() {
                 exTimerRemainingMs = 0L
                 exTimerRunning = false
+                lastExCueSec = -1
                 updateKeepScreenOn()
                 updateExTimerUi()
                 UiHelpers.vibrateGentle(this@ExerciseWorkoutActivity, 320L)
@@ -710,12 +958,18 @@ class ExerciseWorkoutActivity : Activity() {
         restTotalMs = durationSec.coerceAtLeast(5) * 1000L
         restRemainingMs = restTotalMs
         restRunning = true
+        lastRestCueSec = -1
         updateKeepScreenOn()
         styleRestCard(ThemeManager.resolve(this))
 
         restTimer = object : CountDownTimer(restRemainingMs, 200L) {
             override fun onTick(millisUntilFinished: Long) {
                 restRemainingMs = millisUntilFinished
+                val secLeft = ((millisUntilFinished + 999L) / 1000L).toInt()
+                if (secLeft != lastRestCueSec) {
+                    lastRestCueSec = secLeft
+                    maybePlayCountdownTick(secLeft, (restTotalMs / 1000L).toInt())
+                }
                 updateRestUi()
             }
 
@@ -723,6 +977,7 @@ class ExerciseWorkoutActivity : Activity() {
                 restRemainingMs = 0L
                 restRunning = false
                 restTimer = null
+                lastRestCueSec = -1
                 updateKeepScreenOn()
                 restCard.visibility = View.GONE
                 UiHelpers.vibrateGentle(this@ExerciseWorkoutActivity, 280L)
@@ -779,10 +1034,33 @@ class ExerciseWorkoutActivity : Activity() {
         return String.format(Locale.US, "%02d:%02d", m, s)
     }
 
-    private fun playFinishTone() {
+    private fun ensureToneGenerator(): ToneGenerator? {
+        if (toneGenerator == null) {
+            toneGenerator = try {
+                ToneGenerator(AudioManager.STREAM_MUSIC, 65)
+            } catch (_: Exception) {
+                null
+            }
+        }
+        return toneGenerator
+    }
+
+    private fun maybePlayCountdownTick(secLeft: Int, totalSec: Int) {
+        if (!NotificationHelper.isTimerSoundsEnabled(this)) return
         try {
-            val tg = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 65)
-            tg.startTone(ToneGenerator.TONE_PROP_BEEP, 220)
+            when {
+                secLeft in 1..3 -> ensureToneGenerator()?.startTone(ToneGenerator.TONE_PROP_BEEP, 75)
+                secLeft == 10 && totalSec >= 25 -> ensureToneGenerator()?.startTone(ToneGenerator.TONE_PROP_ACK, 110)
+            }
+        } catch (_: Exception) {
+            // Ignore audio errors
+        }
+    }
+
+    private fun playFinishTone() {
+        if (!NotificationHelper.isTimerSoundsEnabled(this)) return
+        try {
+            ensureToneGenerator()?.startTone(ToneGenerator.TONE_PROP_BEEP2, 260)
         } catch (_: Exception) {
             // Ignore
         }

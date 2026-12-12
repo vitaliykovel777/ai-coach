@@ -49,12 +49,13 @@ class ExerciseEditorDialog(
         val swPyramid = view.findViewById<Switch>(R.id.sw_ex_pyramid)
         val etPyramidDrop = view.findViewById<EditText>(R.id.et_ex_pyramid_drop)
         val etRestSec = view.findViewById<EditText>(R.id.et_ex_rest_sec)
+        val etWeightKg = view.findViewById<EditText>(R.id.et_ex_weight_kg)
         val tvError = view.findViewById<TextView>(R.id.tv_ex_editor_error)
 
         // Apply active theme colors to editor labels, inputs, switches & buttons
         ThemeManager.styleStaticLabels(view, c)
         view.findViewById<TextView>(R.id.tv_ex_progression_header)?.setTextColor(c.accent)
-        for (et in listOf(etName, etNote, etMax, etStartPct, etDirectStart, etSets, etStep, etStreakReq, etEasyPct, etCurrentTarget, etPyramidDrop, etRestSec)) {
+        for (et in listOf(etName, etNote, etMax, etStartPct, etDirectStart, etSets, etStep, etStreakReq, etEasyPct, etCurrentTarget, etPyramidDrop, etRestSec, etWeightKg)) {
             et.background = ThemeManager.inputBg(context, c)
             et.setTextColor(c.textPrimary)
             et.setHintTextColor(c.textMuted)
@@ -139,6 +140,7 @@ class ExerciseEditorDialog(
         swPyramid.isChecked = base.pyramidEnabled
         etPyramidDrop.setText(base.pyramidDropPercent.toString())
         etRestSec.setText(base.restSeconds.toString())
+        etWeightKg.setText(base.weightKg?.takeIf { it > 0.0 }?.let { Exercise.formatWeightKg(it) } ?: "")
 
         val selectedMainDays = base.days.toMutableSet()
         val selectedOptDays = (base.optionalDays - base.days).toMutableSet()
@@ -339,6 +341,19 @@ class ExerciseEditorDialog(
                     return@setOnClickListener
                 }
 
+                val weightRaw = etWeightKg.text.toString().trim().replace(',', '.')
+                val weightKg = if (weightRaw.isEmpty()) {
+                    null
+                } else {
+                    val w = weightRaw.toDoubleOrNull()
+                    if (w == null || w < 0.0 || w > 500.0) {
+                        tvError.text = "Додаткова вага має бути від 0 до 500 кг (або порожньо)."
+                        tvError.visibility = View.VISIBLE
+                        return@setOnClickListener
+                    }
+                    if (w == 0.0) null else w
+                }
+
                 val currentTargetInput = etCurrentTarget.text.toString().trim().toIntOrNull()
                 val finalCurrentTarget = if (currentTargetInput != null && currentTargetInput >= 1) {
                     // If creating a new exercise and user didn't manually change currentTarget from default 10, recompute
@@ -376,7 +391,8 @@ class ExerciseEditorDialog(
                     needsCalibration = swCalibration.isChecked,
                     pyramidEnabled = swPyramid.isChecked,
                     pyramidDropPercent = pyramidDrop,
-                    restSeconds = restSec
+                    restSeconds = restSec,
+                    weightKg = weightKg
                 )
 
                 onSave(saved)

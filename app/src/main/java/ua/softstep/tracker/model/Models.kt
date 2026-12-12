@@ -53,7 +53,9 @@ data class Exercise(
     val needsCalibration: Boolean = false,
     val pyramidEnabled: Boolean = false,
     val pyramidDropPercent: Int = 15,
-    val restSeconds: Int = 90
+    val restSeconds: Int = 90,
+    /** Optional additional load in kilograms (e.g. dumbbells, kettlebell, backpack). Null or <=0 means bodyweight. */
+    val weightKg: Double? = null
 ) {
     fun computedStartTarget(): Int = calculateStartTarget(comfortableMax, startPercent, directStartValue)
 
@@ -140,7 +142,30 @@ data class Exercise(
         return "$setCount × $targetValue $unitShort"
     }
 
+    fun formatWeightSuffix(overrideWeightKg: Double? = weightKg): String {
+        val w = overrideWeightKg ?: return ""
+        if (w <= 0.0) return ""
+        return " · ${formatWeightKg(w)} кг"
+    }
+
+    fun formatNormWithWeight(
+        targetValue: Int = currentTarget,
+        setCount: Int = sets,
+        usePyramid: Boolean = pyramidEnabled,
+        dropPercent: Int = pyramidDropPercent,
+        overrideWeightKg: Double? = weightKg
+    ): String = formatNorm(targetValue, setCount, usePyramid, dropPercent) + formatWeightSuffix(overrideWeightKg)
+
     companion object {
+        fun formatWeightKg(kg: Double): String {
+            val rounded = (kg * 10.0).roundToInt() / 10.0
+            return if (rounded == rounded.toLong().toDouble()) {
+                rounded.toLong().toString()
+            } else {
+                rounded.toString()
+            }
+        }
+
         fun calculateStartTarget(comfortableMax: Int, startPercent: Int, directStartValue: Int?): Int {
             if (directStartValue != null && directStartValue > 0) {
                 return directStartValue
@@ -167,6 +192,9 @@ data class DailyExerciseEntry(
     val pyramidEnabled: Boolean = false,
     val pyramidDropPercent: Int = 15,
     val effortRating: String? = null, // "EASY", "COMFORTABLE", "HARD"
+    val weightKg: Double? = null,
+    val userNote: String = "",
+    val isDeload: Boolean = false,
     val progressionApplied: Boolean = false,
     val preCompletionTarget: Int? = null,
     val preCompletionStreak: Int? = null,
@@ -183,7 +211,14 @@ data class DailyExerciseEntry(
 data class DayRecord(
     val date: String, // ISO-8601 yyyy-MM-dd
     val globalEasyDay: Boolean = false,
-    val entries: Map<String, DailyExerciseEntry> = emptyMap()
+    val entries: Map<String, DailyExerciseEntry> = emptyMap(),
+    /** Exercise IDs postponed from this date to another day (not counted as missed). */
+    val postponedIds: Set<String> = emptySet(),
+    /** Exercise IDs moved onto this date from a previous day. */
+    val rescheduledIds: Set<String> = emptySet(),
+    /** True when user explicitly chose to skip this day (no missed penalty). */
+    val isSkippedDay: Boolean = false,
+    val skipReason: String = ""
 )
 
 enum class CalendarDayStatus {
@@ -205,14 +240,50 @@ data class CalendarDayDetailItem(
     val isEasyDay: Boolean,
     val isOptional: Boolean,
     val isCalibration: Boolean = false,
+    val isDeload: Boolean = false,
+    val weightKg: Double? = null,
+    val userNote: String = "",
+    val effortRating: String? = null,
     val isFuture: Boolean
 )
 
 data class AppData(
     val schemaVersion: Int = 2,
     val exercises: List<Exercise> = emptyList(),
-    val history: Map<String, DayRecord> = emptyMap()
-)
+    val history: Map<String, DayRecord> = emptyMap(),
+    /** Inclusive end date (yyyy-MM-dd) of an active Deload recovery week, or null if inactive. */
+    val deloadUntilDate: String? = null,
+    val deloadPercent: Int = 25,
+    /** Inclusive multi-day training pause range + reason. */
+    val pauseStartDate: String? = null,
+    val pauseUntilDate: String? = null,
+    val pauseReason: String = ""
+) {
+    fun isDeloadActiveOn(date: LocalDate = LocalDate.now()): Boolean {
+        val raw = deloadUntilDate ?: return false
+        return try {
+            !date.isAfter(LocalDate.parse(raw))
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    fun isPausedOn(date: LocalDate = LocalDate.now()): Boolean {
+        val untilRaw = pauseUntilDate ?: return false
+        return try {
+            val until = LocalDate.parse(untilRaw)
+            if (date.isAfter(until)) return false
+            val startRaw = pauseStartDate
+            if (!startRaw.isNullOrBlank()) {
+                val start = LocalDate.parse(startRaw)
+                if (date.isBefore(start)) return false
+            }
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+}
 
 enum class ImportMode {
     PLAN_ONLY,

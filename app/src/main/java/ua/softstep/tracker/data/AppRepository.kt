@@ -9,12 +9,22 @@ import java.time.LocalDate
 data class TodayExerciseItem(
     val exercise: Exercise,
     val entry: DailyExerciseEntry,
-    val isOptional: Boolean
+    val isOptional: Boolean,
+    val isRescheduled: Boolean = false
 )
 
 data class TodaySummary(
     val date: LocalDate,
     val globalEasyDay: Boolean,
+    val isDeloadActive: Boolean = false,
+    val deloadUntilDate: String? = null,
+    val deloadPercent: Int = 25,
+    val suggestDeload: Boolean = false,
+    val isSkippedToday: Boolean = false,
+    val skipReason: String = "",
+    val isPausedToday: Boolean = false,
+    val pauseUntilDate: String? = null,
+    val pauseReason: String = "",
     val requiredItems: List<TodayExerciseItem>,
     val optionalItems: List<TodayExerciseItem>,
     val completedRequiredCount: Int,
@@ -33,7 +43,28 @@ data class ExerciseHistoryPoint(
     val targetPerSet: Int,
     val totalVolume: Int,
     val isEasyDay: Boolean,
-    val isCalibration: Boolean
+    val isCalibration: Boolean,
+    val weightKg: Double? = null,
+    val userNote: String = "",
+    val isDeload: Boolean = false,
+    val effortRating: String? = null
+)
+
+data class ExerciseRecords(
+    val bestTarget: Int,
+    val bestTargetDate: LocalDate?,
+    val bestVolume: Int,
+    val bestVolumeDate: LocalDate?,
+    val maxWeightKg: Double?,
+    val maxWeightDate: LocalDate?
+)
+
+data class MonthlyStatsSummary(
+    val monthLabel: String,
+    val activeDays: Int,
+    val completedExercises: Int,
+    val totalSets: Int,
+    val easyOrDeloadDays: Int
 )
 
 class AppRepository private constructor(private val appContext: Context) {
@@ -106,6 +137,7 @@ class AppRepository private constructor(private val appContext: Context) {
             tmp.delete()
         }
         cachedData = data
+        AutoBackupManager.triggerAutoBackupAsync(appContext, json)
     }
 
     fun getExercises(): List<Exercise> = loadData().exercises
@@ -118,14 +150,21 @@ class AppRepository private constructor(private val appContext: Context) {
         val dow = date.dayOfWeek.value
         val record = data.history[dateKey]
         val globalEasy = record?.globalEasyDay ?: false
+        val postponed = record?.postponedIds ?: emptySet()
+        val rescheduled = record?.rescheduledIds ?: emptySet()
+        val deloadActive = data.isDeloadActiveOn(date)
+        val deloadPct = data.deloadPercent.coerceIn(10, 50)
 
         val required = mutableListOf<TodayExerciseItem>()
         val optional = mutableListOf<TodayExerciseItem>()
 
         for (ex in data.exercises) {
             if (!ex.enabled) continue
-            val isReq = ex.isRequiredOn(dow)
-            val isOpt = ex.isOptionalOn(dow)
+            val isRescheduled = rescheduled.contains(ex.id)
+            if (postponed.contains(ex.id) && !isRescheduled) continue
+
+            val isReq = ex.isRequiredOn(dow) || isRescheduled
+            val isOpt = !isReq && ex.isOptionalOn(dow)
             if (!isReq && !isOpt) continue
 
             val existing = record?.entries?.get(ex.id)
@@ -133,7 +172,12 @@ class AppRepository private constructor(private val appContext: Context) {
                 existing
             } else {
                 val baseTarget = ex.currentTarget
-                val effTarget = if (globalEasy) ex.easyTarget(baseTarget) else baseTarget
+                val applyDeload = deloadActive && !ex.needsCalibration
+                val effTarget = when {
+                    globalEasy -> ex.easyTarget(baseTarget)
+                    applyDeload -> computeReducedTarget(baseTarget, deloadPct)
+                    else -> baseTarget
+                }
                 DailyExerciseEntry(
                     exerciseId = ex.id,
                     exerciseName = ex.name,
@@ -146,26 +190,367 @@ class AppRepository private constructor(private val appContext: Context) {
                     isOptional = isOpt,
                     pyramidEnabled = ex.pyramidEnabled,
                     pyramidDropPercent = ex.pyramidDropPercent,
+                    weightKg = ex.weightKg,
+                    isDeload = applyDeload && !globalEasy,
                     progressionApplied = false
                 )
             }
 
-            val item = TodayExerciseItem(exercise = ex, entry = entry, isOptional = isOpt)
+            val item = TodayExerciseItem(
+                exercise = ex,
+                entry = entry,
+                isOptional = isOpt,
+                isRescheduled = isRescheduled
+            )
             if (isReq) required.add(item) else optional.add(item)
         }
 
         val completedReq = required.count { it.entry.isCompleted }
         val completedOpt = optional.count { it.entry.isCompleted }
+        val isPaused = data.isPausedOn(date)
+        val isSkipped = record?.isSkippedDay == true
 
         TodaySummary(
             date = date,
             globalEasyDay = globalEasy,
+            isDeloadActive = deloadActive,
+            deloadUntilDate = if (deloadActive) data.deloadUntilDate else null,
+            deloadPercent = deloadPct,
+            suggestDeload = !deloadActive && !isPaused && !isSkipped && shouldSuggestDeloadLocked(data, date),
+            isSkippedToday = isSkipped,
+            skipReason = record?.skipReason.orEmpty(),
+            isPausedToday = isPaused,
+            pauseUntilDate = if (isPaused) data.pauseUntilDate else null,
+            pauseReason = if (isPaused) data.pauseReason else "",
             requiredItems = required,
             optionalItems = optional,
             completedRequiredCount = completedReq,
             totalRequiredCount = required.size,
             completedOptionalCount = completedOpt
         )
+    }
+
+    fun skipDay(reason: String = "", date: LocalDate = LocalDate.now()): ActionFeedback = synchronized(lock) {
+        val data = loadData()
+        val dateKey = date.toString()
+        val currentRec = data.history[dateKey] ?: DayRecord(date = dateKey)
+        val trimmed = reason.trim()
+        val updatedHistory = data.history.toMutableMap()
+        updatedHistory[dateKey] = currentRec.copy(
+            isSkippedDay = true,
+            skipReason = trimmed
+        )
+        saveLocked(data.copy(history = updatedHistory))
+        val msg = if (trimmed.isNotEmpty()) {
+            "День пропущено ($trimmed) — без штрафів і без втрати прогресії"
+        } else {
+            "День пропущено — відпочивайте без штрафів і втрати прогресії"
+        }
+        ActionFeedback(msg)
+    }
+
+    fun unskipDay(date: LocalDate = LocalDate.now()): ActionFeedback = synchronized(lock) {
+        val data = loadData()
+        val dateKey = date.toString()
+        val currentRec = data.history[dateKey] ?: return ActionFeedback()
+        val updatedRec = currentRec.copy(isSkippedDay = false, skipReason = "")
+        val updatedHistory = data.history.toMutableMap()
+        if (updatedRec.entries.isEmpty() && !updatedRec.globalEasyDay &&
+            updatedRec.postponedIds.isEmpty() && updatedRec.rescheduledIds.isEmpty()
+        ) {
+            updatedHistory.remove(dateKey)
+        } else {
+            updatedHistory[dateKey] = updatedRec
+        }
+        saveLocked(data.copy(history = updatedHistory))
+        ActionFeedback("День відновлено — можна тренуватися")
+    }
+
+    fun startPause(
+        days: Int,
+        reason: String = "",
+        fromDate: LocalDate = LocalDate.now()
+    ): ActionFeedback = synchronized(lock) {
+        val safeDays = days.coerceIn(1, 60)
+        val untilDate = fromDate.plusDays((safeDays - 1).toLong())
+        val trimmed = reason.trim()
+        val data = loadData()
+        // Archive any previously elapsed active pause days into history before replacing
+        val archivedHistory = archiveElapsedPauseDaysLocked(data, fromDate)
+        saveLocked(
+            data.copy(
+                history = archivedHistory,
+                pauseStartDate = fromDate.toString(),
+                pauseUntilDate = untilDate.toString(),
+                pauseReason = trimmed
+            )
+        )
+        val reasonPart = if (trimmed.isNotEmpty()) " ($trimmed)" else ""
+        ActionFeedback("Пауза на $safeDays дн.$reasonPart активна до ${DayNamesUa.formatDateFull(untilDate)}")
+    }
+
+    fun stopPause(today: LocalDate = LocalDate.now()): ActionFeedback = synchronized(lock) {
+        val data = loadData()
+        val archivedHistory = archiveElapsedPauseDaysLocked(data, today)
+        saveLocked(
+            data.copy(
+                history = archivedHistory,
+                pauseStartDate = null,
+                pauseUntilDate = null,
+                pauseReason = ""
+            )
+        )
+        ActionFeedback("Паузу завершено — з поверненням до м’яких тренувань!")
+    }
+
+    private fun archiveElapsedPauseDaysLocked(data: AppData, beforeDate: LocalDate): Map<String, DayRecord> {
+        val startRaw = data.pauseStartDate ?: return data.history
+        val untilRaw = data.pauseUntilDate ?: return data.history
+        val start = try { LocalDate.parse(startRaw) } catch (_: Exception) { return data.history }
+        val until = try { LocalDate.parse(untilRaw) } catch (_: Exception) { return data.history }
+        val lastToArchive = minOf(until, beforeDate.minusDays(1))
+        if (lastToArchive.isBefore(start)) return data.history
+
+        val updated = data.history.toMutableMap()
+        var d = start
+        while (!d.isAfter(lastToArchive)) {
+            val k = d.toString()
+            val rec = updated[k] ?: DayRecord(date = k)
+            if (!rec.isSkippedDay) {
+                updated[k] = rec.copy(isSkippedDay = true, skipReason = data.pauseReason)
+            }
+            d = d.plusDays(1)
+        }
+        return updated
+    }
+
+    fun isNotificationsMutedOn(date: LocalDate = LocalDate.now()): Boolean {
+        val data = loadData()
+        if (data.isPausedOn(date)) return true
+        return data.history[date.toString()]?.isSkippedDay == true
+    }
+
+    fun getDayPauseReason(date: LocalDate): String? {
+        val data = loadData()
+        val rec = data.history[date.toString()]
+        if (rec?.isSkippedDay == true) {
+            return rec.skipReason.ifBlank { "Пропущений день" }
+        }
+        if (data.isPausedOn(date)) {
+            return data.pauseReason.ifBlank { "Запланована пауза" }
+        }
+        return null
+    }
+
+    private fun computeReducedTarget(baseTarget: Int, percent: Int): Int {
+        val factor = (100 - percent.coerceIn(5, 70)) / 100.0
+        return maxOf(1, minOf(baseTarget, kotlin.math.round(baseTarget * factor).toInt()))
+    }
+
+    private fun shouldSuggestDeloadLocked(data: AppData, today: LocalDate): Boolean {
+        if (data.exercises.isEmpty()) return false
+        val prefs = appContext.getSharedPreferences(PREFS_META, Context.MODE_PRIVATE)
+        val dismissedStr = prefs.getString(KEY_DELOAD_DISMISSED_DATE, null)
+        if (!dismissedStr.isNullOrBlank()) {
+            try {
+                if (LocalDate.parse(dismissedStr).plusDays(7).isAfter(today)) return false
+            } catch (_: Exception) {
+                // ignore
+            }
+        }
+        // Check fatigue signals: >= 3 HARD/easy-rollback entries in last 7 days, OR >= 15 active days in last 35 without deload
+        var hardCount7d = 0
+        var activeDays35d = 0
+        var hadDeload35d = false
+        for ((dateKey, rec) in data.history) {
+            val d = try { LocalDate.parse(dateKey) } catch (_: Exception) { continue }
+            if (d.isAfter(today)) continue
+            val daysAgo = java.time.temporal.ChronoUnit.DAYS.between(d, today)
+            if (daysAgo in 0..35) {
+                if (rec.entries.values.any { it.completedSets > 0 }) activeDays35d++
+                if (rec.entries.values.any { it.isDeload }) hadDeload35d = true
+            }
+            if (daysAgo in 0..7) {
+                hardCount7d += rec.entries.values.count { it.effortRating == "HARD" || (it.isEasyDay && !rec.globalEasyDay) }
+            }
+        }
+        return hardCount7d >= 3 || (activeDays35d >= 15 && !hadDeload35d)
+    }
+
+    fun dismissDeloadSuggestion(today: LocalDate = LocalDate.now()) {
+        appContext.getSharedPreferences(PREFS_META, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_DELOAD_DISMISSED_DATE, today.toString())
+            .apply()
+    }
+
+    fun startDeloadWeek(
+        days: Int = 7,
+        reductionPercent: Int = 25,
+        fromDate: LocalDate = LocalDate.now()
+    ): ActionFeedback = synchronized(lock) {
+        val data = loadData()
+        val untilDate = fromDate.plusDays((days - 1).coerceAtLeast(1).toLong())
+        val pct = reductionPercent.coerceIn(10, 50)
+        val dateKey = fromDate.toString()
+        val updatedHistory = data.history.toMutableMap()
+        val todayRec = updatedHistory[dateKey]
+        if (todayRec != null) {
+            val newEntries = todayRec.entries.toMutableMap()
+            for ((exId, entry) in todayRec.entries) {
+                if (entry.completedSets == 0 && !entry.isCalibration && !entry.isEasyDay) {
+                    newEntries[exId] = entry.copy(
+                        effectiveTarget = computeReducedTarget(entry.normalTarget, pct),
+                        isDeload = true
+                    )
+                }
+            }
+            updatedHistory[dateKey] = todayRec.copy(entries = newEntries)
+        }
+        saveLocked(
+            data.copy(
+                history = updatedHistory,
+                deloadUntilDate = untilDate.toString(),
+                deloadPercent = pct
+            )
+        )
+        ActionFeedback("Тиждень відновлення (Deload −$pct%) активний до ${DayNamesUa.formatDateFull(untilDate)}")
+    }
+
+    fun stopDeloadWeek(today: LocalDate = LocalDate.now()): ActionFeedback = synchronized(lock) {
+        val data = loadData()
+        val dateKey = today.toString()
+        val updatedHistory = data.history.toMutableMap()
+        val todayRec = updatedHistory[dateKey]
+        if (todayRec != null) {
+            val newEntries = todayRec.entries.toMutableMap()
+            for ((exId, entry) in todayRec.entries) {
+                if (entry.completedSets == 0 && entry.isDeload && !entry.isEasyDay) {
+                    newEntries[exId] = entry.copy(
+                        effectiveTarget = entry.normalTarget,
+                        isDeload = false
+                    )
+                }
+            }
+            updatedHistory[dateKey] = todayRec.copy(entries = newEntries)
+        }
+        saveLocked(data.copy(history = updatedHistory, deloadUntilDate = null))
+        ActionFeedback("Тиждень відновлення завершено — повернуто звичайні норми")
+    }
+
+    fun postponeExerciseToTomorrow(
+        exerciseId: String,
+        date: LocalDate = LocalDate.now()
+    ): ActionFeedback = synchronized(lock) {
+        val data = loadData()
+        val ex = data.exercises.find { it.id == exerciseId } ?: return ActionFeedback()
+        val dateKey = date.toString()
+        val tomorrowKey = date.plusDays(1).toString()
+
+        val todayRec = data.history[dateKey] ?: DayRecord(date = dateKey)
+        val existingToday = todayRec.entries[exerciseId]
+        if (existingToday?.isCompleted == true) {
+            return ActionFeedback("«${ex.name}» вже виконано сьогодні")
+        }
+
+        val updatedTodayEntries = todayRec.entries.toMutableMap().apply { remove(exerciseId) }
+        val updatedToday = todayRec.copy(
+            entries = updatedTodayEntries,
+            postponedIds = todayRec.postponedIds + exerciseId,
+            rescheduledIds = todayRec.rescheduledIds - exerciseId
+        )
+
+        val tomorrowRec = data.history[tomorrowKey] ?: DayRecord(date = tomorrowKey)
+        val updatedTomorrow = tomorrowRec.copy(
+            postponedIds = tomorrowRec.postponedIds - exerciseId,
+            rescheduledIds = tomorrowRec.rescheduledIds + exerciseId
+        )
+
+        val updatedHistory = data.history.toMutableMap()
+        updatedHistory[dateKey] = updatedToday
+        updatedHistory[tomorrowKey] = updatedTomorrow
+
+        saveLocked(data.copy(history = updatedHistory))
+        ActionFeedback("«${ex.name}» перенесено на завтра без пропуску ✓")
+    }
+
+    fun setExerciseSessionNote(
+        exerciseId: String,
+        note: String,
+        date: LocalDate = LocalDate.now()
+    ): Unit = synchronized(lock) {
+        val data = loadData()
+        val ex = data.exercises.find { it.id == exerciseId } ?: return
+        val dateKey = date.toString()
+        val dow = date.dayOfWeek.value
+        val record = data.history[dateKey] ?: DayRecord(date = dateKey)
+        val existing = record.entries[exerciseId]
+        val trimmed = note.trim()
+        if (existing == null && trimmed.isEmpty()) return
+
+        val deloadActive = data.isDeloadActiveOn(date) && !ex.needsCalibration
+        val baseEntry = existing ?: DailyExerciseEntry(
+            exerciseId = ex.id,
+            exerciseName = ex.name,
+            type = ex.type,
+            plannedSets = ex.sets,
+            completedSets = 0,
+            normalTarget = ex.currentTarget,
+            effectiveTarget = when {
+                record.globalEasyDay -> ex.easyTarget(ex.currentTarget)
+                deloadActive -> computeReducedTarget(ex.currentTarget, data.deloadPercent)
+                else -> ex.currentTarget
+            },
+            isEasyDay = record.globalEasyDay,
+            isOptional = ex.isOptionalOn(dow) && !record.rescheduledIds.contains(ex.id),
+            pyramidEnabled = ex.pyramidEnabled,
+            pyramidDropPercent = ex.pyramidDropPercent,
+            weightKg = ex.weightKg,
+            isDeload = deloadActive && !record.globalEasyDay
+        )
+
+        val updatedEntry = baseEntry.copy(userNote = trimmed)
+        val updatedEntries = record.entries.toMutableMap()
+        if (updatedEntry.completedSets == 0 && !updatedEntry.isEasyDay && !record.globalEasyDay && updatedEntry.userNote.isEmpty()) {
+            updatedEntries.remove(exerciseId)
+        } else {
+            updatedEntries[exerciseId] = updatedEntry
+        }
+
+        val updatedHistory = data.history.toMutableMap()
+        if (updatedEntries.isEmpty() && !record.globalEasyDay && record.postponedIds.isEmpty() && record.rescheduledIds.isEmpty()) {
+            updatedHistory.remove(dateKey)
+        } else {
+            updatedHistory[dateKey] = record.copy(entries = updatedEntries)
+        }
+        saveLocked(data.copy(history = updatedHistory))
+    }
+
+    fun updateExerciseWeight(
+        exerciseId: String,
+        newWeightKg: Double?,
+        date: LocalDate = LocalDate.now()
+    ): Unit = synchronized(lock) {
+        val data = loadData()
+        val exIdx = data.exercises.indexOfFirst { it.id == exerciseId }
+        if (exIdx < 0) return
+        val cleanWeight = newWeightKg?.takeIf { it > 0.0 && it <= 500.0 }
+        val updatedEx = data.exercises[exIdx].copy(weightKg = cleanWeight)
+        val updatedExercises = data.exercises.toMutableList()
+        updatedExercises[exIdx] = updatedEx
+
+        val dateKey = date.toString()
+        val updatedHistory = data.history.toMutableMap()
+        val rec = updatedHistory[dateKey]
+        if (rec != null) {
+            val entry = rec.entries[exerciseId]
+            if (entry != null) {
+                val newEntries = rec.entries.toMutableMap()
+                newEntries[exerciseId] = entry.copy(weightKg = cleanWeight)
+                updatedHistory[dateKey] = rec.copy(entries = newEntries)
+            }
+        }
+        saveLocked(data.copy(exercises = updatedExercises, history = updatedHistory))
     }
 
     /**
@@ -191,8 +576,13 @@ class AppRepository private constructor(private val appContext: Context) {
 
         val baseTarget = existingEntry?.normalTarget ?: ex.currentTarget
         val isEasy = existingEntry?.isEasyDay ?: currentRecord.globalEasyDay
-        val effTarget = existingEntry?.effectiveTarget
-            ?: if (isEasy) ex.easyTarget(baseTarget) else baseTarget
+        val deloadActive = data.isDeloadActiveOn(date) && !ex.needsCalibration
+        val isDeload = existingEntry?.isDeload ?: (deloadActive && !isEasy)
+        val effTarget = existingEntry?.effectiveTarget ?: when {
+            isEasy -> ex.easyTarget(baseTarget)
+            isDeload -> computeReducedTarget(baseTarget, data.deloadPercent)
+            else -> baseTarget
+        }
         val plannedSets = existingEntry?.plannedSets ?: ex.sets
         val clampedSets = newCompletedSets.coerceIn(0, plannedSets)
 
@@ -205,16 +595,22 @@ class AppRepository private constructor(private val appContext: Context) {
             normalTarget = baseTarget,
             effectiveTarget = effTarget,
             isEasyDay = isEasy,
-            isOptional = isOpt,
+            isOptional = isOpt && !currentRecord.rescheduledIds.contains(ex.id),
             pyramidEnabled = ex.pyramidEnabled,
-            pyramidDropPercent = ex.pyramidDropPercent
+            pyramidDropPercent = ex.pyramidDropPercent,
+            weightKg = ex.weightKg,
+            isDeload = isDeload
         )).copy(completedSets = clampedSets)
 
         var feedbackMessage: String? = null
 
         val nowComplete = entry.isCompleted
         if (nowComplete && !entry.progressionApplied) {
-            if (!entry.isEasyDay) {
+            if (entry.isDeload) {
+                // Recovery week: keep streak intact without advancing or resetting
+                entry = entry.copy(progressionApplied = false)
+                feedbackMessage = "«${ex.name}» виконано в тижні відновлення (Deload)"
+            } else if (!entry.isEasyDay) {
                 val prevTarget = ex.currentTarget
                 val prevStreak = ex.consecutiveSuccesses
                 val nextStreak = prevStreak + 1
@@ -267,14 +663,14 @@ class AppRepository private constructor(private val appContext: Context) {
         updatedExercises[exIndex] = ex
 
         val updatedEntries = currentRecord.entries.toMutableMap()
-        if (entry.completedSets == 0 && !entry.isEasyDay && !currentRecord.globalEasyDay) {
+        if (entry.completedSets == 0 && !entry.isEasyDay && !currentRecord.globalEasyDay && entry.userNote.isBlank()) {
             updatedEntries.remove(exerciseId)
         } else {
             updatedEntries[exerciseId] = entry
         }
 
         val updatedHistory = data.history.toMutableMap()
-        if (updatedEntries.isEmpty() && !currentRecord.globalEasyDay) {
+        if (updatedEntries.isEmpty() && !currentRecord.globalEasyDay && currentRecord.postponedIds.isEmpty() && currentRecord.rescheduledIds.isEmpty()) {
             updatedHistory.remove(dateKey)
         } else {
             updatedHistory[dateKey] = currentRecord.copy(entries = updatedEntries)
@@ -692,7 +1088,8 @@ class AppRepository private constructor(private val appContext: Context) {
                     normalTarget = baseTarget,
                     effectiveTarget = eff,
                     pyramidEnabled = exercise.pyramidEnabled,
-                    pyramidDropPercent = exercise.pyramidDropPercent
+                    pyramidDropPercent = exercise.pyramidDropPercent,
+                    weightKg = exercise.weightKg
                 )
                 updatedHistory[todayKey] = todayRec.copy(entries = newEntries)
             }
@@ -754,9 +1151,14 @@ class AppRepository private constructor(private val appContext: Context) {
         }
         saveLocked(
             AppData(
-                schemaVersion = 1,
+                schemaVersion = 2,
                 exercises = success.exercises,
-                history = newHistory
+                history = newHistory,
+                deloadUntilDate = if (mode == ImportMode.OVERWRITE_ALL) success.deloadUntilDate else current.deloadUntilDate,
+                deloadPercent = if (mode == ImportMode.OVERWRITE_ALL) success.deloadPercent else current.deloadPercent,
+                pauseStartDate = if (mode == ImportMode.OVERWRITE_ALL) success.pauseStartDate else current.pauseStartDate,
+                pauseUntilDate = if (mode == ImportMode.OVERWRITE_ALL) success.pauseUntilDate else current.pauseUntilDate,
+                pauseReason = if (mode == ImportMode.OVERWRITE_ALL) success.pauseReason else current.pauseReason
             )
         )
         success
@@ -825,11 +1227,81 @@ class AppRepository private constructor(private val appContext: Context) {
                     targetPerSet = entry.effectiveTarget,
                     totalVolume = volume,
                     isEasyDay = entry.isEasyDay,
-                    isCalibration = entry.isCalibration
+                    isCalibration = entry.isCalibration,
+                    weightKg = entry.weightKg,
+                    userNote = entry.userNote,
+                    isDeload = entry.isDeload,
+                    effortRating = entry.effortRating
                 )
             )
         }
         return points.sortedBy { it.date }
+    }
+
+    fun getExerciseRecords(exerciseId: String): ExerciseRecords {
+        val points = getExerciseHistory(exerciseId)
+        var bestTarget = 0
+        var bestTargetDate: LocalDate? = null
+        var bestVol = 0
+        var bestVolDate: LocalDate? = null
+        var maxWeight: Double? = null
+        var maxWeightDate: LocalDate? = null
+
+        for (pt in points) {
+            if (pt.targetPerSet > bestTarget) {
+                bestTarget = pt.targetPerSet
+                bestTargetDate = pt.date
+            }
+            if (pt.totalVolume > bestVol) {
+                bestVol = pt.totalVolume
+                bestVolDate = pt.date
+            }
+            val w = pt.weightKg
+            if (w != null && w > 0.0 && (maxWeight == null || w > maxWeight)) {
+                maxWeight = w
+                maxWeightDate = pt.date
+            }
+        }
+        return ExerciseRecords(
+            bestTarget = bestTarget,
+            bestTargetDate = bestTargetDate,
+            bestVolume = bestVol,
+            bestVolumeDate = bestVolDate,
+            maxWeightKg = maxWeight,
+            maxWeightDate = maxWeightDate
+        )
+    }
+
+    fun getMonthlyStatsSummary(date: LocalDate = LocalDate.now()): MonthlyStatsSummary {
+        val data = loadData()
+        val year = date.year
+        val month = date.monthValue
+        var activeDays = 0
+        var completedExercises = 0
+        var totalSets = 0
+        var easyOrDeloadDays = 0
+
+        for ((dateKey, rec) in data.history) {
+            val d = try { LocalDate.parse(dateKey) } catch (_: Exception) { continue }
+            if (d.year != year || d.monthValue != month) continue
+            val doneEntries = rec.entries.values.filter { it.completedSets > 0 }
+            if (doneEntries.isNotEmpty()) {
+                activeDays++
+                completedExercises += doneEntries.count { it.isCompleted }
+                totalSets += doneEntries.sumOf { it.completedSets }
+                if (rec.globalEasyDay || doneEntries.any { it.isEasyDay || it.isDeload }) {
+                    easyOrDeloadDays++
+                }
+            }
+        }
+        val monthName = DayNamesUa.monthNamesNominative[month] ?: ""
+        return MonthlyStatsSummary(
+            monthLabel = "$monthName $year",
+            activeDays = activeDays,
+            completedExercises = completedExercises,
+            totalSets = totalSets,
+            easyOrDeloadDays = easyOrDeloadDays
+        )
     }
 
     fun getCalendarStatus(date: LocalDate, today: LocalDate = LocalDate.now()): CalendarDayStatus {
@@ -837,23 +1309,31 @@ class AppRepository private constructor(private val appContext: Context) {
         val dateKey = date.toString()
         val dow = date.dayOfWeek.value
         val record = data.history[dateKey]
+        val postponed = record?.postponedIds ?: emptySet()
+        val rescheduled = record?.rescheduledIds ?: emptySet()
+        val isPausedOrSkipped = data.isPausedOn(date) || record?.isSkippedDay == true
 
-        val requiredExercises = data.exercises.filter { it.isRequiredOn(dow) }
+        if (isPausedOrSkipped) {
+            val anyDone = record?.entries?.values?.any { it.completedSets > 0 } == true
+            return if (anyDone) CalendarDayStatus.PARTIAL_OR_EASY else CalendarDayStatus.REST
+        }
+
+        val requiredExercises = data.exercises.filter {
+            it.enabled && ((it.isRequiredOn(dow) && !postponed.contains(it.id)) || rescheduled.contains(it.id))
+        }
 
         if (date.isAfter(today)) {
             return if (requiredExercises.isEmpty()) CalendarDayStatus.REST else CalendarDayStatus.FUTURE_PLANNED
         }
 
-        // Check logged required entries + current plan required exercises
         val loggedEntries = record?.entries ?: emptyMap()
-        val loggedRequired = loggedEntries.values.filter { !it.isOptional }
+        val loggedRequired = loggedEntries.values.filter { !it.isOptional && !postponed.contains(it.exerciseId) }
         val loggedAnyCompleted = loggedEntries.values.any { it.completedSets > 0 }
 
         if (requiredExercises.isEmpty() && loggedRequired.isEmpty()) {
             return if (loggedAnyCompleted) CalendarDayStatus.COMPLETED_ALL else CalendarDayStatus.REST
         }
 
-        // Merge required exercise IDs from current plan and any historical logged required entries
         val requiredIds = linkedSetOf<String>()
         requiredExercises.forEach { requiredIds.add(it.id) }
         loggedRequired.forEach { requiredIds.add(it.exerciseId) }
@@ -871,11 +1351,10 @@ class AppRepository private constructor(private val appContext: Context) {
             if (entry != null) {
                 if (entry.isCompleted) completedCount++
                 if (entry.completedSets > 0) anyProgress = true
-                if (entry.isEasyDay) anyEasyUsed = true
+                if (entry.isEasyDay || entry.isDeload) anyEasyUsed = true
             }
         }
 
-        // Also check if optional exercises were done on this day
         val optionalProgress = loggedEntries.values.any { it.isOptional && it.completedSets > 0 }
 
         return when {
@@ -893,14 +1372,18 @@ class AppRepository private constructor(private val appContext: Context) {
         val dow = date.dayOfWeek.value
         val record = data.history[dateKey]
         val loggedEntries = record?.entries ?: emptyMap()
+        val postponed = record?.postponedIds ?: emptySet()
+        val rescheduled = record?.rescheduledIds ?: emptySet()
         val isFuture = date.isAfter(today)
 
         val result = mutableListOf<CalendarDayDetailItem>()
         val handledIds = mutableSetOf<String>()
 
-        // 1. Required exercises from current plan
+        // 1. Required exercises from current plan (respecting postponed & rescheduled)
         for (ex in data.exercises) {
-            if (!ex.isRequiredOn(dow)) continue
+            val isResched = rescheduled.contains(ex.id)
+            val isReq = (ex.isRequiredOn(dow) && !postponed.contains(ex.id)) || isResched
+            if (!isReq) continue
             handledIds.add(ex.id)
             val entry = loggedEntries[ex.id]
             result.add(
@@ -915,6 +1398,10 @@ class AppRepository private constructor(private val appContext: Context) {
                     isEasyDay = entry?.isEasyDay ?: (record?.globalEasyDay == true),
                     isOptional = false,
                     isCalibration = entry?.isCalibration == true,
+                    isDeload = entry?.isDeload == true,
+                    weightKg = entry?.weightKg ?: ex.weightKg,
+                    userNote = entry?.userNote.orEmpty(),
+                    effortRating = entry?.effortRating,
                     isFuture = isFuture
                 )
             )
@@ -937,6 +1424,10 @@ class AppRepository private constructor(private val appContext: Context) {
                     isEasyDay = entry.isEasyDay,
                     isOptional = entry.isOptional,
                     isCalibration = entry.isCalibration,
+                    isDeload = entry.isDeload,
+                    weightKg = entry.weightKg,
+                    userNote = entry.userNote,
+                    effortRating = entry.effortRating,
                     isFuture = isFuture
                 )
             )
@@ -944,7 +1435,7 @@ class AppRepository private constructor(private val appContext: Context) {
 
         // 3. Optional exercises scheduled on this weekday (shown for context)
         for (ex in data.exercises) {
-            if (!ex.isOptionalOn(dow) || handledIds.contains(ex.id)) continue
+            if (!ex.isOptionalOn(dow) || postponed.contains(ex.id) || handledIds.contains(ex.id)) continue
             result.add(
                 CalendarDayDetailItem(
                     exerciseId = ex.id,
@@ -956,6 +1447,7 @@ class AppRepository private constructor(private val appContext: Context) {
                     normalTarget = ex.currentTarget,
                     isEasyDay = false,
                     isOptional = true,
+                    weightKg = ex.weightKg,
                     isFuture = isFuture
                 )
             )
@@ -966,6 +1458,8 @@ class AppRepository private constructor(private val appContext: Context) {
 
     companion object {
         private const val FILE_NAME = "softstep_data.json"
+        private const val PREFS_META = "softstep_repo_meta"
+        private const val KEY_DELOAD_DISMISSED_DATE = "deload_dismissed_date"
 
         @Volatile
         private var instance: AppRepository? = null
