@@ -6,6 +6,8 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Optional: used only when user configures their own Gemini API key in Settings -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Android Health Connect (Android 14+) -->
     <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
@@ -30,6 +32,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".ui.ExerciseWorkoutActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.MainActivity" />
 
         <!-- Required by Android Health Connect for permission rationale & privacy policy -->
         <activity

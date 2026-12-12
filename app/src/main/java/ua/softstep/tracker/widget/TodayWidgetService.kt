@@ -60,7 +60,7 @@ private class TodayWidgetFactory(private val context: Context) : RemoteViewsServ
         val normDisplay = when {
             item.exercise.needsCalibration && !isDone -> "Замір макс."
             entry.isCalibration && isDone -> "Макс: ${entry.effectiveTarget} ${item.exercise.type.unitShortUa}"
-            else -> item.exercise.formatNorm(entry.effectiveTarget, entry.plannedSets)
+            else -> item.exercise.formatNorm(entry.effectiveTarget, entry.plannedSets, entry.pyramidEnabled, entry.pyramidDropPercent)
         }
 
         rv.setTextViewText(R.id.widget_item_status, statusSymbol)

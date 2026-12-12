@@ -28,20 +28,24 @@ class MainActivity : Activity() {
 
     private lateinit var repository: AppRepository
     private lateinit var tabContainer: FrameLayout
+    private lateinit var bottomNav: View
 
     private lateinit var todayView: View
     private lateinit var calendarView: View
+    private lateinit var aiChatView: View
     private lateinit var chartsView: View
     private lateinit var exercisesView: View
     private lateinit var settingsView: View
 
     private lateinit var todayController: TodayTabController
     private lateinit var calendarController: CalendarTabController
+    private lateinit var aiChatController: AiChatTabController
     private lateinit var chartsController: ChartsTabController
     private lateinit var exercisesController: ExercisesTabController
     private lateinit var settingsController: SettingsTabController
 
     private var currentTab: Int = TAB_TODAY
+    private var isSettingsOpen: Boolean = false
     private var pendingExportJson: String? = null
     private var pendingImportCallback: ((String) -> Unit)? = null
 
@@ -55,10 +59,12 @@ class MainActivity : Activity() {
 
         repository = AppRepository.getInstance(this)
         tabContainer = findViewById(R.id.tab_content_container)
+        bottomNav = findViewById(R.id.bottom_nav)
 
         val inflater = LayoutInflater.from(this)
         todayView = inflater.inflate(R.layout.view_tab_today, tabContainer, false)
         calendarView = inflater.inflate(R.layout.view_tab_calendar, tabContainer, false)
+        aiChatView = inflater.inflate(R.layout.view_tab_ai_chat, tabContainer, false)
         chartsView = inflater.inflate(R.layout.view_tab_charts, tabContainer, false)
         exercisesView = inflater.inflate(R.layout.view_tab_exercises, tabContainer, false)
         settingsView = inflater.inflate(R.layout.view_tab_settings, tabContainer, false)
@@ -70,15 +76,27 @@ class MainActivity : Activity() {
             onDataChanged = { onAppStateChanged(rescheduleAlarms = false) },
             onPlanChanged = { onAppStateChanged(rescheduleAlarms = true) },
             onOpenImportJson = {
-                selectTab(TAB_SETTINGS)
+                openSettings()
                 settingsController.openImportDialog()
-            }
+            },
+            onOpenSettings = { openSettings() }
         )
 
         calendarController = CalendarTabController(
             context = this,
             rootView = calendarView,
             repository = repository
+        )
+
+        aiChatController = AiChatTabController(
+            context = this,
+            rootView = aiChatView,
+            repository = repository,
+            onOpenSettings = { openSettings() },
+            onPlanImported = {
+                onAppStateChanged(rescheduleAlarms = true)
+                selectTab(TAB_TODAY)
+            }
         )
 
         chartsController = ChartsTabController(
@@ -107,17 +125,23 @@ class MainActivity : Activity() {
             onThemeChanged = {
                 TodayWidgetProvider.requestUpdate(this)
                 recreate()
-            }
+            },
+            onBackClick = { closeSettings() }
         )
 
         setupBottomNavigation()
 
-        val initialTab = savedInstanceState?.getInt(STATE_CURRENT_TAB, TAB_TODAY)
+        currentTab = savedInstanceState?.getInt(STATE_CURRENT_TAB, TAB_TODAY)
             ?: intent?.getIntExtra(EXTRA_OPEN_TAB, TAB_TODAY)
             ?: TAB_TODAY
-        selectTab(initialTab)
+        isSettingsOpen = savedInstanceState?.getBoolean(STATE_SETTINGS_OPEN, false) ?: false
 
-        // Request Android 13+ notification permission politely on first launch & ensure schedule
+        if (isSettingsOpen) {
+            openSettings()
+        } else {
+            selectTab(currentTab)
+        }
+
         NotificationHelper.ensureChannel(this)
         if (Build.VERSION.SDK_INT >= 33 && !NotificationHelper.hasNotificationPermission(this)) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_POST_NOTIFICATIONS)
@@ -130,20 +154,36 @@ class MainActivity : Activity() {
         super.onNewIntent(intent)
         setIntent(intent)
         val tab = intent.getIntExtra(EXTRA_OPEN_TAB, TAB_TODAY)
+        isSettingsOpen = false
         selectTab(tab)
     }
 
     override fun onResume() {
         super.onResume()
         repository.reloadFromDisk()
-        renderCurrentTab()
+        renderCurrentScreen()
         TodayWidgetProvider.requestUpdate(this)
         maybeOfferInitialHealthHistorySync()
+    }
+
+    @Deprecated("Using native Activity back handler without AndroidX")
+    override fun onBackPressed() {
+        if (isSettingsOpen) {
+            closeSettings()
+            return
+        }
+        if (currentTab != TAB_TODAY) {
+            selectTab(TAB_TODAY)
+            return
+        }
+        @Suppress("DEPRECATION")
+        super.onBackPressed()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt(STATE_CURRENT_TAB, currentTab)
+        outState.putBoolean(STATE_SETTINGS_OPEN, isSettingsOpen)
     }
 
     private fun applyChromeColors() {
@@ -156,7 +196,7 @@ class MainActivity : Activity() {
         val root = findViewById<View>(R.id.main_root)
         root.setOnApplyWindowInsetsListener { v, insets ->
             if (Build.VERSION.SDK_INT >= 30) {
-                val bars = insets.getInsets(WindowInsets.Type.systemBars())
+                val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime())
                 v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             } else {
                 @Suppress("DEPRECATION")
@@ -174,34 +214,54 @@ class MainActivity : Activity() {
     private fun setupBottomNavigation() {
         findViewById<LinearLayout>(R.id.nav_today).setOnClickListener { selectTab(TAB_TODAY) }
         findViewById<LinearLayout>(R.id.nav_calendar).setOnClickListener { selectTab(TAB_CALENDAR) }
+        findViewById<LinearLayout>(R.id.nav_ai).setOnClickListener { selectTab(TAB_AI) }
         findViewById<LinearLayout>(R.id.nav_charts).setOnClickListener { selectTab(TAB_CHARTS) }
         findViewById<LinearLayout>(R.id.nav_exercises).setOnClickListener { selectTab(TAB_EXERCISES) }
-        findViewById<LinearLayout>(R.id.nav_settings).setOnClickListener { selectTab(TAB_SETTINGS) }
+    }
+
+    private fun openSettings() {
+        isSettingsOpen = true
+        bottomNav.visibility = View.GONE
+        tabContainer.removeAllViews()
+        tabContainer.addView(settingsView)
+        settingsController.render()
+    }
+
+    private fun closeSettings() {
+        isSettingsOpen = false
+        bottomNav.visibility = View.VISIBLE
+        selectTab(currentTab)
     }
 
     private fun selectTab(tab: Int) {
-        currentTab = tab.coerceIn(TAB_TODAY, TAB_SETTINGS)
+        isSettingsOpen = false
+        bottomNav.visibility = View.VISIBLE
+        currentTab = tab.coerceIn(TAB_TODAY, TAB_EXERCISES)
         tabContainer.removeAllViews()
         val view = when (currentTab) {
             TAB_TODAY -> todayView
             TAB_CALENDAR -> calendarView
+            TAB_AI -> aiChatView
             TAB_CHARTS -> chartsView
             TAB_EXERCISES -> exercisesView
-            TAB_SETTINGS -> settingsView
             else -> todayView
         }
         tabContainer.addView(view)
         updateBottomNavStyles()
-        renderCurrentTab()
+        renderCurrentScreen()
     }
 
-    private fun renderCurrentTab() {
+    private fun renderCurrentScreen() {
+        if (isSettingsOpen) {
+            settingsController.render()
+            return
+        }
         when (currentTab) {
             TAB_TODAY -> todayController.render()
             TAB_CALENDAR -> calendarController.render()
+            TAB_AI -> aiChatController.render()
             TAB_CHARTS -> chartsController.render()
             TAB_EXERCISES -> exercisesController.render()
-            TAB_SETTINGS -> settingsController.render()
         }
     }
 
@@ -210,21 +270,39 @@ class MainActivity : Activity() {
         val activeColor = c.accent
         val inactiveColor = c.textMuted
 
-        val pairs = listOf(
+        val regularTabs = listOf(
             Triple(TAB_TODAY, R.id.nav_today_icon, R.id.nav_today_label),
             Triple(TAB_CALENDAR, R.id.nav_calendar_icon, R.id.nav_calendar_label),
             Triple(TAB_CHARTS, R.id.nav_charts_icon, R.id.nav_charts_label),
-            Triple(TAB_EXERCISES, R.id.nav_exercises_icon, R.id.nav_exercises_label),
-            Triple(TAB_SETTINGS, R.id.nav_settings_icon, R.id.nav_settings_label)
+            Triple(TAB_EXERCISES, R.id.nav_exercises_icon, R.id.nav_exercises_label)
         )
 
-        for ((tabId, iconId, labelId) in pairs) {
+        for ((tabId, iconId, labelId) in regularTabs) {
             val active = tabId == currentTab
             val color = if (active) activeColor else inactiveColor
             findViewById<ImageView>(iconId).setColorFilter(color)
             val label = findViewById<TextView>(labelId)
             label.setTextColor(color)
             label.setTypeface(null, if (active) Typeface.BOLD else Typeface.NORMAL)
+        }
+
+        // Highlighted center AI pill
+        val aiActive = currentTab == TAB_AI
+        val aiPill = findViewById<View>(R.id.nav_ai_pill)
+        val aiIcon = findViewById<ImageView>(R.id.nav_ai_icon)
+        val aiLabel = findViewById<TextView>(R.id.nav_ai_label)
+        val pillRadius = UiHelpers.dp(this, 17).toFloat()
+
+        if (aiActive) {
+            aiPill.background = UiHelpers.roundedBg(c.accent, pillRadius)
+            aiIcon.setColorFilter(c.onAccent)
+            aiLabel.setTextColor(c.accent)
+            aiLabel.setTypeface(null, Typeface.BOLD)
+        } else {
+            aiPill.background = UiHelpers.roundedBg(c.accentSoft, pillRadius, c.accentBorder, UiHelpers.dp(this, 1))
+            aiIcon.setColorFilter(c.accent)
+            aiLabel.setTextColor(c.textSecondary)
+            aiLabel.setTypeface(null, Typeface.NORMAL)
         }
     }
 
@@ -233,7 +311,7 @@ class MainActivity : Activity() {
             ReminderScheduler.rescheduleAll(this)
         }
         TodayWidgetProvider.requestUpdate(this)
-        renderCurrentTab()
+        renderCurrentScreen()
     }
 
     private fun requestNotificationAndAlarmPermissions() {
@@ -249,7 +327,7 @@ class MainActivity : Activity() {
                 startActivity(intent)
                 return
             } catch (_: Exception) {
-                // Fall through to app notification settings
+                // Fall through
             }
         }
         try {
@@ -270,14 +348,12 @@ class MainActivity : Activity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == REQ_POST_NOTIFICATIONS) {
             ReminderScheduler.rescheduleAll(this)
-            if (currentTab == TAB_SETTINGS) {
-                settingsController.render()
-            }
+            if (isSettingsOpen) settingsController.render()
         } else if (requestCode == REQ_HEALTH_CONNECT) {
             if (HealthConnectSync.hasExerciseWritePermission(this)) {
                 HealthConnectSync.setEnabled(this, true)
                 HealthConnectSync.refreshWeightFromHealthConnect(this) {
-                    if (currentTab == TAB_SETTINGS) settingsController.render()
+                    if (isSettingsOpen) settingsController.render()
                 }
                 Toast.makeText(this, "Health Connect підключено ✓", Toast.LENGTH_SHORT).show()
                 maybeOfferInitialHealthHistorySync()
@@ -288,9 +364,7 @@ class MainActivity : Activity() {
                     Toast.LENGTH_LONG
                 ).show()
             }
-            if (currentTab == TAB_SETTINGS) {
-                settingsController.render()
-            }
+            if (isSettingsOpen) settingsController.render()
         }
     }
 
@@ -316,7 +390,7 @@ class MainActivity : Activity() {
                     } else {
                         Toast.makeText(this, "Передано в Health Connect: $synced вправ ✓", Toast.LENGTH_LONG).show()
                     }
-                    if (currentTab == TAB_SETTINGS) settingsController.render()
+                    if (isSettingsOpen) settingsController.render()
                 }
             }
             .setNegativeButton("Тільки нові", null)
@@ -395,11 +469,12 @@ class MainActivity : Activity() {
         const val EXTRA_OPEN_TAB = "extra_open_tab"
         const val TAB_TODAY = 0
         const val TAB_CALENDAR = 1
-        const val TAB_CHARTS = 2
-        const val TAB_EXERCISES = 3
-        const val TAB_SETTINGS = 4
+        const val TAB_AI = 2
+        const val TAB_CHARTS = 3
+        const val TAB_EXERCISES = 4
 
         private const val STATE_CURRENT_TAB = "state_current_tab"
+        private const val STATE_SETTINGS_OPEN = "state_settings_open"
         private const val REQ_POST_NOTIFICATIONS = 2001
         private const val REQ_CREATE_JSON_FILE = 2002
         private const val REQ_OPEN_JSON_FILE = 2003

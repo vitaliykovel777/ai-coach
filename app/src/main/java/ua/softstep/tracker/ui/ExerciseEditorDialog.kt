@@ -46,12 +46,15 @@ class ExerciseEditorDialog(
         val etEasyPct = view.findViewById<EditText>(R.id.et_ex_easy_pct)
         val etCurrentTarget = view.findViewById<EditText>(R.id.et_ex_current_target)
         val btnRecalc = view.findViewById<TextView>(R.id.btn_recalc_start_target)
+        val swPyramid = view.findViewById<Switch>(R.id.sw_ex_pyramid)
+        val etPyramidDrop = view.findViewById<EditText>(R.id.et_ex_pyramid_drop)
+        val etRestSec = view.findViewById<EditText>(R.id.et_ex_rest_sec)
         val tvError = view.findViewById<TextView>(R.id.tv_ex_editor_error)
 
         // Apply active theme colors to editor labels, inputs, switches & buttons
         ThemeManager.styleStaticLabels(view, c)
         view.findViewById<TextView>(R.id.tv_ex_progression_header)?.setTextColor(c.accent)
-        for (et in listOf(etName, etNote, etMax, etStartPct, etDirectStart, etSets, etStep, etStreakReq, etEasyPct, etCurrentTarget)) {
+        for (et in listOf(etName, etNote, etMax, etStartPct, etDirectStart, etSets, etStep, etStreakReq, etEasyPct, etCurrentTarget, etPyramidDrop, etRestSec)) {
             et.background = ThemeManager.inputBg(context, c)
             et.setTextColor(c.textPrimary)
             et.setHintTextColor(c.textMuted)
@@ -60,6 +63,7 @@ class ExerciseEditorDialog(
         ThemeManager.tintSwitch(swEnabled, c)
         ThemeManager.tintSwitch(swReminder, c)
         ThemeManager.tintSwitch(swCalibration, c)
+        ThemeManager.tintSwitch(swPyramid, c)
         tvCalibrationHint.setTextColor(c.textSecondary)
         btnScheduleRecalibration.background = ThemeManager.pillOutlineBg(context, c)
         btnScheduleRecalibration.setTextColor(c.accent)
@@ -132,6 +136,9 @@ class ExerciseEditorDialog(
         etStreakReq.setText(base.successStreakToProgress.toString())
         etEasyPct.setText(base.easyDayReductionPercent.toString())
         etCurrentTarget.setText(base.currentTarget.toString())
+        swPyramid.isChecked = base.pyramidEnabled
+        etPyramidDrop.setText(base.pyramidDropPercent.toString())
+        etRestSec.setText(base.restSeconds.toString())
 
         val selectedMainDays = base.days.toMutableSet()
         val selectedOptDays = (base.optionalDays - base.days).toMutableSet()
@@ -318,6 +325,20 @@ class ExerciseEditorDialog(
                     return@setOnClickListener
                 }
 
+                val pyramidDrop = etPyramidDrop.text.toString().trim().toIntOrNull()
+                if (pyramidDrop == null || pyramidDrop !in 5..40) {
+                    tvError.text = "Спад піраміди має бути від 5% до 40%."
+                    tvError.visibility = View.VISIBLE
+                    return@setOnClickListener
+                }
+
+                val restSec = etRestSec.text.toString().trim().toIntOrNull()
+                if (restSec == null || restSec !in 0..600) {
+                    tvError.text = "Відпочинок між підходами має бути від 0 до 600 сек."
+                    tvError.visibility = View.VISIBLE
+                    return@setOnClickListener
+                }
+
                 val currentTargetInput = etCurrentTarget.text.toString().trim().toIntOrNull()
                 val finalCurrentTarget = if (currentTargetInput != null && currentTargetInput >= 1) {
                     // If creating a new exercise and user didn't manually change currentTarget from default 10, recompute
@@ -352,7 +373,10 @@ class ExerciseEditorDialog(
                     easyDayReductionPercent = easyPct,
                     currentTarget = finalCurrentTarget,
                     consecutiveSuccesses = if (swCalibration.isChecked && existing?.needsCalibration == false) 0 else base.consecutiveSuccesses,
-                    needsCalibration = swCalibration.isChecked
+                    needsCalibration = swCalibration.isChecked,
+                    pyramidEnabled = swPyramid.isChecked,
+                    pyramidDropPercent = pyramidDrop,
+                    restSeconds = restSec
                 )
 
                 onSave(saved)

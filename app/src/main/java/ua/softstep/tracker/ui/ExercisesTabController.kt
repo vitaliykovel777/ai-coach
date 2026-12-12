@@ -167,10 +167,15 @@ class ExercisesTabController(
             })
         }
 
+        val extraMeta = buildList {
+            if (ex.pyramidEnabled) add("піраміда −${ex.pyramidDropPercent}%")
+            if (ex.restSeconds > 0) add("відп. ${ex.restSeconds}с")
+        }.joinToString(" · ")
+        val suffix = if (extraMeta.isNotEmpty()) "  ·  $extraMeta" else ""
         val statsLine = if (ex.needsCalibration) {
-            "Очікує замір макс. · старт ${ex.startPercent}% · ${ex.sets} підх. · +${ex.progressionStep} після ${ex.successStreakToProgress} поспіль"
+            "Очікує замір макс. · старт ${ex.startPercent}% · ${ex.sets} підх.$suffix"
         } else {
-            "Норма: ${ex.formatNorm()}  ·  Макс: ${ex.comfortableMax}  ·  +${ex.progressionStep} після ${ex.successStreakToProgress} поспіль  ·  Легкий: −${ex.easyDayReductionPercent}%"
+            "Норма: ${ex.formatNorm()}  ·  Макс: ${ex.comfortableMax}  ·  +${ex.progressionStep} після ${ex.successStreakToProgress}$suffix"
         }
         card.addView(TextView(context).apply {
             text = statsLine

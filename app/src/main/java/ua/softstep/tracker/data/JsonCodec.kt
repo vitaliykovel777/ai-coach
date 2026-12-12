@@ -198,6 +198,9 @@ object JsonCodec {
 
             val consecutiveSuccesses = item.optInt("consecutiveSuccesses", 0).coerceAtLeast(0)
             val needsCalibration = item.optBoolean("needsCalibration", false)
+            val pyramidEnabled = item.optBoolean("pyramidEnabled", false)
+            val pyramidDropPercent = item.optInt("pyramidDropPercent", 15).coerceIn(5, 40)
+            val restSeconds = item.optInt("restSeconds", 90).coerceIn(0, 600)
 
             parsedExercises.add(
                 Exercise(
@@ -219,7 +222,10 @@ object JsonCodec {
                     easyDayReductionPercent = easyReduction,
                     currentTarget = currentTarget,
                     consecutiveSuccesses = consecutiveSuccesses,
-                    needsCalibration = needsCalibration
+                    needsCalibration = needsCalibration,
+                    pyramidEnabled = pyramidEnabled,
+                    pyramidDropPercent = pyramidDropPercent,
+                    restSeconds = restSeconds
                 )
             )
         }
@@ -270,6 +276,9 @@ object JsonCodec {
         obj.put("currentTarget", ex.currentTarget)
         obj.put("consecutiveSuccesses", ex.consecutiveSuccesses)
         obj.put("needsCalibration", ex.needsCalibration)
+        obj.put("pyramidEnabled", ex.pyramidEnabled)
+        obj.put("pyramidDropPercent", ex.pyramidDropPercent)
+        obj.put("restSeconds", ex.restSeconds)
         return obj
     }
 
@@ -290,6 +299,9 @@ object JsonCodec {
             eObj.put("isOptional", entry.isOptional)
             eObj.put("isCalibration", entry.isCalibration)
             if (entry.calibratedMax != null) eObj.put("calibratedMax", entry.calibratedMax)
+            eObj.put("pyramidEnabled", entry.pyramidEnabled)
+            eObj.put("pyramidDropPercent", entry.pyramidDropPercent)
+            if (entry.effortRating != null) eObj.put("effortRating", entry.effortRating)
             eObj.put("progressionApplied", entry.progressionApplied)
             if (entry.preCompletionTarget != null) eObj.put("preCompletionTarget", entry.preCompletionTarget)
             if (entry.preCompletionStreak != null) eObj.put("preCompletionStreak", entry.preCompletionStreak)
@@ -327,6 +339,9 @@ object JsonCodec {
                     isOptional = e.optBoolean("isOptional", false),
                     isCalibration = e.optBoolean("isCalibration", false),
                     calibratedMax = if (e.has("calibratedMax") && !e.isNull("calibratedMax")) e.optInt("calibratedMax") else null,
+                    pyramidEnabled = e.optBoolean("pyramidEnabled", false),
+                    pyramidDropPercent = e.optInt("pyramidDropPercent", 15).coerceIn(5, 40),
+                    effortRating = if (e.has("effortRating") && !e.isNull("effortRating")) e.optString("effortRating") else null,
                     progressionApplied = e.optBoolean("progressionApplied", false),
                     preCompletionTarget = if (e.has("preCompletionTarget") && !e.isNull("preCompletionTarget")) e.optInt("preCompletionTarget") else null,
                     preCompletionStreak = if (e.has("preCompletionStreak") && !e.isNull("preCompletionStreak")) e.optInt("preCompletionStreak") else null,

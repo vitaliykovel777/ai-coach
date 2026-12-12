@@ -50,7 +50,10 @@ data class Exercise(
     val easyDayReductionPercent: Int = 25,
     val currentTarget: Int = calculateStartTarget(10, 65, null),
     val consecutiveSuccesses: Int = 0,
-    val needsCalibration: Boolean = false
+    val needsCalibration: Boolean = false,
+    val pyramidEnabled: Boolean = false,
+    val pyramidDropPercent: Int = 15,
+    val restSeconds: Int = 90
 ) {
     fun computedStartTarget(): Int = calculateStartTarget(comfortableMax, startPercent, directStartValue)
 
@@ -58,6 +61,48 @@ data class Exercise(
         val factor = (100 - easyDayReductionPercent.coerceIn(5, 70)) / 100.0
         val reduced = (baseTarget * factor).roundToInt()
         return max(1, minOf(baseTarget, reduced))
+    }
+
+    /**
+     * Target value for a specific 1-based set number (supports straight sets or descending pyramid).
+     */
+    fun targetForSet(
+        baseTarget: Int = currentTarget,
+        setNumber: Int = 1,
+        usePyramid: Boolean = pyramidEnabled,
+        dropPercent: Int = pyramidDropPercent
+    ): Int {
+        val safeBase = max(1, baseTarget)
+        if (!usePyramid || setNumber <= 1) return safeBase
+        val drop = dropPercent.coerceIn(5, 40)
+        var value = safeBase
+        for (idx in 2..setNumber) {
+            val factor = (1.0 - (idx - 1) * (drop / 100.0)).coerceAtLeast(0.35)
+            val candidate = max(1, (safeBase * factor).roundToInt())
+            // Keep descending monotonic and drop by at least 1 when value > 1
+            value = if (value > 1) minOf(value - 1, candidate) else 1
+        }
+        return max(1, value)
+    }
+
+    fun setTargets(
+        baseTarget: Int = currentTarget,
+        setCount: Int = sets,
+        usePyramid: Boolean = pyramidEnabled,
+        dropPercent: Int = pyramidDropPercent
+    ): List<Int> {
+        val count = max(1, setCount)
+        return (1..count).map { s -> targetForSet(baseTarget, s, usePyramid, dropPercent) }
+    }
+
+    fun totalVolume(
+        baseTarget: Int = currentTarget,
+        completedSets: Int,
+        usePyramid: Boolean = pyramidEnabled,
+        dropPercent: Int = pyramidDropPercent
+    ): Int {
+        if (completedSets <= 0) return 0
+        return (1..completedSets).sumOf { s -> targetForSet(baseTarget, s, usePyramid, dropPercent) }
     }
 
     fun isRequiredOn(dayOfWeekIso: Int): Boolean = enabled && days.contains(dayOfWeekIso)
@@ -81,13 +126,18 @@ data class Exercise(
         ExerciseType.CYCLES -> "$value циклів"
     }
 
-    fun formatNorm(targetValue: Int = currentTarget, setCount: Int = sets): String {
-        val unit = when (type) {
-            ExerciseType.SECONDS -> "$targetValue сек"
-            ExerciseType.REPS -> "$targetValue повт."
-            ExerciseType.CYCLES -> "$targetValue циклів"
+    fun formatNorm(
+        targetValue: Int = currentTarget,
+        setCount: Int = sets,
+        usePyramid: Boolean = pyramidEnabled,
+        dropPercent: Int = pyramidDropPercent
+    ): String {
+        val unitShort = type.unitShortUa
+        if (usePyramid && setCount > 1) {
+            val list = setTargets(targetValue, setCount, true, dropPercent)
+            return "${list.joinToString("–")} $unitShort"
         }
-        return "$setCount × $unit"
+        return "$setCount × $targetValue $unitShort"
     }
 
     companion object {
@@ -114,6 +164,9 @@ data class DailyExerciseEntry(
     val isOptional: Boolean = false,
     val isCalibration: Boolean = false,
     val calibratedMax: Int? = null,
+    val pyramidEnabled: Boolean = false,
+    val pyramidDropPercent: Int = 15,
+    val effortRating: String? = null, // "EASY", "COMFORTABLE", "HARD"
     val progressionApplied: Boolean = false,
     val preCompletionTarget: Int? = null,
     val preCompletionStreak: Int? = null,
@@ -198,7 +251,8 @@ object DefaultPlan {
             successStreakToProgress = 2,
             easyDayReductionPercent = 25,
             currentTarget = Exercise.calculateStartTarget(6, 65, null),
-            consecutiveSuccesses = 0
+            consecutiveSuccesses = 0,
+            restSeconds = 120
         ),
         Exercise(
             id = "push_ups",
@@ -218,7 +272,8 @@ object DefaultPlan {
             successStreakToProgress = 2,
             easyDayReductionPercent = 25,
             currentTarget = Exercise.calculateStartTarget(20, 65, null),
-            consecutiveSuccesses = 0
+            consecutiveSuccesses = 0,
+            restSeconds = 120
         ),
         Exercise(
             id = "plank",
@@ -238,7 +293,8 @@ object DefaultPlan {
             successStreakToProgress = 2,
             easyDayReductionPercent = 25,
             currentTarget = Exercise.calculateStartTarget(60, 65, null),
-            consecutiveSuccesses = 0
+            consecutiveSuccesses = 0,
+            restSeconds = 90
         ),
         Exercise(
             id = "squats",
@@ -258,7 +314,8 @@ object DefaultPlan {
             successStreakToProgress = 2,
             easyDayReductionPercent = 25,
             currentTarget = Exercise.calculateStartTarget(30, 65, null),
-            consecutiveSuccesses = 0
+            consecutiveSuccesses = 0,
+            restSeconds = 120
         ),
         Exercise(
             id = "glute_bridge",
@@ -278,7 +335,8 @@ object DefaultPlan {
             successStreakToProgress = 2,
             easyDayReductionPercent = 25,
             currentTarget = Exercise.calculateStartTarget(15, 65, null),
-            consecutiveSuccesses = 0
+            consecutiveSuccesses = 0,
+            restSeconds = 90
         ),
         Exercise(
             id = "lying_leg_raises",
@@ -298,7 +356,8 @@ object DefaultPlan {
             successStreakToProgress = 2,
             easyDayReductionPercent = 25,
             currentTarget = Exercise.calculateStartTarget(15, 65, null),
-            consecutiveSuccesses = 0
+            consecutiveSuccesses = 0,
+            restSeconds = 90
         ),
         Exercise(
             id = "chin_ups",
@@ -318,7 +377,8 @@ object DefaultPlan {
             successStreakToProgress = 2,
             easyDayReductionPercent = 25,
             currentTarget = Exercise.calculateStartTarget(6, 65, null),
-            consecutiveSuccesses = 0
+            consecutiveSuccesses = 0,
+            restSeconds = 120
         ),
         Exercise(
             id = "wide_push_ups",
@@ -338,7 +398,8 @@ object DefaultPlan {
             successStreakToProgress = 2,
             easyDayReductionPercent = 25,
             currentTarget = Exercise.calculateStartTarget(18, 65, null),
-            consecutiveSuccesses = 0
+            consecutiveSuccesses = 0,
+            restSeconds = 120
         ),
         Exercise(
             id = "crunches",
@@ -358,7 +419,8 @@ object DefaultPlan {
             successStreakToProgress = 2,
             easyDayReductionPercent = 25,
             currentTarget = Exercise.calculateStartTarget(20, 65, null),
-            consecutiveSuccesses = 0
+            consecutiveSuccesses = 0,
+            restSeconds = 90
         )
     )
 }

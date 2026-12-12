@@ -5,7 +5,8 @@
     <string name="widget_description">Список вправ на сьогодні з поточною нормою та прогресом</string>
     <string name="tab_today">Сьогодні</string>
     <string name="tab_calendar">Календар</string>
+    <string name="tab_ai">ШІ-чат</string>
     <string name="tab_charts">Графіки</string>
     <string name="tab_exercises">Вправи</string>
-    <string name="tab_settings">Налашт.</string>
+    <string name="tab_settings">Налаштування</string>
 </resources>

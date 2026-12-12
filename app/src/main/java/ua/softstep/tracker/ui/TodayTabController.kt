@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Typeface
 import android.view.Gravity
 import android.view.View
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -20,10 +21,13 @@ class TodayTabController(
     private val repository: AppRepository,
     private val onDataChanged: () -> Unit,
     private val onPlanChanged: () -> Unit,
-    private val onOpenImportJson: () -> Unit
+    private val onOpenImportJson: () -> Unit,
+    private val onOpenSettings: () -> Unit
 ) {
     private val tvAppSubtitle: TextView = rootView.findViewById(R.id.today_app_subtitle)
     private val tvDateTitle: TextView = rootView.findViewById(R.id.today_date_title)
+    private val btnOpenSettings: View = rootView.findViewById(R.id.btn_open_settings)
+    private val ivOpenSettingsIcon: ImageView = rootView.findViewById(R.id.iv_open_settings_icon)
     private val summaryCard: View = rootView.findViewById(R.id.today_summary_card)
     private val tvProgressTitle: TextView = rootView.findViewById(R.id.today_progress_title)
     private val tvProgressSubtitle: TextView = rootView.findViewById(R.id.today_progress_subtitle)
@@ -32,6 +36,8 @@ class TodayTabController(
     private val container: LinearLayout = rootView.findViewById(R.id.today_exercises_container)
 
     init {
+        btnOpenSettings.setOnClickListener { onOpenSettings() }
+
         btnGlobalEasy.setOnClickListener {
             val feedback = repository.toggleGlobalEasyDay(LocalDate.now())
             feedback.message?.let { showToast(it) }
@@ -48,6 +54,8 @@ class TodayTabController(
         tvAppSubtitle.setTextColor(c.accent)
         tvDateTitle.text = DayNamesUa.formatDateFull(today)
         tvDateTitle.setTextColor(c.textPrimary)
+        btnOpenSettings.background = ThemeManager.pillOutlineBg(context, c)
+        ivOpenSettingsIcon.setColorFilter(c.textPrimary)
 
         summaryCard.background = ThemeManager.cardBg(context, c)
         tvProgressTitle.setTextColor(c.textPrimary)
@@ -280,15 +288,7 @@ class TodayTabController(
                         render()
                     }.show()
                 } else {
-                    ExerciseWorkoutDialog(
-                        context = context,
-                        repository = repository,
-                        exerciseId = ex.id,
-                        onStateChanged = {
-                            onDataChanged()
-                            render()
-                        }
-                    ).show()
+                    context.startActivity(ExerciseWorkoutActivity.createIntent(context, ex.id))
                 }
             }
         }
@@ -345,6 +345,7 @@ class TodayTabController(
             setTextColor(if (isDone && !isEasy) c.accent else c.textPrimary)
         })
 
+        val normFormatted = ex.formatNorm(entry.effectiveTarget, entry.plannedSets, entry.pyramidEnabled, entry.pyramidDropPercent)
         val normLine = when {
             needsCal -> "Перший замір максимуму (${ex.startPercent}%)"
             entry.isCalibration && isDone -> {
@@ -352,9 +353,9 @@ class TodayTabController(
                 "Замір макс.: ${ex.formatValue(measured)}"
             }
             isEasy && entry.effectiveTarget < entry.normalTarget ->
-                "${ex.formatNorm(entry.effectiveTarget, entry.plannedSets)} · м’яко"
+                "$normFormatted · м’яко"
             else ->
-                ex.formatNorm(entry.effectiveTarget, entry.plannedSets)
+                normFormatted
         }
 
         mid.addView(TextView(context).apply {

@@ -15,9 +15,11 @@ object AiPromptBuilder {
 3. Перше виконання = замір максимуму ("needsCalibration": true):
    - Якщо поставити "needsCalibration": true, додаток при першому виконанні вправи попросить зробити 1 комфортний підхід, зарахує його за той день і сам розрахує робочу норму як startPercent% від заміряного максимуму.
    - Якщо ж для якоїсь вправи краще задати фіксовану норму одразу (наприклад, розтяжка 60 сек), став "needsCalibration": false і вкажи "directStartValue": 60 (та "currentTarget": 60).
-4. М’яка прогресія:
+4. М’яка прогресія, спадні підходи (піраміда) та відпочинок:
    - Робоча норма збільшується на "progressionStep" ЛИШЕ після "successStreakToProgress" успішних виконань поспіль (зазвичай 2–3) без натискання «Важко / Відкат».
    - У «Легкий день / Відкат» норма на сьогодні автоматично зменшується на "easyDayReductionPercent"% (зазвичай 20–30%) без штрафів.
+   - "pyramidEnabled": true — спадні підходи (1-й підхід найбільший, кожен наступний легший на "pyramidDropPercent"%, зазвичай 15%; наприклад 12–10–8); false — рівні підходи.
+   - "restSeconds": авто-таймер відпочинку між підходами в секундах (0..600; 90–150 для силових, 60–90 для пресу/планки, 0 = вимкнути).
 5. Розклад і сповіщення:
    - "days": масив основних днів тижня числами 1..7 (1=Пн, 2=Вт, 3=Ср, 4=Чт, 5=Пт, 6=Сб, 7=Нд).
    - "optionalDays": масив необов’язкових (бонусних) днів числами 1..7 (не псують календар, якщо пропустити; або []).
@@ -46,6 +48,9 @@ object AiPromptBuilder {
   * "currentTarget": ціле число >= 1
   * "consecutiveSuccesses": 0
   * "needsCalibration": true або false
+  * "pyramidEnabled": true або false (опціонально, за замовчуванням false)
+  * "pyramidDropPercent": ціле число 5..40 (за замовчуванням 15)
+  * "restSeconds": ціле число 0..600 (відпочинок між підходами в сек, за замовчуванням 90)
 
 === ПРИКЛАД ФОРМАТУ ===
 ```json
@@ -71,7 +76,10 @@ object AiPromptBuilder {
       "easyDayReductionPercent": 25,
       "currentTarget": 10,
       "consecutiveSuccesses": 0,
-      "needsCalibration": true
+      "needsCalibration": true,
+      "pyramidEnabled": true,
+      "pyramidDropPercent": 15,
+      "restSeconds": 120
     },
     {
       "id": "plank",

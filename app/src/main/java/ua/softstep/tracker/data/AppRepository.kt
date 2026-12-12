@@ -144,6 +144,8 @@ class AppRepository private constructor(private val appContext: Context) {
                     effectiveTarget = effTarget,
                     isEasyDay = globalEasy,
                     isOptional = isOpt,
+                    pyramidEnabled = ex.pyramidEnabled,
+                    pyramidDropPercent = ex.pyramidDropPercent,
                     progressionApplied = false
                 )
             }
@@ -203,7 +205,9 @@ class AppRepository private constructor(private val appContext: Context) {
             normalTarget = baseTarget,
             effectiveTarget = effTarget,
             isEasyDay = isEasy,
-            isOptional = isOpt
+            isOptional = isOpt,
+            pyramidEnabled = ex.pyramidEnabled,
+            pyramidDropPercent = ex.pyramidDropPercent
         )).copy(completedSets = clampedSets)
 
         var feedbackMessage: String? = null
@@ -686,13 +690,38 @@ class AppRepository private constructor(private val appContext: Context) {
                     type = exercise.type,
                     plannedSets = exercise.sets,
                     normalTarget = baseTarget,
-                    effectiveTarget = eff
+                    effectiveTarget = eff,
+                    pyramidEnabled = exercise.pyramidEnabled,
+                    pyramidDropPercent = exercise.pyramidDropPercent
                 )
                 updatedHistory[todayKey] = todayRec.copy(entries = newEntries)
             }
         }
 
         saveLocked(data.copy(exercises = list, history = updatedHistory))
+    }
+
+    fun setEffortRating(
+        exerciseId: String,
+        rating: String,
+        date: LocalDate = LocalDate.now()
+    ): ActionFeedback = synchronized(lock) {
+        val data = loadData()
+        val dateKey = date.toString()
+        val record = data.history[dateKey] ?: return ActionFeedback()
+        val existing = record.entries[exerciseId] ?: return ActionFeedback()
+        val updatedEntries = record.entries.toMutableMap()
+        updatedEntries[exerciseId] = existing.copy(effortRating = rating)
+        val updatedHistory = data.history.toMutableMap()
+        updatedHistory[dateKey] = record.copy(entries = updatedEntries)
+        saveLocked(data.copy(history = updatedHistory))
+        val msg = when (rating) {
+            "EASY" -> "Позначено «Легко» — чудовий запас сил"
+            "COMFORTABLE" -> "Позначено «Комфортно» — оптимальна м’яка зона"
+            "HARD" -> "Позначено «Важко»"
+            else -> null
+        }
+        ActionFeedback(msg)
     }
 
     fun deleteExercise(exerciseId: String) = synchronized(lock) {
@@ -774,13 +803,27 @@ class AppRepository private constructor(private val appContext: Context) {
             } catch (_: Exception) {
                 continue
             }
+            val exObj = data.exercises.find { it.id == exerciseId }
+            val volume = if (entry.isCalibration) {
+                entry.effectiveTarget
+            } else if (exObj != null) {
+                exObj.totalVolume(
+                    baseTarget = entry.effectiveTarget,
+                    completedSets = entry.completedSets,
+                    usePyramid = entry.pyramidEnabled,
+                    dropPercent = entry.pyramidDropPercent
+                )
+            } else {
+                Exercise(id = entry.exerciseId, name = entry.exerciseName, type = entry.type)
+                    .totalVolume(entry.effectiveTarget, entry.completedSets, entry.pyramidEnabled, entry.pyramidDropPercent)
+            }
             points.add(
                 ExerciseHistoryPoint(
                     date = parsedDate,
                     completedSets = entry.completedSets,
                     plannedSets = entry.plannedSets,
                     targetPerSet = entry.effectiveTarget,
-                    totalVolume = entry.completedSets * entry.effectiveTarget,
+                    totalVolume = volume,
                     isEasyDay = entry.isEasyDay,
                     isCalibration = entry.isCalibration
                 )

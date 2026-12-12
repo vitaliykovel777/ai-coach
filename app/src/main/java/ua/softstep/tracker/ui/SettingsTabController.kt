@@ -4,7 +4,9 @@ import android.app.AlertDialog
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.graphics.Typeface
+import android.net.Uri
 import android.os.Build
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -17,6 +19,9 @@ import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import ua.softstep.tracker.R
+import ua.softstep.tracker.ai.GeminiClient
+import ua.softstep.tracker.ai.GeminiConfig
+import ua.softstep.tracker.ai.GeminiResult
 import ua.softstep.tracker.data.AiPromptBuilder
 import ua.softstep.tracker.data.AppRepository
 import ua.softstep.tracker.data.JsonImportResult
@@ -37,8 +42,10 @@ class SettingsTabController(
     private val onRequestHealthConnect: () -> Unit,
     private val onOpenHealthConnectSettings: () -> Unit,
     private val onConfigUpdated: () -> Unit,
-    private val onThemeChanged: () -> Unit
+    private val onThemeChanged: () -> Unit,
+    private val onBackClick: () -> Unit
 ) {
+    private val btnSettingsBack: TextView = rootView.findViewById(R.id.btn_settings_back)
     private val tvSectionLabel: TextView = rootView.findViewById(R.id.settings_section_label)
     private val tvTitle: TextView = rootView.findViewById(R.id.settings_title)
 
@@ -48,6 +55,17 @@ class SettingsTabController(
     private val tvAppearanceAccentLabel: TextView = rootView.findViewById(R.id.tv_appearance_accent_label)
     private val llThemeModes: LinearLayout = rootView.findViewById(R.id.ll_theme_modes)
     private val llAccentPalettes: LinearLayout = rootView.findViewById(R.id.ll_accent_palettes)
+
+    private val cardGemini: View = rootView.findViewById(R.id.card_gemini_api)
+    private val tvGeminiTitle: TextView = rootView.findViewById(R.id.tv_gemini_title)
+    private val tvGeminiStatus: TextView = rootView.findViewById(R.id.tv_gemini_status)
+    private val tvGeminiGuide: TextView = rootView.findViewById(R.id.tv_gemini_guide)
+    private val btnOpenAiStudio: TextView = rootView.findViewById(R.id.btn_open_ai_studio)
+    private val etGeminiKey: EditText = rootView.findViewById(R.id.et_gemini_api_key)
+    private val btnGeminiSave: TextView = rootView.findViewById(R.id.btn_gemini_save)
+    private val btnGeminiTest: TextView = rootView.findViewById(R.id.btn_gemini_test)
+    private val btnGeminiClear: TextView = rootView.findViewById(R.id.btn_gemini_clear)
+    private val tvGeminiModelHint: TextView = rootView.findViewById(R.id.tv_gemini_model_hint)
 
     private val cardJson: View = rootView.findViewById(R.id.card_json)
     private val tvJsonTitle: TextView = rootView.findViewById(R.id.tv_json_title)
@@ -77,6 +95,7 @@ class SettingsTabController(
     private val tvNotifTitle: TextView = rootView.findViewById(R.id.tv_notif_title)
     private val tvNotifStatus: TextView = rootView.findViewById(R.id.tv_notif_status)
     private val tvExactAlarmStatus: TextView = rootView.findViewById(R.id.tv_exact_alarm_status)
+    private val swBandTimerAlerts: Switch = rootView.findViewById(R.id.sw_band_timer_alerts)
     private val btnRequestNotifPerm: TextView = rootView.findViewById(R.id.btn_request_notif_perm)
     private val btnTestNotif: TextView = rootView.findViewById(R.id.btn_test_notif)
 
@@ -92,6 +111,64 @@ class SettingsTabController(
     private val btnClearPlan: TextView = rootView.findViewById(R.id.btn_clear_plan)
 
     init {
+        btnSettingsBack.setOnClickListener { onBackClick() }
+
+        btnOpenAiStudio.setOnClickListener {
+            try {
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://aistudio.google.com/apikey")))
+            } catch (_: Exception) {
+                Toast.makeText(context, "Відкрийте aistudio.google.com/apikey у браузері", Toast.LENGTH_LONG).show()
+            }
+        }
+
+        btnGeminiSave.setOnClickListener {
+            val key = etGeminiKey.text.toString().trim()
+            if (key.isEmpty()) {
+                Toast.makeText(context, "Вставте API-ключ перед збереженням", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            GeminiConfig.setApiKey(context, key)
+            GeminiConfig.setResolvedAutoModelId(context, "")
+            Toast.makeText(context, "API-ключ Gemini збережено локально ✓", Toast.LENGTH_SHORT).show()
+            render()
+        }
+
+        btnGeminiTest.setOnClickListener {
+            val typed = etGeminiKey.text.toString().trim()
+            val keyToTest = if (typed.isNotEmpty()) typed else GeminiConfig.getApiKey(context)
+            if (keyToTest.isEmpty()) {
+                Toast.makeText(context, "Спочатку вставте API-ключ", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            btnGeminiTest.text = "Перевірка…"
+            btnGeminiTest.isEnabled = false
+            GeminiClient.testConnection(context, keyToTest) { res ->
+                btnGeminiTest.text = "Перевірити"
+                btnGeminiTest.isEnabled = true
+                when (res) {
+                    is GeminiResult.Success -> {
+                        if (typed.isNotEmpty()) GeminiConfig.setApiKey(context, typed)
+                        val modelSuffix = if (res.usedModelId.isNotBlank()) " (${res.usedModelId})" else ""
+                        Toast.makeText(context, "З’єднання працює ✓$modelSuffix", Toast.LENGTH_LONG).show()
+                        render()
+                    }
+                    is GeminiResult.Error -> {
+                        Toast.makeText(context, res.message, Toast.LENGTH_LONG).show()
+                        render()
+                    }
+                }
+            }
+        }
+
+        btnGeminiClear.setOnClickListener {
+            GeminiConfig.setApiKey(context, "")
+            GeminiConfig.saveCachedModels(context, emptyList())
+            GeminiConfig.setResolvedAutoModelId(context, "")
+            etGeminiKey.setText("")
+            Toast.makeText(context, "API-ключ видалено", Toast.LENGTH_SHORT).show()
+            render()
+        }
+
         btnExportCopy.setOnClickListener {
             val json = repository.exportJson(cbIncludeHistory.isChecked)
             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -188,6 +265,11 @@ class SettingsTabController(
             }
         }
 
+        swBandTimerAlerts.setOnCheckedChangeListener { _, isChecked ->
+            if (bindingHealthSwitches) return@setOnCheckedChangeListener
+            NotificationHelper.setBandTimerAlertsEnabled(context, isChecked)
+        }
+
         btnRequestNotifPerm.setOnClickListener {
             onRequestNotificationPermissions()
         }
@@ -219,19 +301,22 @@ class SettingsTabController(
     fun render() {
         val c = ThemeManager.resolve(context)
 
+        btnSettingsBack.background = ThemeManager.pillOutlineBg(context, c)
+        btnSettingsBack.setTextColor(c.textPrimary)
         tvSectionLabel.setTextColor(c.accent)
         tvTitle.setTextColor(c.textPrimary)
 
-        for (card in listOf(cardAppearance, cardJson, cardHealthConnect, cardNotifications, cardWidget, cardReset)) {
+        for (card in listOf(cardAppearance, cardGemini, cardJson, cardHealthConnect, cardNotifications, cardWidget, cardReset)) {
             card.background = ThemeManager.cardBg(context, c)
         }
-        for (title in listOf(tvAppearanceTitle, tvJsonTitle, tvHcTitle, tvNotifTitle, tvWidgetTitle, tvResetTitle)) {
+        for (title in listOf(tvAppearanceTitle, tvGeminiTitle, tvJsonTitle, tvHcTitle, tvNotifTitle, tvWidgetTitle, tvResetTitle)) {
             title.setTextColor(c.textPrimary)
         }
-        for (desc in listOf(tvAppearanceModeLabel, tvAppearanceAccentLabel, tvJsonDesc, tvHcDesc, tvHcWeightLabel, tvExactAlarmStatus, tvWidgetDesc, tvResetDesc)) {
+        for (desc in listOf(tvAppearanceModeLabel, tvAppearanceAccentLabel, tvGeminiGuide, tvJsonDesc, tvHcDesc, tvHcWeightLabel, tvExactAlarmStatus, tvWidgetDesc, tvResetDesc)) {
             desc.setTextColor(c.textSecondary)
         }
         ThemeManager.tintCompoundButton(cbIncludeHistory, c)
+        renderGeminiSection(c)
         renderHealthConnectSection(c)
 
         btnExportCopy.background = ThemeManager.pillPrimaryBg(context, c)
@@ -258,6 +343,10 @@ class SettingsTabController(
         renderAccentPalettePicker(c)
 
         val hasNotif = NotificationHelper.hasNotificationPermission(context)
+        bindingHealthSwitches = true
+        swBandTimerAlerts.isChecked = NotificationHelper.isBandTimerAlertsEnabled(context)
+        bindingHealthSwitches = false
+        ThemeManager.tintSwitch(swBandTimerAlerts, c)
         tvNotifStatus.text = if (hasNotif) {
             "Сповіщення: дозволено ✓"
         } else {
@@ -270,6 +359,42 @@ class SettingsTabController(
             Build.VERSION.SDK_INT < 31 -> "Точні нагадування: активні"
             canExact -> "Точний розклад будильників: дозволено ✓"
             else -> "Точний розклад: стандартний режим (натисніть «Дозволи» для точності до хвилини)"
+        }
+    }
+
+    private fun renderGeminiSection(c: ThemeColors) {
+        val hasKey = GeminiConfig.hasApiKey(context)
+        val savedKey = GeminiConfig.getApiKey(context)
+        tvGeminiStatus.text = if (hasKey) {
+            "API-ключ підключено ✓ (доступний вбудований ШІ-чат)"
+        } else {
+            "Не підключено (додайте ключ для вбудованого ШІ-чату)"
+        }
+        tvGeminiStatus.setTextColor(if (hasKey) c.accent else c.textSecondary)
+
+        btnOpenAiStudio.background = ThemeManager.pillDoneBg(context, c)
+        btnOpenAiStudio.setTextColor(c.accent)
+
+        etGeminiKey.background = ThemeManager.inputBg(context, c)
+        etGeminiKey.setTextColor(c.textPrimary)
+        etGeminiKey.setHintTextColor(c.textMuted)
+        if (!etGeminiKey.hasFocus()) {
+            etGeminiKey.setText(savedKey)
+        }
+
+        btnGeminiSave.background = ThemeManager.pillPrimaryBg(context, c)
+        btnGeminiSave.setTextColor(c.onAccent)
+        btnGeminiTest.background = ThemeManager.pillOutlineBg(context, c)
+        btnGeminiTest.setTextColor(c.accent)
+        btnGeminiClear.background = ThemeManager.pillOutlineBg(context, c)
+        btnGeminiClear.setTextColor(c.missedAccent)
+
+        val resolvedModel = GeminiConfig.getResolvedAutoModelId(context)
+        tvGeminiModelHint.setTextColor(c.textMuted)
+        tvGeminiModelHint.text = if (hasKey && resolvedModel.isNotBlank()) {
+            "Активна модель: $resolvedModel (підбирається автоматично під безкоштовний тариф Gemini)."
+        } else {
+            "Модель Gemini підбирається автоматично (актуальна безкоштовна Flash-версія)."
         }
     }
 

@@ -470,24 +470,30 @@ internal object HealthConnectApi34Helper {
 
     private fun estimateDurationSeconds(exercise: Exercise, entry: DailyExerciseEntry): Long {
         val sets = entry.completedSets.coerceAtLeast(1)
-        val target = entry.effectiveTarget.coerceAtLeast(1)
-        val restBetweenSets = (sets - 1).coerceAtLeast(0) * 50L
+        val totalUnits = if (entry.isCalibration) {
+            entry.effectiveTarget.coerceAtLeast(1)
+        } else {
+            exercise.totalVolume(entry.effectiveTarget, sets, entry.pyramidEnabled, entry.pyramidDropPercent)
+                .coerceAtLeast(1)
+        }
+        val restBetweenSets = (sets - 1).coerceAtLeast(0) * exercise.restSeconds.coerceIn(30, 180).toLong()
         val activeSec = when (exercise.type) {
-            ExerciseType.SECONDS -> (sets * target).toLong()
-            ExerciseType.REPS -> (sets * target * 3.5).roundToInt().toLong()
-            ExerciseType.CYCLES -> (sets * target * 6.0).roundToInt().toLong()
+            ExerciseType.SECONDS -> totalUnits.toLong()
+            ExerciseType.REPS -> (totalUnits * 3.5).roundToInt().toLong()
+            ExerciseType.CYCLES -> (totalUnits * 6.0).roundToInt().toLong()
         }
         return (activeSec + restBetweenSets).coerceIn(60L, 2700L)
     }
 
     private fun buildNotes(exercise: Exercise, entry: DailyExerciseEntry): String {
+        val norm = exercise.formatNorm(entry.effectiveTarget, entry.completedSets, entry.pyramidEnabled, entry.pyramidDropPercent)
         return when {
             entry.isCalibration ->
                 "Замір максимуму: ${exercise.formatValue(entry.calibratedMax ?: entry.effectiveTarget)} · М’який Крок"
             entry.isEasyDay ->
-                "${exercise.formatNorm(entry.effectiveTarget, entry.completedSets)} (Легкий день) · М’який Крок"
+                "$norm (Легкий день) · М’який Крок"
             else ->
-                "${exercise.formatNorm(entry.effectiveTarget, entry.completedSets)} · М’який Крок"
+                "$norm · М’який Крок"
         }
     }
 }
