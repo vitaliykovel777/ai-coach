@@ -1,8 +1,8 @@
 # AI Coach / AI Тренер
 
-> **EN:** Native offline-first Android workout tracker (pure **Kotlin**, zero cross-platform frameworks) with gentle progression, home screen widgets, Android Health Connect sync, and an optional built-in **Gemini AI Coach**. Available in **5 languages**: English, Українська, Polski, Deutsch, Español.
+> **EN:** Native offline-first Android workout tracker (pure **Kotlin**, zero cross-platform frameworks) with gentle progression, home screen widgets, Android Health Connect sync, and an optional built-in **Gemini AI Coach**. Available in **6 languages**: English, Українська, Polski, Deutsch, Español, Português.
 >
-> **UA:** Нативний офлайн Android-додаток на **Kotlin** для персональних тренувань із м’якою, контрольованою прогресією, віджетами, Health Connect та вбудованим ШІ-коучем Gemini. Доступний **5 мовами**: українська, англійська, польська, німецька, іспанська.
+> **UA:** Нативний офлайн Android-додаток на **Kotlin** для персональних тренувань із м’якою, контрольованою прогресією, віджетами, Health Connect та вбудованим ШІ-коучем Gemini. Доступний **6 мовами**: українська, англійська, польська, німецька, іспанська, португальська.
 
 ---
 
@@ -16,7 +16,7 @@
 
 ## Key Features (English)
 
-- **5 Languages (v2.0)**: Auto-follows your system language or switches manually inside **Settings → Appearance** (`Auto`, `Українська`, `English`, `Polski`, `Deutsch`, `Español`) — UI, widgets, notifications, and AI Coach responses all adapt automatically.
+- **6 Languages (v2.0+)**: Auto-follows your system language or switches manually inside **Settings → Appearance** (`Auto`, `Українська`, `English`, `Polski`, `Deutsch`, `Español`, `Português`) — UI, widgets, notifications, and AI Coach responses all adapt automatically.
 - **Built-in AI Coach (Gemini API) + JSON Import/Export**:
   - Dedicated **AI Chat** center tab in the bottom navigation bar.
   - Connect your own free **Gemini API key** from Google AI Studio (stored locally only, never exported). Fast free-tier Flash model is auto-selected.
@@ -46,7 +46,7 @@
 
 ## Основні можливості (Українською)
 
-- **5 мов інтерфейсу (v2.0)**: автоматично підлаштовується під мову системи або перемикається вручну в **Налаштуваннях → Оформлення** (`Авто`, `Українська`, `English`, `Polski`, `Deutsch`, `Español`) — інтерфейс, віджети, сповіщення та відповіді ШІ-тренера.
+- **6 мов інтерфейсу (v2.0+)**: автоматично підлаштовується під мову системи або перемикається вручну в **Налаштуваннях → Оформлення** (`Авто`, `Українська`, `English`, `Polski`, `Deutsch`, `Español`, `Português`) — інтерфейс, віджети, сповіщення та відповіді ШІ-тренера.
 - **Вбудований ШІ-чат (Gemini API) + імпорт JSON**: власний безкоштовний API-ключ з Google AI Studio (зберігається локально), автовибір швидкої безкоштовної Flash-моделі, застосування згенерованого плану в 1 дотик, підсумок дня та поради ШІ по окремій вправі. Без ключа додаток працює повністю офлайн із кнопкою «Скопіювати промпт для ШІ».
 - **М’яка прогресія без вигорання**: перший замір комфортного максимуму, підвищення норми лише після `N` успішних виконань поспіль, режими **Легкий день / Відкат**, **Deload-тиждень відновлення**, **Перенести на завтра**, **Пропустити день** та **Взяти паузу** на кілька днів із причиною.
 - **Повноекранне тренування**: спадні підходи (піраміда), таймер відпочинку із запам’ятовуванням для кожної вправи, звукові сигнали таймера (без голосу), додаткова вага (кг), нотатки до тренування, зворотний таймер із автозарахуванням, вібро-сповіщення на фітнес-браслет.
@@ -67,7 +67,7 @@ app/src/main/
 │   ├── notification/  # Local reminders & exact alarm scheduler
 │   ├── widget/        # Native Today & Week home screen widgets
 │   └── ui/            # Screens, dialogs, timers, charts, ThemeManager, LocaleManager
-└── res/               # Layouts, vector icons, values / values-{uk,pl,de,es}
+└── res/               # Layouts, vector icons, values / values-{uk,pl,de,es,pt}
 ```
 
 ## Build from Source

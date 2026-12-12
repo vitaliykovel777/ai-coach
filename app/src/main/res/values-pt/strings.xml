@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AI Treinador</string>
+    <string name="widget_name">Exercícios de hoje</string>
+    <string name="widget_description">Lista de exercícios de hoje com barra de progresso e início em 1 toque</string>
+    <string name="week_widget_name">Semana de treinos</string>
+    <string name="week_widget_description">Faixa semanal (Seg–Dom) com status de treino, pausa e descanso</string>
+
+    <!-- Bottom navigation -->
+    <string name="tab_today">Hoje</string>
+    <string name="tab_calendar">Calendário</string>
+    <string name="tab_ai">Chat IA</string>
+    <string name="tab_charts">Gráficos</string>
+    <string name="tab_exercises">Exercícios</string>
+    <string name="tab_settings">Ajustes</string>
+
+    <!-- Today tab -->
+    <string name="today_subtitle">HOJE</string>
+    <string name="today_easy_btn">Dia leve</string>
+    <string name="today_skip_btn">Pular dia</string>
+    <string name="today_pause_btn">Pausa</string>
+    <string name="today_ai_title">✨ Resumo diário de IA</string>
+    <string name="today_ai_action">Analisar dia</string>
+
+    <!-- Calendar tab -->
+    <string name="calendar_section">CALENDÁRIO DE TREINOS</string>
+    <string name="legend_done">● Tudo concluído</string>
+    <string name="legend_easy">● Parcial / Leve</string>
+    <string name="legend_missed">● Perdido</string>
+    <string name="legend_rest">● Descanso / Pausa</string>
+    <string name="calendar_day_details">Detalhes do dia</string>
+
+    <!-- AI Chat tab -->
+    <string name="ai_section_label">TREINADOR PESSOAL</string>
+    <string name="ai_title">Chat IA (Gemini)</string>
+    <string name="ai_clear">Limpar</string>
+    <string name="ai_setup_title">Conecte a Gemini API em 1 minuto</string>
+    <string name="ai_setup_desc">O chat IA integrado conhece seu plano, cargas, notas e os últimos 14 dias: pode criar uma rotina aplicável em 1 toque, analisar seu progresso ou sugerir ajustes suaves.\n\nBasta uma chave API gratuita do Google AI Studio (sem cartão).</string>
+    <string name="ai_open_settings">Configurar chave API do Gemini</string>
+    <string name="ai_copy_prompt">Copiar prompt para IA externa</string>
+    <string name="ai_open_web_gemini">Abrir Gemini (gemini.google.com)</string>
+    <string name="ai_input_hint">Pergunte ao treinador ou peça um plano…</string>
+
+    <!-- Charts tab -->
+    <string name="charts_section">DINÂMICA DE PROGRESSO</string>
+    <string name="charts_title">Gráficos</string>
+    <string name="charts_monthly_title">Resumo do mês</string>
+    <string name="charts_empty_title">Sem exercícios para analisar</string>
+    <string name="charts_empty_desc">Adicione exercícios na aba Hoje ou Exercícios para ver seus gráficos de progresso aqui.</string>
+    <string name="charts_stat_norm">Meta atual</string>
+    <string name="charts_stat_max">Máximo</string>
+    <string name="charts_stat_sessions">Sessões</string>
+    <string name="charts_metric_per_set">Meta por série</string>
+    <string name="charts_metric_volume">Volume total</string>
+    <string name="charts_legend_normal">● Normal</string>
+    <string name="charts_legend_easy">● Leve / Deload</string>
+    <string name="charts_legend_cal">● Teste máx.</string>
+    <string name="charts_pr_title">★ Recordes pessoais (PR)</string>
+    <string name="charts_history_title">Histórico de sessões</string>
+
+    <!-- Exercises tab -->
+    <string name="exercises_section">PLANO E PROGRESSÃO</string>
+    <string name="exercises_title">Meus exercícios</string>
+    <string name="exercises_templates_btn">Modelos</string>
+    <string name="exercises_add_btn">+ Adicionar</string>
+    <string name="exercises_hint">Toque em um exercício para editar o máximo, % inicial, passos de progressão, dias e horário.</string>
+
+    <!-- Settings screen -->
+    <string name="btn_back">← Voltar</string>
+    <string name="settings_section">CONFIGURAÇÃO</string>
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_appearance_title">Idioma, tema e cores</string>
+    <string name="settings_language_label">Idioma do app</string>
+    <string name="settings_theme_label">Modo de tema</string>
+    <string name="settings_accent_label">Cor de destaque</string>
+    <string name="settings_gemini_title">Chat IA: integração com Gemini API</string>
+    <string name="settings_gemini_guide">Como conectar grátis (sem cartão):\n1. Toque em «Abrir Google AI Studio» abaixo e entre com Google.\n2. Toque em «Create API key» e copie a chave (começa com AIza…).\n3. Cole abaixo → «Salvar» → «Testar».\nA chave fica salva apenas localmente no celular e não entra no JSON exportado.</string>
+    <string name="settings_open_ai_studio">Abrir Google AI Studio (obter chave)</string>
+    <string name="settings_btn_save">Salvar</string>
+    <string name="settings_btn_test">Testar</string>
+    <string name="settings_btn_clear">Limpar</string>
+    <string name="settings_gemini_auto_daily">Resumo diário automático de IA ao concluir todos os exercícios</string>
+    <string name="settings_json_title">Importar e exportar JSON</string>
+    <string name="settings_json_desc">Faça backup ou atualize rapidamente exercícios, dias, lembretes e regras de progressão via JSON.</string>
+    <string name="settings_include_history">Incluir histórico ao exportar</string>
+    <string name="settings_export_copy">Exportar JSON</string>
+    <string name="settings_export_file">Salvar em arquivo</string>
+    <string name="settings_import_json">Importar JSON</string>
+    <string name="settings_autobackup_title">Backup automático em pasta</string>
+    <string name="settings_autobackup_desc">Escolha uma pasta no dispositivo — o app atualizará softstep-auto-backup.json automaticamente após treinar (sem chave API).</string>
+    <string name="settings_autobackup_switch">Salvar backup automaticamente ao alterar dados</string>
+    <string name="settings_autobackup_pick">Escolher pasta</string>
+    <string name="settings_autobackup_now">Fazer backup agora</string>
+    <string name="settings_hc_title">Health Connect</string>
+    <string name="settings_hc_desc">Conecte uma vez — cada exercício concluído será enviado automaticamente ao Health Connect (para apps fitness e pulseiras).</string>
+    <string name="settings_hc_auto">Enviar automaticamente exercícios concluídos</string>
+    <string name="settings_hc_calories">Incluir calorias estimadas (pelo peso)</string>
+    <string name="settings_hc_weight">Peso corporal para o cálculo (kg)</string>
+    <string name="settings_ok">OK</string>
+    <string name="settings_hc_connect">Conectar Health Connect</string>
+    <string name="settings_hc_sync_history">Sincronizar todo o histórico</string>
+    <string name="settings_notif_title">Notificações locais</string>
+    <string name="settings_band_alerts">Enviar alertas de cronômetro e descanso à pulseira</string>
+    <string name="settings_timer_sounds">Sons do cronômetro (3-2-1 e fim, sem voz)</string>
+    <string name="settings_permissions">Permissões</string>
+    <string name="settings_test_notif">Testar notificação</string>
+    <string name="settings_widget_title">Widgets da tela inicial</string>
+    <string name="settings_widget_desc">Pressione a tela inicial → Widgets → «AI Treinador»: disponíveis «Exercícios de hoje» (barra de progresso e 1 toque) e «Semana de treinos» (Seg–Dom).</string>
+    <string name="settings_refresh_widget">Atualizar widgets agora</string>
+    <string name="settings_plan_title">Gestão do plano</string>
+    <string name="settings_plan_desc">Ative uma semana de recuperação Deload, carregue o plano base de 9 exercícios ou limpe sua agenda atual.</string>
+    <string name="settings_load_default">Carregar plano base (9 exercícios)</string>
+    <string name="settings_clear_plan">Limpar plano</string>
+
+    <!-- Workout screen -->
+    <string name="workout_edit">✎ Editar</string>
+    <string name="workout_rest_badge">DESCANSO ENTRE SÉRIES</string>
+    <string name="workout_rest_sub15">−15 seg</string>
+    <string name="workout_rest_add30">+30 seg</string>
+    <string name="workout_rest_skip">Pular</string>
+    <string name="workout_timer_reset">Reiniciar</string>
+    <string name="workout_timer_start">Iniciar</string>
+    <string name="workout_timer_hint">Tela acesa · conta a série em 00:00</string>
+    <string name="workout_sets_title">Séries</string>
+    <string name="workout_rest_label">Descanso entre séries</string>
+    <string name="workout_weight_label">Carga adicional</string>
+    <string name="workout_note_title">Nota da sessão de hoje</string>
+    <string name="workout_note_hint">Ex.: dormi mal, ombro tenso, mais leve hoje…</string>
+    <string name="workout_effort_title">Como foi o exercício?</string>
+    <string name="workout_effort_easy">Fácil</string>
+    <string name="workout_effort_ok">Confortável</string>
+    <string name="workout_effort_hard">Difícil</string>
+    <string name="workout_postpone_btn">Mover para amanhã →</string>
+
+    <!-- Exercise editor dialog -->
+    <string name="ed_name_label">Nome do exercício</string>
+    <string name="ed_name_hint">Ex., Barra fixa</string>
+    <string name="ed_note_label">Dica rápida de técnica (opcional)</string>
+    <string name="ed_note_hint">Ex., pausa no topo</string>
+    <string name="ed_type_label">Tipo de medição</string>
+    <string name="ed_enabled">Exercício ativo</string>
+    <string name="ed_main_days">Dias principais</string>
+    <string name="ed_opt_days">Dias opcionais (ex., sábado)</string>
+    <string name="ed_reminder">Lembrete</string>
+    <string name="ed_prog_header">PROGRESSÃO SUAVE</string>
+    <string name="ed_calibration">Medir máximo na primeira vez</string>
+    <string name="ed_calibration_hint">Na primeira sessão o app pede seu máximo confortável, conta para hoje e calcula sua meta de trabalho.</string>
+    <string name="ed_recalibrate">Agendar novo teste de máximo</string>
+    <string name="ed_max_label">Máximo confortável</string>
+    <string name="ed_start_pct_label">Início (% do máx.)</string>
+    <string name="ed_direct_start_label">Ou início direto</string>
+    <string name="ed_direct_start_hint">vazio = por %</string>
+    <string name="ed_sets_label">Número de séries</string>
+    <string name="ed_step_label">Passo de aumento (+)</string>
+    <string name="ed_streak_label">Sucessos seguidos (N)</string>
+    <string name="ed_easy_pct_label">Redução dia leve (%)</string>
+    <string name="ed_current_target_label">Meta atual</string>
+    <string name="ed_recalc_btn">Recalcular meta inicial</string>
+    <string name="ed_pyramid">Séries decrescentes (pirâmide: 1ª maior)</string>
+    <string name="ed_pyramid_drop">Queda pirâmide (%)</string>
+    <string name="ed_rest_sec">Descanso (seg, 0=off)</string>
+    <string name="ed_weight_label">Carga adicional, kg (opcional — halteres, kettlebell, mochila)</string>
+    <string name="ed_weight_hint">vazio = peso corporal</string>
+
+    <!-- Import JSON dialog -->
+    <string name="imp_ai_badge">PLANO PESSOAL COM IA</string>
+    <string name="imp_ai_title">Como criar sua rotina com IA</string>
+    <string name="imp_ai_steps">1. Toque em «Copiar prompt para IA» — inclui todas as funções, cronômetros, dias e regras de progressão.\n2. Cole no ChatGPT, Gemini ou Claude com seus objetivos, nível e dias.\n3. Copie o JSON gerado, toque em «Colar» abaixo e «Aplicar».</string>
+    <string name="imp_copy_prompt">✨ Copiar prompt para IA</string>
+    <string name="imp_hint">Cole o JSON abaixo (direto do chat de IA) ou carregue de um arquivo:</string>
+    <string name="imp_paste">Colar</string>
+    <string name="imp_pick_file">Do arquivo</string>
+    <string name="imp_plan_only">Atualizar apenas plano / exercícios (manter histórico)</string>
+    <string name="imp_overwrite_all">Sobrescrever tudo (exercícios + histórico)</string>
+
+    <!-- Calibration dialog -->
+    <string name="cal_badge">PRIMEIRA VEZ · TESTE DE MÁXIMO</string>
+    <string name="cal_hint">Faça 1 série confortável sem forçar e anote o resultado. Contará para hoje e definirá sua próxima meta.</string>
+    <string name="cal_stopwatch_label">Cronômetro para o teste</string>
+</resources>

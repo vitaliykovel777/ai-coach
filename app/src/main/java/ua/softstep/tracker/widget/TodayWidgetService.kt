@@ -63,12 +63,12 @@ private class TodayWidgetFactory(private val context: Context) : RemoteViewsServ
             else -> "○"
         }
 
-        val optTag = I18n.tr("опц.", "opt.", "opc.", "opt.", "opc.")
+        val optTag = I18n.tr("опц.", "opt.", "opc.", "opt.", "opc.", "opc.")
         val nameDisplay = if (item.isOptional) "${item.exercise.name} ($optTag)" else item.exercise.name
         val effWeight = entry.weightKg ?: item.exercise.weightKg
         val normDisplay = when {
-            item.exercise.needsCalibration && !isDone -> I18n.tr("Замір макс.", "Max test", "Test maks.", "Max-Test", "Test máx.")
-            entry.isCalibration && isDone -> "${I18n.tr("Макс", "Max", "Maks", "Max", "Máx")}: ${entry.effectiveTarget} ${item.exercise.type.unitShortUa}"
+            item.exercise.needsCalibration && !isDone -> I18n.tr("Замір макс.", "Max test", "Test maks.", "Max-Test", "Test máx.", "Teste máx.")
+            entry.isCalibration && isDone -> "${I18n.tr("Макс", "Max", "Maks", "Max", "Máx", "Máx")}: ${entry.effectiveTarget} ${item.exercise.type.unitShortUa}"
             else -> item.exercise.formatNormWithWeight(
                 entry.effectiveTarget,
                 entry.plannedSets,

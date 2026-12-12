@@ -31,7 +31,8 @@ class TemplatePickerDialog(
                 "Pick a template — you can customize days, reminder time, and first max test right away.",
                 "Wybierz szablon — od razu dostosujesz dni, godzinę i tryb pierwszego testu maks.",
                 "Wähle eine Vorlage — du kannst Tage, Zeit und den ersten Max-Test direkt anpassen.",
-                "Elige una plantilla — podrás ajustar días, hora y el primer test de máximo enseguida."
+                "Elige una plantilla — podrás ajustar días, hora y el primer test de máximo enseguida.",
+                "Escolha um modelo — você pode ajustar dias, horário e o primeiro teste de máximo na hora."
             )
             textSize = 12f
             setTextColor(c.textSecondary)
@@ -69,8 +70,8 @@ class TemplatePickerDialog(
                     })
                 }
 
-                val setsWord = I18n.tr("підх.", "sets", "serii", "Sätze", "series")
-                val recWord = I18n.tr("Реком.", "Rec.", "Zalec.", "Empf.", "Rec.")
+                val setsWord = I18n.tr("підх.", "sets", "serii", "Sätze", "series", "séries")
+                val recWord = I18n.tr("Реком.", "Rec.", "Zalec.", "Empf.", "Rec.", "Rec.")
                 val meta = "${tpl.type.labelUa} · ${tpl.sets} $setsWord · $recWord: ${DayNamesUa.formatDaysCompact(tpl.days, tpl.optionalDays)}"
                 addView(TextView(context).apply {
                     text = meta
@@ -96,10 +97,11 @@ class TemplatePickerDialog(
                 "Template library (${templates.size})",
                 "Biblioteka szablonów (${templates.size})",
                 "Vorlagen-Bibliothek (${templates.size})",
-                "Biblioteca de plantillas (${templates.size})"
+                "Biblioteca de plantillas (${templates.size})",
+                "Biblioteca de modelos (${templates.size})"
             ))
             .setView(scroll)
-            .setNegativeButton(I18n.tr("Закрити", "Close", "Zamknij", "Schließen", "Cerrar"), null)
+            .setNegativeButton(I18n.tr("Закрити", "Close", "Zamknij", "Schließen", "Cerrar", "Fechar"), null)
             .create()
         dialogRef = dialog
         dialog.setOnShowListener { ThemeManager.styleDialog(dialog, c) }

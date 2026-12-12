@@ -59,7 +59,8 @@ object GeminiClient {
                             "Gemini API key is not configured. Add it in Settings.",
                             "Klucz Gemini API nie jest ustawiony. Dodaj go w Ustawieniach.",
                             "Gemini API-Schlüssel fehlt. Bitte in den Einstellungen eintragen.",
-                            "Falta la clave API de Gemini. Agrégala en Ajustes."
+                            "Falta la clave API de Gemini. Agrégala en Ajustes.",
+                            "Chave API do Gemini não configurada. Adicione em Ajustes."
                         )
                     )
                 )
@@ -94,7 +95,8 @@ object GeminiClient {
                             "Enter an API key to test.",
                             "Wpisz klucz API do sprawdzenia.",
                             "Bitte API-Schlüssel zum Prüfen eingeben.",
-                            "Introduce una clave API para probar."
+                            "Introduce una clave API para probar.",
+                            "Digite uma chave API para testar."
                         )
                     )
                 )

@@ -57,7 +57,8 @@ class HealthPrivacyActivity : Activity() {
                 "HEALTH CONNECT · PRIVACY",
                 "HEALTH CONNECT · PRYWATNOŚĆ",
                 "HEALTH CONNECT · DATENSCHUTZ",
-                "HEALTH CONNECT · PRIVACIDAD"
+                "HEALTH CONNECT · PRIVACIDAD",
+                "HEALTH CONNECT · PRIVACIDADE"
             )
             textSize = 11f
             setTypeface(typeface, Typeface.BOLD)
@@ -104,7 +105,13 @@ class HealthPrivacyActivity : Activity() {
                     "• guardar entrenamientos completados (ejercicio, series, duración);\n" +
                     "• guardar opcionalmente calorías activas estimadas;\n" +
                     "• leer tu último peso corporal (solo para calcular mejor las calorías).\n\n" +
-                    "Ningún dato se envía a terceros y puedes revocar permisos en cualquier momento desde Health Connect."
+                    "Ningún dato se envía a terceros y puedes revocar permisos en cualquier momento desde Health Connect.",
+                "Este app funciona totalmente offline, sem servidores, contas ou anúncios.\n\n" +
+                    "O acesso ao Health Connect é usado apenas no seu dispositivo para:\n" +
+                    "• gravar treinos concluídos (exercício, séries, duração);\n" +
+                    "• gravar opcionalmente calorias ativas estimadas;\n" +
+                    "• ler seu peso corporal mais recente (apenas para estimar calorias com mais precisão).\n\n" +
+                    "Nenhum dado é enviado a terceiros e você pode revogar permissões a qualquer momento no Health Connect."
             )
             textSize = 14f
             setTextColor(c.textSecondary)
@@ -112,7 +119,7 @@ class HealthPrivacyActivity : Activity() {
         })
 
         card.addView(TextView(this).apply {
-            text = I18n.tr("Зрозуміло", "Got it", "Rozumiem", "Verstanden", "Entendido")
+            text = I18n.tr("Зрозуміло", "Got it", "Rozumiem", "Verstanden", "Entendido", "Entendi")
             textSize = 14f
             setTypeface(typeface, Typeface.BOLD)
             gravity = Gravity.CENTER

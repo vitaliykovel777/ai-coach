@@ -137,7 +137,8 @@ class SettingsTabController(
                     "Open aistudio.google.com/apikey in your browser",
                     "Otwórz aistudio.google.com/apikey w przeglądarce",
                     "Öffne aistudio.google.com/apikey im Browser",
-                    "Abre aistudio.google.com/apikey en tu navegador"
+                    "Abre aistudio.google.com/apikey en tu navegador",
+                    "Abra aistudio.google.com/apikey no seu navegador"
                 ), Toast.LENGTH_LONG).show()
             }
         }
@@ -150,7 +151,8 @@ class SettingsTabController(
                     "Paste an API key before saving",
                     "Wklej klucz API przed zapisaniem",
                     "Füge vor dem Speichern einen API-Schlüssel ein",
-                    "Pega una clave API antes de guardar"
+                    "Pega una clave API antes de guardar",
+                    "Cole uma chave API antes de salvar"
                 ), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
@@ -161,7 +163,8 @@ class SettingsTabController(
                 "Gemini API key saved locally ✓",
                 "Klucz API Gemini zapisany lokalnie ✓",
                 "Gemini API-Schlüssel lokal gespeichert ✓",
-                "Clave API de Gemini guardada localmente ✓"
+                "Clave API de Gemini guardada localmente ✓",
+                "Chave API do Gemini salva localmente ✓"
             ), Toast.LENGTH_SHORT).show()
             render()
         }
@@ -175,11 +178,12 @@ class SettingsTabController(
                     "Paste an API key first",
                     "Najpierw wklej klucz API",
                     "Füge zuerst einen API-Schlüssel ein",
-                    "Pega primero una clave API"
+                    "Pega primero una clave API",
+                    "Cole primeiro uma chave API"
                 ), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-            btnGeminiTest.text = I18n.tr("Перевірка…", "Testing…", "Sprawdzanie…", "Prüfe…", "Probando…")
+            btnGeminiTest.text = I18n.tr("Перевірка…", "Testing…", "Sprawdzanie…", "Prüfe…", "Probando…", "Testando…")
             btnGeminiTest.isEnabled = false
             GeminiClient.testConnection(context, keyToTest) { res ->
                 btnGeminiTest.text = context.getString(R.string.settings_btn_test)
@@ -193,7 +197,8 @@ class SettingsTabController(
                             "Connection works ✓$modelSuffix",
                             "Połączenie działa ✓$modelSuffix",
                             "Verbindung funktioniert ✓$modelSuffix",
-                            "Conexión exitosa ✓$modelSuffix"
+                            "Conexión exitosa ✓$modelSuffix",
+                            "Conexão funcionando ✓$modelSuffix"
                         ), Toast.LENGTH_LONG).show()
                         render()
                     }
@@ -211,7 +216,7 @@ class SettingsTabController(
             GeminiConfig.setResolvedAutoModelId(context, "")
             etGeminiKey.setText("")
             Toast.makeText(context, I18n.tr(
-                "API-ключ видалено", "API key removed", "Klucz API usunięty", "API-Schlüssel entfernt", "Clave API eliminada"
+                "API-ключ видалено", "API key removed", "Klucz API usunięty", "API-Schlüssel entfernt", "Clave API eliminada", "Chave API removida"
             ), Toast.LENGTH_SHORT).show()
             render()
         }
@@ -242,7 +247,7 @@ class SettingsTabController(
             }
             val json = repository.exportJson(includeHistory = true)
             btnAutoBackupNow.isEnabled = false
-            btnAutoBackupNow.text = I18n.tr("Збереження…", "Saving…", "Zapisywanie…", "Speichern…", "Guardando…")
+            btnAutoBackupNow.text = I18n.tr("Збереження…", "Saving…", "Zapisywanie…", "Speichern…", "Guardando…", "Salvando…")
             AutoBackupManager.backupNow(context, json) { _, msg ->
                 btnAutoBackupNow.isEnabled = true
                 btnAutoBackupNow.text = context.getString(R.string.settings_autobackup_now)
@@ -260,7 +265,8 @@ class SettingsTabController(
                 "JSON copied to clipboard",
                 "JSON skopiowany do schowka",
                 "JSON in Zwischenablage kopiert",
-                "JSON copiado al portapapeles"
+                "JSON copiado al portapapeles",
+                "JSON copiado para a área de transferência"
             ), Toast.LENGTH_SHORT).show()
         }
 
@@ -283,7 +289,8 @@ class SettingsTabController(
                     "Health Connect requires Android 14+",
                     "Health Connect wymaga Androida 14+",
                     "Health Connect benötigt Android 14+",
-                    "Health Connect requiere Android 14+"
+                    "Health Connect requiere Android 14+",
+                    "Health Connect requer Android 14+"
                 ), Toast.LENGTH_SHORT).show()
                 return@setOnCheckedChangeListener
             }
@@ -297,7 +304,8 @@ class SettingsTabController(
                         "Health Connect auto-sync enabled",
                         "Autosynchronizacja Health Connect włączona",
                         "Health Connect Auto-Sync aktiviert",
-                        "Sincronización automática de Health Connect activada"
+                        "Sincronización automática de Health Connect activada",
+                        "Sincronização automática do Health Connect ativada"
                     ), Toast.LENGTH_SHORT).show()
                 }
             } else {
@@ -307,7 +315,8 @@ class SettingsTabController(
                     "Health Connect auto-sync disabled",
                     "Autosynchronizacja Health Connect wyłączona",
                     "Health Connect Auto-Sync deaktiviert",
-                    "Sincronización automática de Health Connect desactivada"
+                    "Sincronización automática de Health Connect desactivada",
+                    "Sincronização automática do Health Connect desativada"
                 ), Toast.LENGTH_SHORT).show()
             }
             render()
@@ -334,7 +343,8 @@ class SettingsTabController(
                     "Enter a valid weight from 30 to 250 kg",
                     "Wpisz poprawną wagę od 30 do 250 kg",
                     "Gib ein gültiges Gewicht (30–250 kg) ein",
-                    "Introduce un peso válido entre 30 y 250 kg"
+                    "Introduce un peso válido entre 30 y 250 kg",
+                    "Digite um peso válido entre 30 e 250 kg"
                 ), Toast.LENGTH_SHORT).show()
             } else {
                 HealthConnectSync.setWeightKg(context, kg, fromHealthConnect = false)
@@ -343,7 +353,8 @@ class SettingsTabController(
                     "Weight saved: ${kg.roundToInt()} kg",
                     "Waga zapisana: ${kg.roundToInt()} kg",
                     "Gewicht gespeichert: ${kg.roundToInt()} kg",
-                    "Peso guardado: ${kg.roundToInt()} kg"
+                    "Peso guardado: ${kg.roundToInt()} kg",
+                    "Peso salvo: ${kg.roundToInt()} kg"
                 ), Toast.LENGTH_SHORT).show()
                 render()
             }
@@ -356,7 +367,8 @@ class SettingsTabController(
                     "Health Connect is built into Android 14+",
                     "Health Connect jest dostępny od Androida 14+",
                     "Health Connect ist ab Android 14+ integriert",
-                    "Health Connect está integrado en Android 14+"
+                    "Health Connect está integrado en Android 14+",
+                    "Health Connect está integrado ao Android 14+"
                 ), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
@@ -378,23 +390,25 @@ class SettingsTabController(
                     "No completed exercises in history yet",
                     "Brak ukończonych ćwiczeń w historii",
                     "Noch keine abgeschlossenen Übungen im Verlauf",
-                    "Aún no hay ejercicios completados en el historial"
+                    "Aún no hay ejercicios completados en el historial",
+                    "Ainda não há exercícios concluídos no histórico"
                 ), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             syncingHistory = true
-            btnHcSyncHistory.text = I18n.tr("Синхронізація ($count)…", "Syncing ($count)…", "Synchronizacja ($count)…", "Synchronisiere ($count)…", "Sincronizando ($count)…")
+            btnHcSyncHistory.text = I18n.tr("Синхронізація ($count)…", "Syncing ($count)…", "Synchronizacja ($count)…", "Synchronisiere ($count)…", "Sincronizando ($count)…", "Sincronizando ($count)…")
             HealthConnectSync.syncAllHistory(context, data) { synced, err ->
                 syncingHistory = false
                 if (err != null) {
-                    Toast.makeText(context, "${I18n.tr("Помилка", "Error", "Błąd", "Fehler", "Error")}: $err", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, "${I18n.tr("Помилка", "Error", "Błąd", "Fehler", "Error", "Erro")}: $err", Toast.LENGTH_LONG).show()
                 } else {
                     Toast.makeText(context, I18n.tr(
                         "Передано в Health Connect: $synced вправ ✓",
                         "Synced to Health Connect: $synced workouts ✓",
                         "Wysłano do Health Connect: $synced treningów ✓",
                         "An Health Connect gesendet: $synced Einheiten ✓",
-                        "Enviado a Health Connect: $synced sesiones ✓"
+                        "Enviado a Health Connect: $synced sesiones ✓",
+                        "Enviado ao Health Connect: $synced treinos ✓"
                     ), Toast.LENGTH_LONG).show()
                 }
                 render()
@@ -422,7 +436,8 @@ class SettingsTabController(
                     "Grant notification permission first",
                     "Najpierw przyznaj uprawnienia powiadomień",
                     "Bitte zuerst Benachrichtigungen erlauben",
-                    "Concede permiso de notificaciones primero"
+                    "Concede permiso de notificaciones primero",
+                    "Conceda permissão de notificações primeiro"
                 ), Toast.LENGTH_SHORT).show()
                 onRequestNotificationPermissions()
             } else {
@@ -432,7 +447,8 @@ class SettingsTabController(
                     "Test notification sent",
                     "Wysłano testowe powiadomienie",
                     "Test-Benachrichtigung gesendet",
-                    "Notificación de prueba enviada"
+                    "Notificación de prueba enviada",
+                    "Notificação de teste enviada"
                 ), Toast.LENGTH_SHORT).show()
             }
         }
@@ -440,7 +456,7 @@ class SettingsTabController(
         btnRefreshWidget.setOnClickListener {
             TodayWidgetProvider.requestUpdate(context)
             Toast.makeText(context, I18n.tr(
-                "Віджети оновлено", "Widgets refreshed", "Widżety odświeżone", "Widgets aktualisiert", "Widgets actualizados"
+                "Віджети оновлено", "Widgets refreshed", "Widżety odświeżone", "Widgets aktualisiert", "Widgets actualizados", "Widgets atualizados"
             ), Toast.LENGTH_SHORT).show()
         }
 
@@ -509,7 +525,8 @@ class SettingsTabController(
                 "End recovery week (Deload ✓)",
                 "Zakończ tydzień regeneracji (Deload ✓)",
                 "Erholungswoche beenden (Deload ✓)",
-                "Terminar semana de descarga (Deload ✓)"
+                "Terminar semana de descarga (Deload ✓)",
+                "Encerrar semana de recuperação (Deload ✓)"
             )
         } else {
             I18n.tr(
@@ -517,7 +534,8 @@ class SettingsTabController(
                 "Start recovery week Deload (−25% · 7 days)",
                 "Włącz tydzień regeneracji Deload (−25% · 7 dni)",
                 "Erholungswoche Deload starten (−25 % · 7 Tage)",
-                "Activar semana de descarga Deload (−25% · 7 días)"
+                "Activar semana de descarga Deload (−25% · 7 días)",
+                "Ativar semana de recuperação Deload (−25% · 7 dias)"
             )
         }
         btnToggleDeload.background = if (deloadActive) ThemeManager.pillEasyBg(context, c) else ThemeManager.pillOutlineBg(context, c)
@@ -541,11 +559,11 @@ class SettingsTabController(
         ThemeManager.tintSwitch(swTimerSounds, c)
         tvNotifStatus.text = if (hasNotif) {
             I18n.tr(
-                "Сповіщення: дозволено ✓", "Notifications: allowed ✓", "Powiadomienia: dozwolone ✓", "Benachrichtigungen: erlaubt ✓", "Notificaciones: permitidas ✓"
+                "Сповіщення: дозволено ✓", "Notifications: allowed ✓", "Powiadomienia: dozwolone ✓", "Benachrichtigungen: erlaubt ✓", "Notificaciones: permitidas ✓", "Notificações: permitidas ✓"
             )
         } else {
             I18n.tr(
-                "Сповіщення: потрібен дозвіл Android 13+", "Notifications: Android 13+ permission required", "Powiadomienia: wymagane uprawnienie Android 13+", "Benachrichtigungen: Android 13+ Berechtigung nötig", "Notificaciones: requiere permiso Android 13+"
+                "Сповіщення: потрібен дозвіл Android 13+", "Notifications: Android 13+ permission required", "Powiadomienia: wymagane uprawnienie Android 13+", "Benachrichtigungen: Android 13+ Berechtigung nötig", "Notificaciones: requiere permiso Android 13+", "Notificações: requer permissão Android 13+"
             )
         }
         tvNotifStatus.setTextColor(if (hasNotif) c.accent else c.easyAccent)
@@ -553,17 +571,18 @@ class SettingsTabController(
         val canExact = ReminderScheduler.canScheduleExact(context)
         tvExactAlarmStatus.text = when {
             Build.VERSION.SDK_INT < 31 -> I18n.tr(
-                "Точні нагадування: активні", "Exact reminders: active", "Dokładne przypomnienia: aktywne", "Exakte Erinnerungen: aktiv", "Recordatorios exactos: activos"
+                "Точні нагадування: активні", "Exact reminders: active", "Dokładne przypomnienia: aktywne", "Exakte Erinnerungen: aktiv", "Recordatorios exactos: activos", "Lembretes exatos: ativos"
             )
             canExact -> I18n.tr(
-                "Точний розклад будильників: дозволено ✓", "Exact alarms: allowed ✓", "Dokładne alarmy: dozwolone ✓", "Exakte Wecker: erlaubt ✓", "Alarmas exactas: permitidas ✓"
+                "Точний розклад будильників: дозволено ✓", "Exact alarms: allowed ✓", "Dokładne alarmy: dozwolone ✓", "Exakte Wecker: erlaubt ✓", "Alarmas exactas: permitidas ✓", "Alarmes exatos: permitidos ✓"
             )
             else -> I18n.tr(
                 "Точний розклад: стандартний режим (натисніть «Дозволи» для точності до хвилини)",
                 "Exact schedule: standard mode (tap «Permissions» for minute accuracy)",
                 "Dokładny harmonogram: tryb standardowy (kliknij «Uprawnienia»)",
                 "Exakter Zeitplan: Standardmodus (tippe auf «Rechte»)",
-                "Horario exacto: modo estándar (toca «Permisos» para precisión)"
+                "Horario exacto: modo estándar (toca «Permisos» para precisión)",
+                "Horário exato: modo padrão (toque em «Permissões» para precisão)"
             )
         }
     }
@@ -577,7 +596,8 @@ class SettingsTabController(
                 "API key connected ✓ (built-in AI chat ready)",
                 "Klucz API podłączony ✓ (wbudowany czat AI gotowy)",
                 "API-Schlüssel verbunden ✓ (KI-Chat bereit)",
-                "Clave API conectada ✓ (chat IA listo)"
+                "Clave API conectada ✓ (chat IA listo)",
+                "Chave API conectada ✓ (chat IA pronto)"
             )
         } else {
             I18n.tr(
@@ -585,7 +605,8 @@ class SettingsTabController(
                 "Not connected (add key to enable built-in AI chat)",
                 "Niepodłączono (dodaj klucz, aby włączyć czat AI)",
                 "Nicht verbunden (Schlüssel für KI-Chat hinzufügen)",
-                "No conectado (añade clave para activar el chat IA)"
+                "No conectado (añade clave para activar el chat IA)",
+                "Não conectado (adicione a chave para ativar o chat IA)"
             )
         }
         tvGeminiStatus.setTextColor(if (hasKey) c.accent else c.textSecondary)
@@ -615,7 +636,8 @@ class SettingsTabController(
                 "Active model: $resolvedModel (auto-selected for Gemini free tier).",
                 "Aktywny model: $resolvedModel (dobierany automatycznie dla darmowego planu Gemini).",
                 "Aktives Modell: $resolvedModel (automatisch für Gemini Free gewählt).",
-                "Modelo activo: $resolvedModel (elegido automáticamente para el plan gratuito)."
+                "Modelo activo: $resolvedModel (elegido automáticamente para el plan gratuito).",
+                "Modelo ativo: $resolvedModel (selecionado automaticamente para o plano gratuito)."
             )
         } else {
             I18n.tr(
@@ -623,7 +645,8 @@ class SettingsTabController(
                 "Gemini model is chosen automatically (latest free Flash model).",
                 "Model Gemini jest dobierany automatycznie (aktualna darmowa wersja Flash).",
                 "Gemini-Modell wird automatisch gewählt (aktuelle kostenlose Flash-Version).",
-                "El modelo Gemini se selecciona automáticamente (versión Flash gratuita)."
+                "El modelo Gemini se selecciona automáticamente (versión Flash gratuita).",
+                "O modelo Gemini é escolhido automaticamente (versão Flash gratuita)."
             )
         }
 
@@ -652,23 +675,26 @@ class SettingsTabController(
                 "Folder: $folderLabel · last backup: $lastTime ✓",
                 "Folder: $folderLabel · ostatnia kopia: $lastTime ✓",
                 "Ordner: $folderLabel · letztes Backup: $lastTime ✓",
-                "Carpeta: $folderLabel · última copia: $lastTime ✓"
+                "Carpeta: $folderLabel · última copia: $lastTime ✓",
+                "Pasta: $folderLabel · último backup: $lastTime ✓"
             )
             hasFolder && enabled -> I18n.tr(
                 "Папка: $folderLabel · автобекап активний ✓",
                 "Folder: $folderLabel · auto-backup active ✓",
                 "Folder: $folderLabel · autokopia aktywna ✓",
                 "Ordner: $folderLabel · Auto-Backup aktiv ✓",
-                "Carpeta: $folderLabel · copia automática activa ✓"
+                "Carpeta: $folderLabel · copia automática activa ✓",
+                "Pasta: $folderLabel · backup automático ativo ✓"
             )
             hasFolder -> I18n.tr(
                 "Папка: $folderLabel · автобекап вимкнено",
                 "Folder: $folderLabel · auto-backup paused",
                 "Folder: $folderLabel · autokopia wyłączona",
                 "Ordner: $folderLabel · Auto-Backup pausiert",
-                "Carpeta: $folderLabel · copia automática desactivada"
+                "Carpeta: $folderLabel · copia automática desactivada",
+                "Pasta: $folderLabel · backup automático pausado"
             )
-            else -> I18n.tr("Папку не обрано", "No folder selected", "Nie wybrano folderu", "Kein Ordner gewählt", "Sin carpeta elegida")
+            else -> I18n.tr("Папку не обрано", "No folder selected", "Nie wybrano folderu", "Kein Ordner gewählt", "Sin carpeta elegida", "Nenhuma pasta escolhida")
         }
         tvAutoBackupStatus.setTextColor(
             when {
@@ -679,9 +705,9 @@ class SettingsTabController(
         )
 
         btnAutoBackupPick.text = if (hasFolder) {
-            I18n.tr("Змінити папку", "Change folder", "Zmień folder", "Ordner ändern", "Cambiar carpeta")
+            I18n.tr("Змінити папку", "Change folder", "Zmień folder", "Ordner ändern", "Cambiar carpeta", "Alterar pasta")
         } else {
-            I18n.tr("Обрати папку", "Choose folder", "Wybierz folder", "Ordner wählen", "Elegir carpeta")
+            I18n.tr("Обрати папку", "Choose folder", "Wybierz folder", "Ordner wählen", "Elegir carpeta", "Escolher pasta")
         }
         btnAutoBackupPick.background = ThemeManager.pillDoneBg(context, c)
         btnAutoBackupPick.setTextColor(c.accent)
@@ -711,30 +737,34 @@ class SettingsTabController(
                 "Unavailable on this Android version (Android 14+ required)",
                 "Niedostępne na tej wersji Androida (wymagany Android 14+)",
                 "Auf dieser Android-Version nicht verfügbar (Android 14+ nötig)",
-                "No disponible en esta versión de Android (requiere Android 14+)"
+                "No disponible en esta versión de Android (requiere Android 14+)",
+                "Indisponível nesta versão do Android (requer Android 14+)"
             )
             hasPerm && enabled -> I18n.tr(
                 "Підключено · завершені вправи передаються автоматично ✓",
                 "Connected · completed workouts sync automatically ✓",
                 "Połączono · ukończone ćwiczenia synchronizują się automatycznie ✓",
                 "Verbunden · abgeschlossene Übungen werden automatisch synchronisiert ✓",
-                "Conectado · ejercicios completados se sincronizan automáticamente ✓"
+                "Conectado · ejercicios completados se sincronizan automáticamente ✓",
+                "Conectado · treinos concluídos sincronizam automaticamente ✓"
             )
             hasPerm -> I18n.tr(
                 "Дозволи надано · автопередачу вимкнено",
                 "Permissions granted · auto-sync is off",
                 "Uprawnienia przyznane · autosynchronizacja wyłączona",
                 "Rechte erteilt · Auto-Sync ist aus",
-                "Permisos concedidos · autosincronización apagada"
+                "Permisos concedidos · autosincronización apagada",
+                "Permissões concedidas · sincronização automática desligada"
             )
             enabled -> I18n.tr(
                 "Потрібно надати дозвіл у Health Connect",
                 "Permission required in Health Connect",
                 "Wymagane uprawnienie w Health Connect",
                 "Berechtigung in Health Connect erforderlich",
-                "Se requiere permiso en Health Connect"
+                "Se requiere permiso en Health Connect",
+                "Permissão necessária no Health Connect"
             )
-            else -> I18n.tr("Не підключено", "Not connected", "Niepołączono", "Nicht verbunden", "No conectado")
+            else -> I18n.tr("Не підключено", "Not connected", "Niepołączono", "Nicht verbunden", "No conectado", "Não conectado")
         }
         tvHcStatus.setTextColor(
             when {
@@ -748,7 +778,7 @@ class SettingsTabController(
         val lastSync = HealthConnectSync.getLastSyncInfo(context)
         if (lastSync.isNotBlank()) {
             tvHcLastSync.visibility = View.VISIBLE
-            tvHcLastSync.text = "${I18n.tr("Остання передача", "Last sync", "Ostatnia synchr.", "Letzter Sync", "Última sincr.")}: $lastSync"
+            tvHcLastSync.text = "${I18n.tr("Остання передача", "Last sync", "Ostatnia synchr.", "Letzter Sync", "Última sincr.", "Última sincr.")}: $lastSync"
             tvHcLastSync.setTextColor(c.textMuted)
         } else {
             tvHcLastSync.visibility = View.GONE
@@ -758,9 +788,9 @@ class SettingsTabController(
         val weightKg = HealthConnectSync.getWeightKg(context).roundToInt()
         val fromHc = HealthConnectSync.isWeightFromHealthConnect(context)
         tvHcWeightLabel.text = if (fromHc) {
-            I18n.tr("Вага з Health Connect (кг)", "Weight from Health Connect (kg)", "Waga z Health Connect (kg)", "Gewicht aus Health Connect (kg)", "Peso de Health Connect (kg)")
+            I18n.tr("Вага з Health Connect (кг)", "Weight from Health Connect (kg)", "Waga z Health Connect (kg)", "Gewicht aus Health Connect (kg)", "Peso de Health Connect (kg)", "Peso do Health Connect (kg)")
         } else {
-            I18n.tr("Вага для розрахунку (кг)", "Weight for calculation (kg)", "Waga do obliczeń (kg)", "Gewicht für Berechnung (kg)", "Peso para cálculo (kg)")
+            I18n.tr("Вага для розрахунку (кг)", "Weight for calculation (kg)", "Waga do obliczeń (kg)", "Gewicht für Berechnung (kg)", "Peso para cálculo (kg)", "Peso para cálculo (kg)")
         }
         if (!etHcWeight.hasFocus()) {
             etHcWeight.setText(weightKg.toString())
@@ -777,7 +807,8 @@ class SettingsTabController(
                 "Manage Health Connect permissions",
                 "Zarządzaj uprawnieniami Health Connect",
                 "Health Connect-Rechte verwalten",
-                "Gestionar permisos de Health Connect"
+                "Gestionar permisos de Health Connect",
+                "Gerenciar permissões do Health Connect"
             )
             btnHcConnect.background = ThemeManager.pillOutlineBg(context, c)
             btnHcConnect.setTextColor(c.textPrimary)
@@ -787,6 +818,7 @@ class SettingsTabController(
                 "Connect Health Connect",
                 "Połącz z Health Connect",
                 "Health Connect verbinden",
+                "Conectar Health Connect",
                 "Conectar Health Connect"
             )
             btnHcConnect.background = ThemeManager.pillDoneBg(context, c)
@@ -803,7 +835,8 @@ class SettingsTabController(
                 "Sync full history",
                 "Synchronizuj całą historię",
                 "Gesamten Verlauf synchronisieren",
-                "Sincronizar todo el historial"
+                "Sincronizar todo el historial",
+                "Sincronizar todo o histórico"
             )
             btnHcSyncHistory.text = if (histCount > 0) "$baseLabel ($histCount)" else baseLabel
         }
@@ -812,33 +845,13 @@ class SettingsTabController(
     private fun renderLanguagePicker(c: ThemeColors) {
         llAppLanguages.removeAllViews()
         val activeLang = LocaleManager.getSavedLanguage(context)
-        val languages = AppLanguage.values()
-        val perRow = 3
         val gap = UiHelpers.dp(context, 6)
         val radius = UiHelpers.dp(context, 10).toFloat()
         val height = UiHelpers.dp(context, 38)
 
-        var row: LinearLayout? = null
-        languages.forEachIndexed { idx, lang ->
-            if (idx % perRow == 0) {
-                row = LinearLayout(context).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    layoutParams = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                    ).apply {
-                        if (idx > 0) topMargin = gap
-                    }
-                }
-                llAppLanguages.addView(row)
-            }
+        fun buildLangChip(lang: AppLanguage, label: String, lp: LinearLayout.LayoutParams): TextView {
             val selected = lang == activeLang
-            val label = if (lang == AppLanguage.SYSTEM) {
-                I18n.tr("Авто", "Auto", "Auto", "Auto", "Auto")
-            } else {
-                lang.nativeLabel
-            }
-            val chip = TextView(context).apply {
+            return TextView(context).apply {
                 text = if (selected) "$label ✓" else label
                 textSize = 11.5f
                 setTypeface(typeface, if (selected) Typeface.BOLD else Typeface.NORMAL)
@@ -849,9 +862,7 @@ class SettingsTabController(
                 } else {
                     UiHelpers.roundedBg(c.surfaceSubtle, radius, c.border, UiHelpers.dp(context, 1))
                 }
-                layoutParams = LinearLayout.LayoutParams(0, height, 1f).apply {
-                    if (idx % perRow != 0) marginStart = gap
-                }
+                layoutParams = lp
                 setOnClickListener {
                     if (lang != activeLang) {
                         LocaleManager.setLanguage(context, lang)
@@ -860,7 +871,44 @@ class SettingsTabController(
                     }
                 }
             }
-            row?.addView(chip)
+        }
+
+        // Top full-width Auto (System) pill
+        val autoLabel = I18n.tr(
+            "Авто (мова системи)",
+            "Auto (system language)",
+            "Auto (język systemu)",
+            "Auto (Systemsprache)",
+            "Auto (idioma del sistema)",
+            "Auto (idioma do sistema)"
+        )
+        llAppLanguages.addView(
+            buildLangChip(
+                AppLanguage.SYSTEM,
+                autoLabel,
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, height)
+            )
+        )
+
+        // 2 symmetrical rows of 3 explicit languages (6 total)
+        val explicitLangs = AppLanguage.values().filter { it != AppLanguage.SYSTEM }
+        val perRow = 3
+        var row: LinearLayout? = null
+        explicitLangs.forEachIndexed { idx, lang ->
+            if (idx % perRow == 0) {
+                row = LinearLayout(context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { topMargin = gap }
+                }
+                llAppLanguages.addView(row)
+            }
+            val lp = LinearLayout.LayoutParams(0, height, 1f).apply {
+                if (idx % perRow != 0) marginStart = gap
+            }
+            row?.addView(buildLangChip(lang, lang.nativeLabel, lp))
         }
     }
 
@@ -1016,7 +1064,8 @@ class SettingsTabController(
                 "✓ Prompt copied! Paste into AI chat",
                 "✓ Prompt skopiowany! Wklej do czatu AI",
                 "✓ Prompt kopiert! In den KI-Chat einfügen",
-                "✓ ¡Prompt copiado! Pégalo en tu chat IA"
+                "✓ ¡Prompt copiado! Pégalo en tu chat IA",
+                "✓ Prompt copiado! Cole no seu chat IA"
             )
             Toast.makeText(
                 context,
@@ -1025,7 +1074,8 @@ class SettingsTabController(
                     "AI prompt copied to clipboard",
                     "Zapytanie dla AI skopiowane do schowka",
                     "KI-Prompt in Zwischenablage kopiert",
-                    "Prompt IA copiado al portapapeles"
+                    "Prompt IA copiado al portapapeles",
+                    "Prompt de IA copiado para a área de transferência"
                 ),
                 Toast.LENGTH_LONG
             ).show()
@@ -1039,7 +1089,7 @@ class SettingsTabController(
                 tvError.visibility = View.GONE
             } else {
                 Toast.makeText(context, I18n.tr(
-                    "Буфер обміну порожній", "Clipboard is empty", "Schowek jest pusty", "Zwischenablage ist leer", "Portapapeles vacío"
+                    "Буфер обміну порожній", "Clipboard is empty", "Schowek jest pusty", "Zwischenablage ist leer", "Portapapeles vacío", "Área de transferência vazia"
                 ), Toast.LENGTH_SHORT).show()
             }
         }
@@ -1052,10 +1102,10 @@ class SettingsTabController(
         }
 
         val dialog = AlertDialog.Builder(context)
-            .setTitle(I18n.tr("Імпортувати JSON", "Import JSON", "Importuj JSON", "JSON importieren", "Importar JSON"))
+            .setTitle(I18n.tr("Імпортувати JSON", "Import JSON", "Importuj JSON", "JSON importieren", "Importar JSON", "Importar JSON"))
             .setView(view)
-            .setPositiveButton(I18n.tr("Застосувати", "Apply", "Zastosuj", "Anwenden", "Aplicar"), null)
-            .setNegativeButton(I18n.tr("Скасувати", "Cancel", "Anuluj", "Abbrechen", "Cancelar"), null)
+            .setPositiveButton(I18n.tr("Застосувати", "Apply", "Zastosuj", "Anwenden", "Aplicar", "Aplicar"), null)
+            .setNegativeButton(I18n.tr("Скасувати", "Cancel", "Anuluj", "Abbrechen", "Cancelar", "Cancelar"), null)
             .create()
 
         dialog.setOnShowListener {
@@ -1072,9 +1122,9 @@ class SettingsTabController(
                     is JsonImportResult.Success -> {
                         onConfigUpdated()
                         val modeLabel = if (mode == ImportMode.PLAN_ONLY) {
-                            I18n.tr("план оновлено", "plan updated", "plan zaktualizowany", "Plan aktualisiert", "plan actualizado")
+                            I18n.tr("план оновлено", "plan updated", "plan zaktualizowany", "Plan aktualisiert", "plan actualizado", "plano atualizado")
                         } else {
-                            I18n.tr("дані перезаписано", "data overwritten", "dane nadpisane", "Daten überschrieben", "datos sobrescritos")
+                            I18n.tr("дані перезаписано", "data overwritten", "dane nadpisane", "Daten überschrieben", "datos sobrescritos", "dados sobrescritos")
                         }
                         Toast.makeText(
                             context,
@@ -1083,7 +1133,8 @@ class SettingsTabController(
                                 "Imported exercises: ${result.exercises.size} ($modeLabel)",
                                 "Zaimportowano ćwiczeń: ${result.exercises.size} ($modeLabel)",
                                 "Übungen importiert: ${result.exercises.size} ($modeLabel)",
-                                "Ejercicios importados: ${result.exercises.size} ($modeLabel)"
+                                "Ejercicios importados: ${result.exercises.size} ($modeLabel)",
+                                "Exercícios importados: ${result.exercises.size} ($modeLabel)"
                             ),
                             Toast.LENGTH_LONG
                         ).show()
@@ -1104,28 +1155,31 @@ class SettingsTabController(
                 "Load 9 exercises with max test (keep history)",
                 "Wczytaj 9 ćwiczeń z testem maks. (zachowaj historię)",
                 "9 Übungen mit Max-Test laden (Verlauf behalten)",
-                "Cargar 9 ejercicios con test máx. (mantener historial)"
+                "Cargar 9 ejercicios con test máx. (mantener historial)",
+                "Carregar 9 exercícios com teste máx. (manter histórico)"
             ),
             I18n.tr(
                 "Завантажити 9 вправ із готовими стартовими нормами (зберегти історію)",
                 "Load 9 exercises with preset starting targets (keep history)",
                 "Wczytaj 9 ćwiczeń z gotowymi celami (zachowaj historię)",
                 "9 Übungen mit festen Startzielen laden (Verlauf behalten)",
-                "Cargar 9 ejercicios con metas iniciales (mantener historial)"
+                "Cargar 9 ejercicios con metas iniciales (mantener historial)",
+                "Carregar 9 exercícios com metas iniciais (manter histórico)"
             ),
             I18n.tr(
                 "Завантажити 9 вправ із заміром та очистити історію",
                 "Load 9 exercises with max test and clear history",
                 "Wczytaj 9 ćwiczeń z testem i wyczyść historię",
                 "9 Übungen mit Max-Test laden und Verlauf löschen",
-                "Cargar 9 ejercicios con test y borrar historial"
+                "Cargar 9 ejercicios con test y borrar historial",
+                "Carregar 9 exercícios com teste e limpar histórico"
             )
         )
         var selected = 0
         val dialog = AlertDialog.Builder(context)
-            .setTitle(I18n.tr("Завантажити базовий план?", "Load starter plan?", "Wczytać plan startowy?", "Basisplan laden?", "¿Cargar plan base?"))
+            .setTitle(I18n.tr("Завантажити базовий план?", "Load starter plan?", "Wczytać plan startowy?", "Basisplan laden?", "¿Cargar plan base?", "Carregar plano base?"))
             .setSingleChoiceItems(options, 0) { _, which -> selected = which }
-            .setPositiveButton(I18n.tr("Завантажити", "Load", "Wczytaj", "Laden", "Cargar")) { _, _ ->
+            .setPositiveButton(I18n.tr("Завантажити", "Load", "Wczytaj", "Laden", "Cargar", "Carregar")) { _, _ ->
                 val clearHist = selected == 2
                 val withCal = selected == 0 || selected == 2
                 repository.resetToDefaultPlan(clearHistory = clearHist, requireCalibration = withCal)
@@ -1135,10 +1189,11 @@ class SettingsTabController(
                     "Starter plan loaded (9 exercises)",
                     "Plan startowy wczytany (9 ćwiczeń)",
                     "Basisplan geladen (9 Übungen)",
-                    "Plan base cargado (9 ejercicios)"
+                    "Plan base cargado (9 ejercicios)",
+                    "Plano base carregado (9 exercícios)"
                 ), Toast.LENGTH_SHORT).show()
             }
-            .setNegativeButton(I18n.tr("Скасувати", "Cancel", "Anuluj", "Abbrechen", "Cancelar"), null)
+            .setNegativeButton(I18n.tr("Скасувати", "Cancel", "Anuluj", "Abbrechen", "Cancelar", "Cancelar"), null)
             .create()
         dialog.setOnShowListener { ThemeManager.styleDialog(dialog, c) }
         dialog.show()
@@ -1152,26 +1207,28 @@ class SettingsTabController(
                 "Clear exercise list only (keep history)",
                 "Wyczyść tylko listę ćwiczeń (zachowaj historię)",
                 "Nur Übungsliste leeren (Verlauf behalten)",
-                "Limpiar solo la lista de ejercicios (mantener historial)"
+                "Limpiar solo la lista de ejercicios (mantener historial)",
+                "Limpar apenas a lista de exercícios (manter histórico)"
             ),
             I18n.tr(
                 "Очистити вправи та всю історію",
                 "Clear exercises and all history",
                 "Wyczyść ćwiczenia i całą historię",
                 "Übungen und gesamten Verlauf löschen",
-                "Limpiar ejercicios y todo el historial"
+                "Limpiar ejercicios y todo el historial",
+                "Limpar exercícios e todo o histórico"
             )
         )
         var selected = 0
         val dialog = AlertDialog.Builder(context)
-            .setTitle(I18n.tr("Очистити план?", "Clear plan?", "Wyczyścić plan?", "Plan leeren?", "¿Limpiar plan?"))
+            .setTitle(I18n.tr("Очистити план?", "Clear plan?", "Wyczyścić plan?", "Plan leeren?", "¿Limpiar plan?", "Limpar plano?"))
             .setSingleChoiceItems(options, 0) { _, which -> selected = which }
-            .setPositiveButton(I18n.tr("Очистити", "Clear", "Wyczyść", "Leeren", "Limpiar")) { _, _ ->
+            .setPositiveButton(I18n.tr("Очистити", "Clear", "Wyczyść", "Leeren", "Limpiar", "Limpar")) { _, _ ->
                 repository.clearPlan(clearHistory = (selected == 1))
                 onConfigUpdated()
-                Toast.makeText(context, I18n.tr("План очищено", "Plan cleared", "Plan wyczyszczony", "Plan geleert", "Plan limpiado"), Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, I18n.tr("План очищено", "Plan cleared", "Plan wyczyszczony", "Plan geleert", "Plan limpiado", "Plano limpo"), Toast.LENGTH_SHORT).show()
             }
-            .setNegativeButton(I18n.tr("Скасувати", "Cancel", "Anuluj", "Abbrechen", "Cancelar"), null)
+            .setNegativeButton(I18n.tr("Скасувати", "Cancel", "Anuluj", "Abbrechen", "Cancelar", "Cancelar"), null)
             .create()
         dialog.setOnShowListener { ThemeManager.styleDialog(dialog, c) }
         dialog.show()

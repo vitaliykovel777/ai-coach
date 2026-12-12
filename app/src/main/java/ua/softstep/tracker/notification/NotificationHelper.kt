@@ -117,16 +117,17 @@ object NotificationHelper {
             piFlags
         )
 
-        val optWord = I18n.tr("опціонально", "optional", "opcjonalnie", "optional", "opcional")
+        val optWord = I18n.tr("опціонально", "optional", "opcjonalnie", "optional", "opcional", "opcional")
         val title = if (isOptionalToday) "${exercise.name} ($optWord)" else exercise.name
         val normText = exercise.formatNormWithWeight()
-        val todayPrefix = I18n.tr("Сьогодні", "Today", "Dziś", "Heute", "Hoy")
+        val todayPrefix = I18n.tr("Сьогодні", "Today", "Dziś", "Heute", "Hoy", "Hoje")
         val calmTail = I18n.tr(
             "Спокійний темп без поспіху.",
             "Steady pace, no rush.",
             "Spokojne tempo bez pośpiechu.",
             "Ruhiges Tempo ohne Eile.",
-            "Ritmo tranquilo sin prisa."
+            "Ritmo tranquilo sin prisa.",
+            "Ritmo tranquilo, sem pressa."
         )
         val body = if (exercise.note.isNotBlank()) {
             "$todayPrefix: $normText · ${exercise.note}"
@@ -171,7 +172,8 @@ object NotificationHelper {
                     "AI Coach — notification test",
                     "AI Trener — test powiadomień",
                     "AI Trainer — Benachrichtigungstest",
-                    "AI Entrenador — prueba de avisos"
+                    "AI Entrenador — prueba de avisos",
+                    "AI Treinador — teste de notificações"
                 )
             )
             .setContentText(
@@ -180,7 +182,8 @@ object NotificationHelper {
                     "Reminders are working properly. Have a calm and great workout!",
                     "Przypomnienia działają poprawnie. Udanego i spokojnego treningu!",
                     "Erinnerungen funktionieren einwandfrei. Viel Spaß beim ruhigen Training!",
-                    "Los recordatorios funcionan bien. ¡Buen y tranquilo entrenamiento!"
+                    "Los recordatorios funcionan bien. ¡Buen y tranquilo entrenamiento!",
+                    "Os lembretes funcionam corretamente. Bom e tranquilo treino!"
                 )
             )
             .setAutoCancel(true)

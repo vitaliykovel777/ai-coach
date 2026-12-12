@@ -361,7 +361,8 @@ class MainActivity : Activity() {
                 "All required permissions are already granted",
                 "Wszystkie wymagane uprawnienia są już przyznane",
                 "Alle erforderlichen Berechtigungen sind bereits erteilt",
-                "Todos los permisos necesarios ya están concedidos"
+                "Todos los permisos necesarios ya están concedidos",
+                "Todas as permissões necessárias já foram concedidas"
             ), Toast.LENGTH_SHORT).show()
         }
     }
@@ -386,6 +387,7 @@ class MainActivity : Activity() {
                     "Health Connect connected ✓",
                     "Health Connect połączony ✓",
                     "Health Connect verbunden ✓",
+                    "Health Connect conectado ✓",
                     "Health Connect conectado ✓"
                 ), Toast.LENGTH_SHORT).show()
                 maybeOfferInitialHealthHistorySync()
@@ -397,7 +399,8 @@ class MainActivity : Activity() {
                         "Health Connect permission not granted — you can allow it in system settings",
                         "Brak uprawnień Health Connect — możesz je przyznać w ustawieniach systemu",
                         "Health Connect-Berechtigung nicht erteilt — in den Systemeinstellungen aktivierbar",
-                        "Permiso de Health Connect no concedido — puedes activarlo en ajustes"
+                        "Permiso de Health Connect no concedido — puedes activarlo en ajustes",
+                        "Permissão do Health Connect negada — você pode ativar nos ajustes"
                     ),
                     Toast.LENGTH_LONG
                 ).show()
@@ -423,39 +426,43 @@ class MainActivity : Activity() {
                 "Sync past workouts?",
                 "Zsynchronizować poprzednie treningi?",
                 "Frühere Trainings synchronisieren?",
-                "¿Sincronizar entrenamientos anteriores?"
+                "¿Sincronizar entrenamientos anteriores?",
+                "Sincronizar treinos anteriores?"
             ))
             .setMessage(I18n.tr(
                 "Знайдено виконаних вправ в історії: $count. Передати їх у Health Connect зараз? Повторні записи не створюють дублікатів.",
                 "Found $count completed workouts in history. Send them to Health Connect now? Duplicates will not be created.",
                 "Znaleziono $count ukończonych treningów w historii. Wysłać je teraz do Health Connect? Duplikaty nie powstaną.",
                 "$count abgeschlossene Einheiten im Verlauf gefunden. Jetzt an Health Connect senden? Duplikate werden vermieden.",
-                "Se encontraron $count sesiones en el historial. ¿Enviarlas a Health Connect ahora? No se crearán duplicados."
+                "Se encontraron $count sesiones en el historial. ¿Enviarlas a Health Connect ahora? No se crearán duplicados.",
+                "Encontradas $count sessões no histórico. Enviar para o Health Connect agora? Duplicados não serão criados."
             ))
-            .setPositiveButton(I18n.tr("Передати ($count)", "Sync ($count)", "Wyślij ($count)", "Senden ($count)", "Enviar ($count)")) { _, _ ->
+            .setPositiveButton(I18n.tr("Передати ($count)", "Sync ($count)", "Wyślij ($count)", "Senden ($count)", "Enviar ($count)", "Enviar ($count)")) { _, _ ->
                 Toast.makeText(this, I18n.tr(
                     "Передаю історію в Health Connect…",
                     "Syncing history to Health Connect…",
                     "Wysyłanie historii do Health Connect…",
                     "Sende Verlauf an Health Connect…",
-                    "Enviando historial a Health Connect…"
+                    "Enviando historial a Health Connect…",
+                    "Enviando histórico ao Health Connect…"
                 ), Toast.LENGTH_SHORT).show()
                 HealthConnectSync.syncAllHistory(this, data) { synced, err ->
                     if (err != null) {
-                        Toast.makeText(this, "${I18n.tr("Помилка синхронізації", "Sync error", "Błąd synchronizacji", "Sync-Fehler", "Error de sincronización")}: $err", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, "${I18n.tr("Помилка синхронізації", "Sync error", "Błąd synchronizacji", "Sync-Fehler", "Error de sincronización", "Erro de sincronização")}: $err", Toast.LENGTH_LONG).show()
                     } else {
                         Toast.makeText(this, I18n.tr(
                             "Передано в Health Connect: $synced вправ ✓",
                             "Synced to Health Connect: $synced workouts ✓",
                             "Wysłano do Health Connect: $synced treningów ✓",
                             "An Health Connect gesendet: $synced Einheiten ✓",
-                            "Enviado a Health Connect: $synced sesiones ✓"
+                            "Enviado a Health Connect: $synced sesiones ✓",
+                            "Enviado ao Health Connect: $synced treinos ✓"
                         ), Toast.LENGTH_LONG).show()
                     }
                     if (isSettingsOpen) settingsController.render()
                 }
             }
-            .setNegativeButton(I18n.tr("Тільки нові", "Only new", "Tylko nowe", "Nur neue", "Solo nuevos"), null)
+            .setNegativeButton(I18n.tr("Тільки нові", "Only new", "Tylko nowe", "Nur neue", "Solo nuevos", "Apenas novos"), null)
             .create()
         dialog.setOnShowListener { ThemeManager.styleDialog(dialog, c) }
         dialog.show()
@@ -474,7 +481,7 @@ class MainActivity : Activity() {
             startActivityForResult(intent, REQ_CREATE_JSON_FILE)
         } catch (_: Exception) {
             Toast.makeText(this, I18n.tr(
-                "Не вдалося відкрити вибір файлу", "Could not open file picker", "Nie udało się otworzyć wyboru pliku", "Dateiauswahl konnte nicht geöffnet werden", "No se pudo abrir el selector de archivos"
+                "Не вдалося відкрити вибір файлу", "Could not open file picker", "Nie udało się otworzyć wyboru pliku", "Dateiauswahl konnte nicht geöffnet werden", "No se pudo abrir el selector de archivos", "Não foi possível abrir o seletor de arquivos"
             ), Toast.LENGTH_SHORT).show()
         }
     }
@@ -491,7 +498,7 @@ class MainActivity : Activity() {
             startActivityForResult(intent, REQ_OPEN_JSON_FILE)
         } catch (_: Exception) {
             Toast.makeText(this, I18n.tr(
-                "Не вдалося відкрити вибір файлу", "Could not open file picker", "Nie udało się otworzyć wyboru pliku", "Dateiauswahl konnte nicht geöffnet werden", "No se pudo abrir el selector de archivos"
+                "Не вдалося відкрити вибір файлу", "Could not open file picker", "Nie udało się otworzyć wyboru pliku", "Dateiauswahl konnte nicht geöffnet werden", "No se pudo abrir el selector de archivos", "Não foi possível abrir o seletor de arquivos"
             ), Toast.LENGTH_SHORT).show()
         }
     }
@@ -510,7 +517,7 @@ class MainActivity : Activity() {
             startActivityForResult(intent, REQ_PICK_BACKUP_FOLDER)
         } catch (_: Exception) {
             Toast.makeText(this, I18n.tr(
-                "Не вдалося відкрити вибір папки", "Could not open folder picker", "Nie udało się otworzyć wyboru folderu", "Ordnerauswahl konnte nicht geöffnet werden", "No se pudo abrir el selector de carpetas"
+                "Не вдалося відкрити вибір папки", "Could not open folder picker", "Nie udało się otworzyć wyboru folderu", "Ordnerauswahl konnte nicht geöffnet werden", "No se pudo abrir el selector de carpetas", "Não foi possível abrir o seletor de pastas"
             ), Toast.LENGTH_SHORT).show()
         }
     }
@@ -531,10 +538,10 @@ class MainActivity : Activity() {
                         out.write(json.toByteArray(Charsets.UTF_8))
                     }
                     Toast.makeText(this, I18n.tr(
-                        "JSON збережено у файл", "JSON saved to file", "JSON zapisany do pliku", "JSON in Datei gespeichert", "JSON guardado en archivo"
+                        "JSON збережено у файл", "JSON saved to file", "JSON zapisany do pliku", "JSON in Datei gespeichert", "JSON guardado en archivo", "JSON salvo em arquivo"
                     ), Toast.LENGTH_SHORT).show()
                 } catch (e: Exception) {
-                    Toast.makeText(this, "${I18n.tr("Помилка збереження", "Save error", "Błąd zapisu", "Speicherfehler", "Error al guardar")}: ${e.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "${I18n.tr("Помилка збереження", "Save error", "Błąd zapisu", "Speicherfehler", "Error al guardar", "Erro ao salvar")}: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }
             REQ_OPEN_JSON_FILE -> {
@@ -546,7 +553,7 @@ class MainActivity : Activity() {
                     } ?: ""
                     cb?.invoke(content)
                 } catch (e: Exception) {
-                    Toast.makeText(this, "${I18n.tr("Помилка читання файлу", "File read error", "Błąd odczytu pliku", "Lesefehler", "Error al leer el archivo")}: ${e.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "${I18n.tr("Помилка читання файлу", "File read error", "Błąd odczytu pliku", "Lesefehler", "Error al leer el archivo", "Erro ao ler arquivo")}: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }
             REQ_PICK_BACKUP_FOLDER -> {
@@ -562,7 +569,7 @@ class MainActivity : Activity() {
                     }
                     if (isSettingsOpen) settingsController.render()
                 } catch (e: Exception) {
-                    Toast.makeText(this, "${I18n.tr("Не вдалося надати доступ до папки", "Could not grant folder access", "Brak dostępu do folderu", "Ordnerzugriff fehlgeschlagen", "No se pudo dar acceso a la carpeta")}: ${e.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "${I18n.tr("Не вдалося надати доступ до папки", "Could not grant folder access", "Brak dostępu do folderu", "Ordnerzugriff fehlgeschlagen", "No se pudo dar acceso a la carpeta", "Sem acesso à pasta")}: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }
         }

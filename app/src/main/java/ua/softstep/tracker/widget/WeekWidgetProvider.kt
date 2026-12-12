@@ -103,7 +103,7 @@ class WeekWidgetProvider : AppWidgetProvider() {
 
             val startMonth = DayNamesUa.monthNamesGenitive[monday.monthValue]?.take(4) ?: ""
             val endMonth = DayNamesUa.monthNamesGenitive[sunday.monthValue]?.take(4) ?: ""
-            val weekWord = I18n.tr("Тиждень", "Week", "Tydzień", "Woche", "Semana")
+            val weekWord = I18n.tr("Тиждень", "Week", "Tydzień", "Woche", "Semana", "Semana")
             val rangeLabel = if (monday.monthValue == sunday.monthValue) {
                 "$weekWord · ${monday.dayOfMonth}–${sunday.dayOfMonth} $endMonth."
             } else {
@@ -114,23 +114,25 @@ class WeekWidgetProvider : AppWidgetProvider() {
 
             val todaySummary = repo.getTodaySummary(today)
             val summaryText = when {
-                todaySummary.isPausedToday -> I18n.tr("⏸ Пауза", "⏸ Paused", "⏸ Pauza", "⏸ Pause", "⏸ Pausa")
+                todaySummary.isPausedToday -> I18n.tr("⏸ Пауза", "⏸ Paused", "⏸ Pauza", "⏸ Pause", "⏸ Pausa", "⏸ Pausa")
                 todaySummary.isDeloadActive -> I18n.tr(
                     "Deload · $doneWeekDays з $plannedWeekDays",
                     "Deload · $doneWeekDays of $plannedWeekDays",
                     "Deload · $doneWeekDays z $plannedWeekDays",
                     "Deload · $doneWeekDays von $plannedWeekDays",
+                    "Deload · $doneWeekDays de $plannedWeekDays",
                     "Deload · $doneWeekDays de $plannedWeekDays"
                 )
                 plannedWeekDays == 0 -> I18n.tr(
-                    "Тиждень відпочинку", "Rest week", "Tydzień odpoczynku", "Ruhewoche", "Semana de descanso"
+                    "Тиждень відпочинку", "Rest week", "Tydzień odpoczynku", "Ruhewoche", "Semana de descanso", "Semana de descanso"
                 )
                 else -> I18n.tr(
                     "Виконано: $doneWeekDays з $plannedWeekDays",
                     "Done: $doneWeekDays of $plannedWeekDays",
                     "Wykonano: $doneWeekDays z $plannedWeekDays",
                     "Erledigt: $doneWeekDays von $plannedWeekDays",
-                    "Hecho: $doneWeekDays de $plannedWeekDays"
+                    "Hecho: $doneWeekDays de $plannedWeekDays",
+                    "Feito: $doneWeekDays de $plannedWeekDays"
                 )
             }
             views.setTextViewText(R.id.widget_week_summary, summaryText)

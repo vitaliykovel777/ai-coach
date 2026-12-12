@@ -249,7 +249,8 @@ class AppRepository private constructor(private val appContext: Context) {
                 "Day skipped ($trimmed) — no penalty, progression kept",
                 "Dzień pominięty ($trimmed) — bez kar, progresja zachowana",
                 "Tag übersprungen ($trimmed) — ohne Verlust der Progression",
-                "Día omitido ($trimmed) — sin penalización"
+                "Día omitido ($trimmed) — sin penalización",
+                "Dia pulado ($trimmed) — sem penalidade"
             )
         } else {
             I18n.tr(
@@ -257,7 +258,8 @@ class AppRepository private constructor(private val appContext: Context) {
                 "Day skipped — rest well without penalty",
                 "Dzień pominięty — odpocznij bez kar",
                 "Tag übersprungen — erhole dich ohne Abzüge",
-                "Día omitido — descansa sin penalización"
+                "Día omitido — descansa sin penalización",
+                "Dia pulado — descanse sem penalidade"
             )
         }
         ActionFeedback(msg)
@@ -283,7 +285,8 @@ class AppRepository private constructor(private val appContext: Context) {
                 "Day restored — ready to train",
                 "Dzień przywrócony — gotowe do treningu",
                 "Tag wiederhergestellt — bereit fürs Training",
-                "Día restaurado — listo para entrenar"
+                "Día restaurado — listo para entrenar",
+                "Dia restaurado — pronto para treinar"
             )
         )
     }
@@ -315,7 +318,8 @@ class AppRepository private constructor(private val appContext: Context) {
                 "Pause for $safeDays d.$reasonPart active until $untilStr",
                 "Przerwa na $safeDays dni$reasonPart aktywna do $untilStr",
                 "Pause für $safeDays Tage$reasonPart aktiv bis $untilStr",
-                "Pausa de $safeDays días$reasonPart activa hasta $untilStr"
+                "Pausa de $safeDays días$reasonPart activa hasta $untilStr",
+                "Pausa de $safeDays dias$reasonPart ativa até $untilStr"
             )
         )
     }
@@ -337,7 +341,8 @@ class AppRepository private constructor(private val appContext: Context) {
                 "Pause ended — welcome back to gentle training!",
                 "Przerwa zakończona — witamy z powrotem!",
                 "Pause beendet — willkommen zurück beim Training!",
-                "Pausa terminada — ¡bienvenido de vuelta!"
+                "Pausa terminada — ¡bienvenido de vuelta!",
+                "Pausa encerrada — bem-vindo de volta!"
             )
         )
     }
@@ -460,7 +465,8 @@ class AppRepository private constructor(private val appContext: Context) {
                 "Deload recovery week (−$pct%) active until $untilStr",
                 "Tydzień regeneracji (Deload −$pct%) aktywny do $untilStr",
                 "Deload-Woche (−$pct%) aktiv bis $untilStr",
-                "Semana de descarga (Deload −$pct%) activa hasta $untilStr"
+                "Semana de descarga (Deload −$pct%) activa hasta $untilStr",
+                "Semana de recuperação (Deload −$pct%) ativa até $untilStr"
             )
         )
     }
@@ -489,7 +495,8 @@ class AppRepository private constructor(private val appContext: Context) {
                 "Deload week ended — normal targets restored",
                 "Tydzień Deload zakończony — przywrócono normalne cele",
                 "Deload-Woche beendet — normale Ziele wiederhergestellt",
-                "Semana Deload terminada — metas normales restauradas"
+                "Semana Deload terminada — metas normales restauradas",
+                "Semana Deload encerrada — metas normais restauradas"
             )
         )
     }
@@ -512,7 +519,8 @@ class AppRepository private constructor(private val appContext: Context) {
                     "“${ex.name}” is already completed today",
                     "„${ex.name}” zostało już dziś wykonane",
                     "„${ex.name}“ wurde heute bereits abgeschlossen",
-                    "«${ex.name}» ya está completado hoy"
+                    "«${ex.name}» ya está completado hoy",
+                    "«${ex.name}» já foi concluído hoje"
                 )
             )
         }
@@ -541,7 +549,8 @@ class AppRepository private constructor(private val appContext: Context) {
                 "“${ex.name}” moved to tomorrow without penalty ✓",
                 "„${ex.name}” przeniesiono na jutro bez pominięcia ✓",
                 "„${ex.name}“ auf morgen verschoben ✓",
-                "«${ex.name}» movido a mañana sin penalización ✓"
+                "«${ex.name}» movido a mañana sin penalización ✓",
+                "«${ex.name}» movido para amanhã sem penalidade ✓"
             )
         )
     }
@@ -685,7 +694,8 @@ class AppRepository private constructor(private val appContext: Context) {
                     "“${ex.name}” completed in Deload week",
                     "„${ex.name}” wykonane w tygodniu Deload",
                     "„${ex.name}“ in der Deload-Woche abgeschlossen",
-                    "«${ex.name}» completado en semana Deload"
+                    "«${ex.name}» completado en semana Deload",
+                    "«${ex.name}» concluído na semana Deload"
                 )
             } else if (!entry.isEasyDay) {
                 val prevTarget = ex.currentTarget
@@ -708,7 +718,8 @@ class AppRepository private constructor(private val appContext: Context) {
                         "Progression “${ex.name}”: next target ${ex.formatValue(upgradedTarget)} (+${ex.progressionStep})",
                         "Progresja „${ex.name}”: następny cel ${ex.formatValue(upgradedTarget)} (+${ex.progressionStep})",
                         "Steigerung „${ex.name}“: nächstes Ziel ${ex.formatValue(upgradedTarget)} (+${ex.progressionStep})",
-                        "Progresión «${ex.name}»: próxima meta ${ex.formatValue(upgradedTarget)} (+${ex.progressionStep})"
+                        "Progresión «${ex.name}»: próxima meta ${ex.formatValue(upgradedTarget)} (+${ex.progressionStep})",
+                        "Progressão «${ex.name}»: próxima meta ${ex.formatValue(upgradedTarget)} (+${ex.progressionStep})"
                     )
                 } else {
                     ex = ex.copy(consecutiveSuccesses = nextStreak)
@@ -723,7 +734,8 @@ class AppRepository private constructor(private val appContext: Context) {
                         "“${ex.name}” done ($nextStreak/${ex.successStreakToProgress} toward step up)",
                         "„${ex.name}” wykonane ($nextStreak/${ex.successStreakToProgress} do zwiększenia)",
                         "„${ex.name}“ erledigt ($nextStreak/${ex.successStreakToProgress} bis Steigerung)",
-                        "«${ex.name}» completado ($nextStreak/${ex.successStreakToProgress} para subir)"
+                        "«${ex.name}» completado ($nextStreak/${ex.successStreakToProgress} para subir)",
+                        "«${ex.name}» concluído ($nextStreak/${ex.successStreakToProgress} para subir)"
                     )
                 }
             } else {
@@ -734,7 +746,8 @@ class AppRepository private constructor(private val appContext: Context) {
                     "“${ex.name}” completed in easy mode without penalty",
                     "„${ex.name}” wykonane w trybie lekkim bez kar",
                     "„${ex.name}“ im leichten Modus erledigt",
-                    "«${ex.name}» completado en modo suave sin penalización"
+                    "«${ex.name}» completado en modo suave sin penalización",
+                    "«${ex.name}» concluído em modo leve sem penalidade"
                 )
             }
         } else if (!nowComplete && entry.progressionApplied) {
@@ -844,7 +857,8 @@ class AppRepository private constructor(private val appContext: Context) {
                 "Max test «${newEx.name}» (${newEx.formatValue(safeMax)}) saved! Next target: ${newEx.formatNorm(nextTarget, newEx.sets)}",
                 "Test maks. «${newEx.name}» (${newEx.formatValue(safeMax)}) zapisany! Następny cel: ${newEx.formatNorm(nextTarget, newEx.sets)}",
                 "Max-Test «${newEx.name}» (${newEx.formatValue(safeMax)}) gespeichert! Nächstes Ziel: ${newEx.formatNorm(nextTarget, newEx.sets)}",
-                "Test máx. «${newEx.name}» (${newEx.formatValue(safeMax)}) guardado. Próxima meta: ${newEx.formatNorm(nextTarget, newEx.sets)}"
+                "Test máx. «${newEx.name}» (${newEx.formatValue(safeMax)}) guardado. Próxima meta: ${newEx.formatNorm(nextTarget, newEx.sets)}",
+                "Teste máx. «${newEx.name}» (${newEx.formatValue(safeMax)}) salvo! Próxima meta: ${newEx.formatNorm(nextTarget, newEx.sets)}"
             )
         )
     }
@@ -890,7 +904,8 @@ class AppRepository private constructor(private val appContext: Context) {
             "Max test undone — you can measure again",
             "Test cofnięty — możesz zmierzyć ponownie",
             "Max-Test rückgängig — du kannst neu messen",
-            "Test deshecho — puedes medir de nuevo"
+            "Test deshecho — puedes medir de nuevo",
+            "Teste desfeito — você pode medir novamente"
         ))
     }
 
@@ -919,7 +934,8 @@ class AppRepository private constructor(private val appContext: Context) {
                 "Rollback is not needed for a max test",
                 "Cofnięcie nie jest potrzebne dla testu maks.",
                 "Rücksetzung ist beim Max-Test nicht nötig",
-                "No hace falta reducir en el test máximo"
+                "No hace falta reducir en el test máximo",
+                "Não é preciso reduzir no teste máximo"
             ))
         }
 
@@ -1014,7 +1030,8 @@ class AppRepository private constructor(private val appContext: Context) {
                 "Easy mode for «${ex.name}»: today's target ${ex.formatValue(updatedEntry.effectiveTarget)}, streak reset with no penalties",
                 "Tryb lekki dla «${ex.name}»: cel na dziś ${ex.formatValue(updatedEntry.effectiveTarget)}, seria zresetowana bez kar",
                 "Leichter Modus für «${ex.name}»: heutiges Ziel ${ex.formatValue(updatedEntry.effectiveTarget)}, Serie ohne Strafen zurückgesetzt",
-                "Modo suave para «${ex.name}»: meta hoy ${ex.formatValue(updatedEntry.effectiveTarget)}, racha reiniciada sin penalización"
+                "Modo suave para «${ex.name}»: meta hoy ${ex.formatValue(updatedEntry.effectiveTarget)}, racha reiniciada sin penalización",
+                "Modo leve para «${ex.name}»: meta hoje ${ex.formatValue(updatedEntry.effectiveTarget)}, sequência reiniciada sem penalidade"
             )
         } else {
             I18n.tr(
@@ -1022,6 +1039,7 @@ class AppRepository private constructor(private val appContext: Context) {
                 "Restored regular target for «${ex.name}»",
                 "Przywrócono zwykły cel dla «${ex.name}»",
                 "Normales Ziel für «${ex.name}» wiederhergestellt",
+                "Meta normal restaurada para «${ex.name}»",
                 "Meta normal restaurada para «${ex.name}»"
             )
         }
@@ -1166,7 +1184,8 @@ class AppRepository private constructor(private val appContext: Context) {
                     "Regular targets restored for today",
                     "Zwykłe cele na dziś przywrócone",
                     "Normale Ziele für heute wiederhergestellt",
-                    "Metas normales restauradas para hoy"
+                    "Metas normales restauradas para hoy",
+                    "Metas normais restauradas para hoje"
                 ))
             }
             return ActionFeedback(I18n.tr(
@@ -1174,7 +1193,8 @@ class AppRepository private constructor(private val appContext: Context) {
                 "All exercises today are already done — easy mode applies only to remaining ones",
                 "Wszystkie ćwiczenia na dziś są już wykonane — tryb lekki działa tylko dla pozostałych",
                 "Alle heutigen Übungen sind schon erledigt — leichter Modus gilt nur für offene",
-                "Todos los ejercicios de hoy ya están hechos — el modo suave solo aplica a pendientes"
+                "Todos los ejercicios de hoy ya están hechos — el modo suave solo aplica a pendientes",
+                "Todos os exercícios de hoje já foram feitos — o modo leve vale só para pendentes"
             ))
         }
 
@@ -1195,7 +1215,8 @@ class AppRepository private constructor(private val appContext: Context) {
                 "«Easy day» enabled: remaining targets softened",
                 "Włączono «Lekki dzień»: cele pozostałych ćwiczeń złagodzone",
                 "«Leichter Tag» aktiv: offene Ziele sanft reduziert",
-                "«Día suave» activado: metas pendientes reducidas"
+                "«Día suave» activado: metas pendientes reducidas",
+                "«Dia leve» ativado: metas pendentes reduzidas"
             )
         } else {
             I18n.tr(
@@ -1203,7 +1224,8 @@ class AppRepository private constructor(private val appContext: Context) {
                 "«Easy day» disabled — regular targets restored",
                 "Tryb «Lekki dzień» wyłączony — przywrócono zwykłe cele",
                 "«Leichter Tag» deaktiviert — normale Ziele wiederhergestellt",
-                "«Día suave» desactivado — metas normales restauradas"
+                "«Día suave» desactivado — metas normales restauradas",
+                "«Dia leve» desativado — metas normais restauradas"
             )
         }
         ActionFeedback(msg)
@@ -1261,9 +1283,9 @@ class AppRepository private constructor(private val appContext: Context) {
         updatedHistory[dateKey] = record.copy(entries = updatedEntries)
         saveLocked(data.copy(history = updatedHistory))
         val msg = when (rating) {
-            "EASY" -> I18n.tr("Позначено «Легко» — чудовий запас сил", "Marked Easy — great reserve", "Oznaczono Łatwo — świetny zapas sił", "Als Leicht markiert — gute Reserve", "Marcado Fácil — buena reserva")
-            "COMFORTABLE" -> I18n.tr("Позначено «Комфортно» — оптимальна м’яка зона", "Marked Comfortable — optimal gentle zone", "Oznaczono Komfortowo — optymalna strefa", "Als Angenehm markiert — optimale Zone", "Marcado Cómodo — zona óptima")
-            "HARD" -> I18n.tr("Позначено «Важко»", "Marked Hard", "Oznaczono Ciężko", "Als Schwer markiert", "Marcado Difícil")
+            "EASY" -> I18n.tr("Позначено «Легко» — чудовий запас сил", "Marked Easy — great reserve", "Oznaczono Łatwo — świetny zapas sił", "Als Leicht markiert — gute Reserve", "Marcado Fácil — buena reserva", "Marcado Fácil — ótima reserva")
+            "COMFORTABLE" -> I18n.tr("Позначено «Комфортно» — оптимальна м’яка зона", "Marked Comfortable — optimal gentle zone", "Oznaczono Komfortowo — optymalna strefa", "Als Angenehm markiert — optimale Zone", "Marcado Cómodo — zona óptima", "Marcado Confortável — zona ideal")
+            "HARD" -> I18n.tr("Позначено «Важко»", "Marked Hard", "Oznaczono Ciężko", "Als Schwer markiert", "Marcado Difícil", "Marcado Difícil")
             else -> null
         }
         ActionFeedback(msg)

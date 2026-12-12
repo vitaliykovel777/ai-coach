@@ -172,15 +172,15 @@ class CalendarTabController(
         val pauseReason = repository.getDayPauseReason(selectedDate)
         val radius = UiHelpers.dp(context, 10).toFloat()
         val (badgeText, badgeBg, badgeTextColor) = when {
-            pauseReason != null && status == CalendarDayStatus.REST -> Triple(I18n.tr("Пауза", "Pause", "Przerwa", "Pause", "Pausa"), c.easySoft, c.easyAccent)
-            status == CalendarDayStatus.COMPLETED_ALL -> Triple(I18n.tr("Усе виконано", "All done", "Wykonano", "Erledigt", "Completado"), c.accentSoft, c.accent)
-            status == CalendarDayStatus.PARTIAL_OR_EASY -> Triple(I18n.tr("Частково / Легкий", "Partial / Easy", "Częściowo / Lekki", "Teilweise / Leicht", "Parcial / Suave"), c.easySoft, c.easyAccent)
-            status == CalendarDayStatus.MISSED -> Triple(I18n.tr("Пропущено", "Missed", "Pominięto", "Verpasst", "Omitido"), c.missedSoft, c.missedAccent)
-            status == CalendarDayStatus.REST -> Triple(I18n.tr("Відпочинок", "Rest", "Odpoczynek", "Ruhetag", "Descanso"), c.restBg, c.restText)
+            pauseReason != null && status == CalendarDayStatus.REST -> Triple(I18n.tr("Пауза", "Pause", "Przerwa", "Pause", "Pausa", "Pausa"), c.easySoft, c.easyAccent)
+            status == CalendarDayStatus.COMPLETED_ALL -> Triple(I18n.tr("Усе виконано", "All done", "Wykonano", "Erledigt", "Completado", "Concluído"), c.accentSoft, c.accent)
+            status == CalendarDayStatus.PARTIAL_OR_EASY -> Triple(I18n.tr("Частково / Легкий", "Partial / Easy", "Częściowo / Lekki", "Teilweise / Leicht", "Parcial / Suave", "Parcial / Leve"), c.easySoft, c.easyAccent)
+            status == CalendarDayStatus.MISSED -> Triple(I18n.tr("Пропущено", "Missed", "Pominięto", "Verpasst", "Omitido", "Perdido"), c.missedSoft, c.missedAccent)
+            status == CalendarDayStatus.REST -> Triple(I18n.tr("Відпочинок", "Rest", "Odpoczynek", "Ruhetag", "Descanso", "Descanso"), c.restBg, c.restText)
             else ->
                 Triple(
-                    if (selectedDate == today) I18n.tr("У процесі", "In progress", "W trakcie", "In Arbeit", "En curso")
-                    else I18n.tr("Заплановано", "Planned", "Zaplanowano", "Geplant", "Planificado"),
+                    if (selectedDate == today) I18n.tr("У процесі", "In progress", "W trakcie", "In Arbeit", "En curso", "Em andamento")
+                    else I18n.tr("Заплановано", "Planned", "Zaplanowano", "Geplant", "Planificado", "Planejado"),
                     c.surfaceSubtle,
                     c.textSecondary
                 )
@@ -198,7 +198,8 @@ class CalendarTabController(
                     "⏸ Pause: $pauseReason (no penalty, no missed day)",
                     "⏸ Przerwa: $pauseReason (bez kar i pominięcia)",
                     "⏸ Pause: $pauseReason (ohne Abzüge)",
-                    "⏸ Pausa: $pauseReason (sin penalización)"
+                    "⏸ Pausa: $pauseReason (sin penalización)",
+                    "⏸ Pausa: $pauseReason (sem penalidade)"
                 )
                 textSize = 13f
                 setTypeface(typeface, Typeface.BOLD)
@@ -215,7 +216,8 @@ class CalendarTabController(
                         "No exercises scheduled for this day (rest day).",
                         "Brak zaplanowanych ćwiczeń na ten dzień (dzień odpoczynku).",
                         "Keine Übungen für diesen Tag geplant (Ruhetag).",
-                        "No hay ejercicios programados este día (descanso)."
+                        "No hay ejercicios programados este día (descanso).",
+                        "Nenhum exercício planejado para este dia (descanso)."
                     )
                     textSize = 13f
                     setTextColor(c.textSecondary)
@@ -242,7 +244,7 @@ class CalendarTabController(
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
 
-        val optTag = I18n.tr("опц.", "opt.", "opc.", "opt.", "opc.")
+        val optTag = I18n.tr("опц.", "opt.", "opc.", "opt.", "opc.", "opc.")
         val title = if (item.isOptional) "${item.name} ($optTag)" else item.name
         left.addView(TextView(context).apply {
             text = title
@@ -251,18 +253,18 @@ class CalendarTabController(
             setTextColor(c.textPrimary)
         })
 
-        val kgUnit = I18n.tr("кг", "kg", "kg", "kg", "kg")
+        val kgUnit = I18n.tr("кг", "kg", "kg", "kg", "kg", "kg")
         val wtSuffix = item.weightKg?.takeIf { it > 0.0 }?.let {
             " · ${ua.softstep.tracker.model.Exercise.formatWeightKg(it)} $kgUnit"
         } ?: ""
         val effortSuffix = when (item.effortRating) {
-            "EASY" -> " · " + I18n.tr("Легко", "Easy", "Łatwo", "Leicht", "Fácil")
-            "COMFORTABLE" -> " · " + I18n.tr("Комфортно", "Comfortable", "Komfortowo", "Angenehm", "Cómodo")
-            "HARD" -> " · " + I18n.tr("Важко", "Hard", "Ciężko", "Schwer", "Difícil")
+            "EASY" -> " · " + I18n.tr("Легко", "Easy", "Łatwo", "Leicht", "Fácil", "Fácil")
+            "COMFORTABLE" -> " · " + I18n.tr("Комфортно", "Comfortable", "Komfortowo", "Angenehm", "Cómodo", "Confortável")
+            "HARD" -> " · " + I18n.tr("Важко", "Hard", "Ciężko", "Schwer", "Difícil", "Difícil")
             else -> ""
         }
-        val setsWord = I18n.tr("підх.", "sets", "ser.", "Sätze", "ser.")
-        val calPrefix = I18n.tr("Замір максимуму", "Max test", "Test maks.", "Max-Test", "Test máx.")
+        val setsWord = I18n.tr("підх.", "sets", "ser.", "Sätze", "ser.", "sér.")
+        val calPrefix = I18n.tr("Замір максимуму", "Max test", "Test maks.", "Max-Test", "Test máx.", "Teste máx.")
         val normSub = if (item.isCalibration) {
             "$calPrefix · ${item.targetValue} ${item.type.unitShortUa}$wtSuffix"
         } else {
@@ -287,16 +289,16 @@ class CalendarTabController(
         val isPartial = item.completedSets in 1 until item.plannedSets
 
         val (statusLabel, statusColor) = when {
-            item.isCalibration && isCompleted -> I18n.tr("Замір макс.", "Max test", "Test maks.", "Max-Test", "Test máx.") to c.accent
+            item.isCalibration && isCompleted -> I18n.tr("Замір макс.", "Max test", "Test maks.", "Max-Test", "Test máx.", "Teste máx.") to c.accent
             isCompleted && item.isDeload -> "Deload" to c.easyAccent
-            isCompleted && item.isEasyDay -> I18n.tr("Легкий день", "Easy day", "Lekki dzień", "Leichter Tag", "Día suave") to c.easyAccent
-            isCompleted -> I18n.tr("Виконано", "Done", "Wykonano", "Erledigt", "Hecho") to c.accent
-            isPartial -> I18n.tr("Частково", "Partial", "Częściowo", "Teilweise", "Parcial") to c.easyAccent
+            isCompleted && item.isEasyDay -> I18n.tr("Легкий день", "Easy day", "Lekki dzień", "Leichter Tag", "Día suave", "Dia leve") to c.easyAccent
+            isCompleted -> I18n.tr("Виконано", "Done", "Wykonano", "Erledigt", "Hecho", "Feito") to c.accent
+            isPartial -> I18n.tr("Частково", "Partial", "Częściowo", "Teilweise", "Parcial", "Parcial") to c.easyAccent
             item.isDeload -> "Deload" to c.easyAccent
-            item.isEasyDay -> I18n.tr("Легкий день", "Easy day", "Lekki dzień", "Leichter Tag", "Día suave") to c.easyAccent
-            item.isFuture -> I18n.tr("Заплановано", "Planned", "Zaplanowano", "Geplant", "Planificado") to c.textMuted
-            item.isOptional -> I18n.tr("Опціонально", "Optional", "Opcjonalnie", "Optional", "Opcional") to c.optionalText
-            else -> I18n.tr("Не виконано", "Missed", "Pominięto", "Verpasst", "Omitido") to c.missedAccent
+            item.isEasyDay -> I18n.tr("Легкий день", "Easy day", "Lekki dzień", "Leichter Tag", "Día suave", "Dia leve") to c.easyAccent
+            item.isFuture -> I18n.tr("Заплановано", "Planned", "Zaplanowano", "Geplant", "Planificado", "Planejado") to c.textMuted
+            item.isOptional -> I18n.tr("Опціонально", "Optional", "Opcjonalnie", "Optional", "Opcional", "Opcional") to c.optionalText
+            else -> I18n.tr("Не виконано", "Missed", "Pominięto", "Verpasst", "Omitido", "Perdido") to c.missedAccent
         }
 
         row.addView(TextView(context).apply {

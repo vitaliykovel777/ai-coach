@@ -63,18 +63,18 @@ class AiChatTabController(
             val prompt = AiPromptBuilder.buildPrompt()
             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             cm.setPrimaryClip(ClipData.newPlainText("AI Coach Prompt", prompt))
-            Toast.makeText(context, I18n.tr("Промпт скопійовано в буфер обміну", "Prompt copied to clipboard", "Prompt skopiowany do schowka", "Prompt in Zwischenablage kopiert", "Prompt copiado al portapapeles"), Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, I18n.tr("Промпт скопійовано в буфер обміну", "Prompt copied to clipboard", "Prompt skopiowany do schowka", "Prompt in Zwischenablage kopiert", "Prompt copiado al portapapeles", "Prompt copiado para a área de transferência"), Toast.LENGTH_SHORT).show()
         }
 
         btnOpenWebGemini.setOnClickListener {
             val prompt = AiPromptBuilder.buildPrompt()
             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             cm.setPrimaryClip(ClipData.newPlainText("AI Coach Prompt", prompt))
-            Toast.makeText(context, I18n.tr("Промпт скопійовано — просто вставте в Gemini", "Prompt copied — paste it into Gemini", "Prompt skopiowany — wklej w Gemini", "Prompt kopiert — einfach in Gemini einfügen", "Prompt copiado — pégalo en Gemini"), Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, I18n.tr("Промпт скопійовано — просто вставте в Gemini", "Prompt copied — paste it into Gemini", "Prompt skopiowany — wklej w Gemini", "Prompt kopiert — einfach in Gemini einfügen", "Prompt copiado — pégalo en Gemini", "Prompt copiado — cole no Gemini"), Toast.LENGTH_SHORT).show()
             try {
                 context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://gemini.google.com/app")))
             } catch (_: Exception) {
-                Toast.makeText(context, I18n.tr("Не вдалося відкрити браузер", "Could not open browser", "Nie udało się otworzyć przeglądarki", "Browser konnte nicht geöffnet werden", "No se pudo abrir el navegador"), Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, I18n.tr("Не вдалося відкрити браузер", "Could not open browser", "Nie udało się otworzyć przeglądarki", "Browser konnte nicht geöffnet werden", "No se pudo abrir el navegador", "Não foi possível abrir o navegador"), Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -83,7 +83,7 @@ class AiChatTabController(
             messages.clear()
             GeminiConfig.clearChatHistory(context)
             render()
-            Toast.makeText(context, I18n.tr("Історію чату очищено", "Chat history cleared", "Historia czatu wyczyszczona", "Chatverlauf geleert", "Historial del chat borrado"), Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, I18n.tr("Історію чату очищено", "Chat history cleared", "Historia czatu wyczyszczona", "Chatverlauf geleert", "Historial del chat borrado", "Histórico do chat limpo"), Toast.LENGTH_SHORT).show()
         }
 
         btnSend.setOnClickListener {
@@ -145,37 +145,41 @@ class AiChatTabController(
     private fun renderQuickPrompts(c: ThemeColors) {
         quickPromptsContainer.removeAllViews()
         val quickList = listOf(
-            I18n.tr("Скласти план", "Build plan", "Ułóż plan", "Plan erstellen", "Crear plan") to
+            I18n.tr("Скласти план", "Build plan", "Ułóż plan", "Plan erstellen", "Crear plan", "Criar plano") to
                 I18n.tr(
                     "Допоможи скласти персональний м’який план тренувань. Постав мені кілька коротких запитань про ціль, рівень, інвентар та дні тижня.",
                     "Help me create a personalized gentle workout plan. Ask me a few short questions about my goal, level, equipment, and preferred days.",
                     "Pomóż mi ułożyć spersonalizowany, łagodny plan treningowy. Zadaj mi kilka krótkich pytań o cel, poziom, sprzęt i dni tygodnia.",
                     "Hilf mir, einen persönlichen, sanften Trainingsplan zu erstellen. Stelle mir kurz ein paar Fragen zu Ziel, Level, Ausrüstung und Tagen.",
-                    "Ayúdame a crear un plan personal de entrenamiento suave. Hazme unas preguntas breves sobre objetivo, nivel, equipo y días."
+                    "Ayúdame a crear un plan personal de entrenamiento suave. Hazme unas preguntas breves sobre objetivo, nivel, equipo y días.",
+                    "Ajude-me a criar um plano pessoal de treino suave. Faça algumas perguntas breves sobre objetivo, nível, equipamento e dias."
                 ),
-            I18n.tr("Аналіз прогресу", "Analyze progress", "Analiza postępów", "Fortschritt prüfen", "Analizar progreso") to
+            I18n.tr("Аналіз прогресу", "Analyze progress", "Analiza postępów", "Fortschritt prüfen", "Analizar progreso", "Analisar progresso") to
                 I18n.tr(
                     "Проаналізуй мій поточний план і прогрес за останні 2 тижні. Що йде добре і чи варто щось м’яко скоригувати?",
                     "Analyze my current plan and progress over the last 2 weeks. What is going well and should anything be gently adjusted?",
                     "Przeanalizuj mój obecny plan i postępy z ostatnich 2 tygodni. Co idzie dobrze i czy warto coś łagodnie zmienić?",
                     "Analysiere meinen aktuellen Plan und Fortschritt der letzten 2 Wochen. Was läuft gut und was sollte ich sanft anpassen?",
-                    "Analiza mi plan actual y mi progreso de las últimas 2 semanas. ¿Qué va bien y qué conviene ajustar suavemente?"
+                    "Analiza mi plan actual y mi progreso de las últimas 2 semanas. ¿Qué va bien y qué conviene ajustar suavemente?",
+                    "Analise meu plano atual e meu progresso nas últimas 2 semanas. O que vai bem e o que vale ajustar suavemente?"
                 ),
-            I18n.tr("Спадні підходи", "Pyramid sets", "Serie piramidowe", "Pyramiden-Sätze", "Series pirámide") to
+            I18n.tr("Спадні підходи", "Pyramid sets", "Serie piramidowe", "Pyramiden-Sätze", "Series pirámide", "Séries pirâmide") to
                 I18n.tr(
                     "Подивись на мій план і підкажи, для яких вправ варто увімкнути спадні підходи (піраміду) та який час перерви краще поставити.",
                     "Look at my plan and suggest which exercises should use descending pyramid sets and what rest duration works best.",
                     "Spójrz na mój plan i podpowiedz, dla których ćwiczeń włączyć serie malejące (piramidę) i jaki czas przerwy ustawić.",
                     "Schau dir meinen Plan an und empfiehl, bei welchen Übungen absteigende Sätze (Pyramide) und welche Pausenzeit sinnvoll sind.",
-                    "Mira mi plan y dime en qué ejercicios conviene activar series descendentes (pirámide) y qué descanso usar."
+                    "Mira mi plan y dime en qué ejercicios conviene activar series descendentes (pirámide) y qué descanso usar.",
+                    "Veja meu plano e sugira em quais exercícios ativar séries decrescentes (pirâmide) e qual descanso usar."
                 ),
-            I18n.tr("Легший тиждень", "Easier week", "Lżejszy tydzień", "Leichtere Woche", "Semana suave") to
+            I18n.tr("Легший тиждень", "Easier week", "Lżejszy tydzień", "Leichtere Woche", "Semana suave", "Semana leve") to
                 I18n.tr(
                     "Зроби м’якшу версію мого плану (розвантажувальний варіант) і видай готовий JSON.",
                     "Create a gentler recovery version of my plan and output ready-to-import JSON.",
                     "Stwórz łagodniejszą wersję mojego planu (regeneracyjną) i podaj gotowy JSON.",
                     "Erstelle eine leichtere Erholungsversion meines Plans und gib fertiges JSON aus.",
-                    "Crea una versión más suave de mi plan (descarga) y dame el JSON listo."
+                    "Crea una versión más suave de mi plan (descarga) y dame el JSON listo.",
+                    "Crie uma versão mais leve do meu plano (recuperação) e gere o JSON pronto."
                 )
         )
         val gap = UiHelpers.dp(context, 8)
@@ -220,7 +224,8 @@ class AiChatTabController(
                         "Hi! I’m your personal AI Coach",
                         "Cześć! Jestem Twoim osobistym AI Trenerem",
                         "Hallo! Ich bin dein persönlicher AI Trainer",
-                        "¡Hola! Soy tu Entrenador IA personal"
+                        "¡Hola! Soy tu Entrenador IA personal",
+                        "Olá! Sou o seu AI Treinador pessoal"
                     )
                     textSize = 16f
                     setTypeface(typeface, Typeface.BOLD)
@@ -232,7 +237,8 @@ class AiChatTabController(
                         "Tap a quick prompt above or type what you need:\n• build a custom plan from scratch and apply it in 1 tap;\n• analyze your progress over recent sessions;\n• adjust load, pyramid sets, weights, or rest timer.",
                         "Kliknij jedną z szybkich podpowiedzi wyżej lub napisz, czego potrzebujesz:\n• ułóż nowy plan i zastosuj go 1 kliknięciem;\n• przeanalizuj ostatnie treningi;\n• dopasuj obciążenie, piramidę lub przerwy.",
                         "Tippe auf einen Schnell-Prompt oben oder schreibe, was du brauchst:\n• neuen Plan erstellen und mit 1 Tipp übernehmen;\n• deine letzten Trainings analysieren;\n• Belastung, Pyramide, Gewicht oder Pause anpassen.",
-                        "Toca un botón rápido arriba o escribe lo que necesitas:\n• crear un plan nuevo y aplicarlo en 1 toque;\n• analizar tu progreso reciente;\n• ajustar carga, pirámide, peso o descanso."
+                        "Toca un botón rápido arriba o escribe lo que necesitas:\n• crear un plan nuevo y aplicarlo en 1 toque;\n• analizar tu progreso reciente;\n• ajustar carga, pirámide, peso o descanso.",
+                        "Toque em um botão rápido acima ou escreva o que precisa:\n• criar um plano do zero e aplicar em 1 toque;\n• analisar seu progresso recente;\n• ajustar carga, pirâmide, peso ou descanso."
                     )
                     textSize = 13f
                     setTextColor(c.textSecondary)
@@ -299,7 +305,8 @@ class AiChatTabController(
                         "✓ Apply this plan to the app",
                         "✓ Zastosuj ten plan w aplikacji",
                         "✓ Diesen Plan in der App übernehmen",
-                        "✓ Aplicar este plan en la app"
+                        "✓ Aplicar este plan en la app",
+                        "✓ Aplicar este plano no app"
                     )
                     textSize = 13f
                     setTypeface(typeface, Typeface.BOLD)
@@ -325,7 +332,7 @@ class AiChatTabController(
 
         if (isSending) {
             messagesContainer.addView(TextView(context).apply {
-                text = I18n.tr("Gemini думає…", "Gemini is thinking…", "Gemini myśli…", "Gemini denkt nach…", "Gemini está pensando…")
+                text = I18n.tr("Gemini думає…", "Gemini is thinking…", "Gemini myśli…", "Gemini denkt nach…", "Gemini está pensando…", "Gemini está pensando…")
                 textSize = 12f
                 setTextColor(c.textMuted)
                 setPadding(UiHelpers.dp(context, 4), UiHelpers.dp(context, 4), 0, UiHelpers.dp(context, 8))
@@ -339,14 +346,15 @@ class AiChatTabController(
         val fenceRegex = Regex("```(?:json)?\\s*[\\s\\S]*?```", RegexOption.IGNORE_CASE)
         val withoutJson = fenceRegex.replace(raw, "").trim()
         return if (withoutJson.isNotEmpty()) {
-            "$withoutJson\n\n[" + I18n.tr("Готовий JSON-план сформовано — натисніть кнопку нижче", "JSON plan ready — tap the button below", "Plan JSON gotowy — kliknij przycisk poniżej", "JSON-Plan bereit — tippe auf den Button unten", "Plan JSON listo — toca el botón de abajo") + "]"
+            "$withoutJson\n\n[" + I18n.tr("Готовий JSON-план сформовано — натисніть кнопку нижче", "JSON plan ready — tap the button below", "Plan JSON gotowy — kliknij przycisk poniżej", "JSON-Plan bereit — tippe auf den Button unten", "Plan JSON listo — toca el botón de abajo", "Plano JSON pronto — toque no botão abaixo") + "]"
         } else {
             I18n.tr(
                 "Готовий JSON-план сформовано. Натисніть кнопку нижче, щоб застосувати його у додаток.",
                 "Your JSON workout plan is ready. Tap the button below to apply it.",
                 "Gotowy plan JSON został utworzony. Kliknij przycisk poniżej, aby go zastosować.",
                 "Dein JSON-Trainingsplan ist fertig. Tippe unten, um ihn zu übernehmen.",
-                "Tu plan JSON está listo. Toca el botón de abajo para aplicarlo."
+                "Tu plan JSON está listo. Toca el botón de abajo para aplicarlo.",
+                "Seu plano JSON está pronto. Toque no botão abaixo para aplicá-lo."
             )
         }
     }
@@ -358,9 +366,9 @@ class AiChatTabController(
         )
         var selected = 0
         val dialog = AlertDialog.Builder(context)
-            .setTitle(I18n.tr("Застосувати план від Gemini?", "Apply plan from Gemini?", "Zastosować plan od Gemini?", "Plan von Gemini übernehmen?", "¿Aplicar plan de Gemini?"))
+            .setTitle(I18n.tr("Застосувати план від Gemini?", "Apply plan from Gemini?", "Zastosować plan od Gemini?", "Plan von Gemini übernehmen?", "¿Aplicar plan de Gemini?", "Aplicar plano do Gemini?"))
             .setSingleChoiceItems(options, 0) { _, which -> selected = which }
-            .setPositiveButton(I18n.tr("Застосувати", "Apply", "Zastosuj", "Übernehmen", "Aplicar")) { _, _ ->
+            .setPositiveButton(I18n.tr("Застосувати", "Apply", "Zastosuj", "Übernehmen", "Aplicar", "Aplicar")) { _, _ ->
                 val mode = if (selected == 0) ImportMode.PLAN_ONLY else ImportMode.OVERWRITE_ALL
                 when (val res = repository.importJson(rawJson, mode)) {
                     is JsonImportResult.Error -> {
@@ -375,14 +383,15 @@ class AiChatTabController(
                                 "Plan applied! Exercises: ${res.exercises.size} ✓",
                                 "Plan zastosowany! Ćwiczeń: ${res.exercises.size} ✓",
                                 "Plan übernommen! Übungen: ${res.exercises.size} ✓",
-                                "¡Plan aplicado! Ejercicios: ${res.exercises.size} ✓"
+                                "¡Plan aplicado! Ejercicios: ${res.exercises.size} ✓",
+                                "Plano aplicado! Exercícios: ${res.exercises.size} ✓"
                             ),
                             Toast.LENGTH_LONG
                         ).show()
                     }
                 }
             }
-            .setNegativeButton(I18n.tr("Скасувати", "Cancel", "Anuluj", "Abbrechen", "Cancelar"), null)
+            .setNegativeButton(I18n.tr("Скасувати", "Cancel", "Anuluj", "Abbrechen", "Cancelar", "Cancelar"), null)
             .create()
         dialog.setOnShowListener { ThemeManager.styleDialog(dialog, c) }
         dialog.show()

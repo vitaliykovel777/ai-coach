@@ -30,10 +30,10 @@ enum class ThemeMode(val code: String) {
 
     val labelUa: String
         get() = when (this) {
-            DARK -> I18n.tr("Темна", "Dark", "Ciemny", "Dunkel", "Oscuro")
+            DARK -> I18n.tr("Темна", "Dark", "Ciemny", "Dunkel", "Oscuro", "Escuro")
             AMOLED -> "AMOLED"
-            LIGHT -> I18n.tr("Світла", "Light", "Jasny", "Hell", "Claro")
-            SYSTEM -> I18n.tr("Авто", "Auto", "Auto", "Auto", "Auto")
+            LIGHT -> I18n.tr("Світла", "Light", "Jasny", "Hell", "Claro", "Claro")
+            SYSTEM -> I18n.tr("Авто", "Auto", "Auto", "Auto", "Auto", "Auto")
         }
 
     companion object {
@@ -128,12 +128,12 @@ enum class AccentPalette(
     );
 
     fun localizedLabel(): String = when (this) {
-        MINT -> I18n.tr("М’ята", "Mint", "Mięta", "Minze", "Menta")
-        OCEAN -> I18n.tr("Океан", "Ocean", "Ocean", "Ozean", "Océano")
-        LAVENDER -> I18n.tr("Лаванда", "Lavender", "Lawenda", "Lavendel", "Lavanda")
-        TERRACOTTA -> I18n.tr("Теракота", "Terracotta", "Terakota", "Terrakotta", "Terracota")
-        AMBER -> I18n.tr("Бурштин", "Amber", "Bursztyn", "Bernstein", "Ámbar")
-        SAGE -> I18n.tr("Шавлія", "Sage", "Szałwia", "Salbei", "Salvia")
+        MINT -> I18n.tr("М’ята", "Mint", "Mięta", "Minze", "Menta", "Menta")
+        OCEAN -> I18n.tr("Океан", "Ocean", "Ocean", "Ozean", "Océano", "Oceano")
+        LAVENDER -> I18n.tr("Лаванда", "Lavender", "Lawenda", "Lavendel", "Lavanda", "Lavanda")
+        TERRACOTTA -> I18n.tr("Теракота", "Terracotta", "Terakota", "Terrakotta", "Terracota", "Terracota")
+        AMBER -> I18n.tr("Бурштин", "Amber", "Bursztyn", "Bernstein", "Ámbar", "Âmbar")
+        SAGE -> I18n.tr("Шавлія", "Sage", "Szałwia", "Salbei", "Salvia", "Sálvia")
     }
 
     companion object {

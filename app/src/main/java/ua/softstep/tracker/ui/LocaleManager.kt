@@ -11,7 +11,8 @@ enum class AppLanguage(val code: String, val nativeLabel: String) {
     EN("en", "English"),
     PL("pl", "Polski"),
     DE("de", "Deutsch"),
-    ES("es", "Español");
+    ES("es", "Español"),
+    PT("pt", "Português");
 
     companion object {
         fun fromCode(code: String?): AppLanguage =
@@ -54,6 +55,7 @@ object LocaleManager {
             "pl" -> "pl"
             "de" -> "de"
             "es" -> "es"
+            "pt" -> "pt"
             else -> "en"
         }
     }
@@ -80,12 +82,14 @@ object I18n {
         en: String,
         pl: String,
         de: String,
-        es: String
+        es: String,
+        pt: String
     ): String = when (LocaleManager.currentLang) {
         "uk" -> uk
         "pl" -> pl
         "de" -> de
         "es" -> es
+        "pt" -> pt
         else -> en
     }
 
@@ -94,6 +98,7 @@ object I18n {
         "pl" -> "po polsku"
         "de" -> "auf Deutsch"
         "es" -> "en español"
+        "pt" -> "em português"
         else -> "in English"
     }
 }

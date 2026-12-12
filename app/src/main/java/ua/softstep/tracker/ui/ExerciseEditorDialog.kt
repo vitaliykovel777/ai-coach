@@ -130,7 +130,8 @@ class ExerciseEditorDialog(
                 "New max test scheduled for next session",
                 "Nowy test maks. zaplanowany na kolejną sesję",
                 "Neuer Max-Test für die nächste Einheit geplant",
-                "Nuevo test máx. programado para la próxima sesión"
+                "Nuevo test máx. programado para la próxima sesión",
+                "Novo teste de máximo agendado para a próxima sessão"
             ), Toast.LENGTH_SHORT).show()
         }
         updateCalibrationButtons()
@@ -249,32 +250,34 @@ class ExerciseEditorDialog(
                 "Calculated starting target: $computed",
                 "Obliczony cel startowy: $computed",
                 "Berechnetes Startziel: $computed",
+                "Meta inicial calculada: $computed",
                 "Meta inicial calculada: $computed"
             ), Toast.LENGTH_SHORT).show()
         }
 
         val builder = AlertDialog.Builder(context)
             .setTitle(
-                if (existing == null) I18n.tr("Нова вправа", "New exercise", "Nowe ćwiczenie", "Neue Übung", "Nuevo ejercicio")
-                else I18n.tr("Редагувати вправу", "Edit exercise", "Edytuj ćwiczenie", "Übung bearbeiten", "Editar ejercicio")
+                if (existing == null) I18n.tr("Нова вправа", "New exercise", "Nowe ćwiczenie", "Neue Übung", "Nuevo ejercicio", "Novo exercício")
+                else I18n.tr("Редагувати вправу", "Edit exercise", "Edytuj ćwiczenie", "Übung bearbeiten", "Editar ejercicio", "Editar exercício")
             )
             .setView(view)
-            .setPositiveButton(I18n.tr("Зберегти", "Save", "Zapisz", "Speichern", "Guardar"), null)
-            .setNegativeButton(I18n.tr("Скасувати", "Cancel", "Anuluj", "Abbrechen", "Cancelar"), null)
+            .setPositiveButton(I18n.tr("Зберегти", "Save", "Zapisz", "Speichern", "Guardar", "Salvar"), null)
+            .setNegativeButton(I18n.tr("Скасувати", "Cancel", "Anuluj", "Abbrechen", "Cancelar", "Cancelar"), null)
 
         if (existing != null && onDelete != null) {
-            builder.setNeutralButton(I18n.tr("Видалити", "Delete", "Usuń", "Löschen", "Eliminar")) { _, _ ->
+            builder.setNeutralButton(I18n.tr("Видалити", "Delete", "Usuń", "Löschen", "Eliminar", "Excluir")) { _, _ ->
                 val confirm = AlertDialog.Builder(context)
-                    .setTitle(I18n.tr("Видалити вправу?", "Delete exercise?", "Usunąć ćwiczenie?", "Übung löschen?", "¿Eliminar ejercicio?"))
+                    .setTitle(I18n.tr("Видалити вправу?", "Delete exercise?", "Usunąć ćwiczenie?", "Übung löschen?", "¿Eliminar ejercicio?", "Excluir exercício?"))
                     .setMessage(I18n.tr(
                         "«${existing.name}» буде прибрано з плану. Історія минулих днів збережеться.",
                         "«${existing.name}» will be removed from your plan. Past history will be kept.",
                         "«${existing.name}» zostanie usunięte z planu. Historia z przeszłości pozostanie.",
                         "«${existing.name}» wird aus dem Plan entfernt. Bisherige Einträge bleiben erhalten.",
-                        "«${existing.name}» se quitará de tu plan. El historial se conservará."
+                        "«${existing.name}» se quitará de tu plan. El historial se conservará.",
+                        "«${existing.name}» será removido do plano. O histórico será mantido."
                     ))
-                    .setPositiveButton(I18n.tr("Видалити", "Delete", "Usuń", "Löschen", "Eliminar")) { _, _ -> onDelete.invoke(existing) }
-                    .setNegativeButton(I18n.tr("Скасувати", "Cancel", "Anuluj", "Abbrechen", "Cancelar"), null)
+                    .setPositiveButton(I18n.tr("Видалити", "Delete", "Usuń", "Löschen", "Eliminar", "Excluir")) { _, _ -> onDelete.invoke(existing) }
+                    .setNegativeButton(I18n.tr("Скасувати", "Cancel", "Anuluj", "Abbrechen", "Cancelar", "Cancelar"), null)
                     .create()
                 confirm.setOnShowListener { ThemeManager.styleDialog(confirm, c) }
                 confirm.show()
@@ -289,7 +292,7 @@ class ExerciseEditorDialog(
                 val name = etName.text.toString().trim()
                 if (name.isEmpty()) {
                     tvError.text = I18n.tr(
-                        "Введіть назву вправи.", "Enter an exercise name.", "Wpisz nazwę ćwiczenia.", "Gib einen Übungsnamen ein.", "Introduce el nombre del ejercicio."
+                        "Введіть назву вправи.", "Enter an exercise name.", "Wpisz nazwę ćwiczenia.", "Gib einen Übungsnamen ein.", "Introduce el nombre del ejercicio.", "Digite o nome do exercício."
                     )
                     tvError.visibility = View.VISIBLE
                     return@setOnClickListener
@@ -302,7 +305,8 @@ class ExerciseEditorDialog(
                         "Comfortable max must be between 1 and 10000.",
                         "Komfortowe maksimum musi być od 1 do 10000.",
                         "Angenehmes Maximum muss zwischen 1 und 10000 liegen.",
-                        "El máximo cómodo debe estar entre 1 y 10000."
+                        "El máximo cómodo debe estar entre 1 y 10000.",
+                        "O máximo confortável deve estar entre 1 e 10000."
                     )
                     tvError.visibility = View.VISIBLE
                     return@setOnClickListener
@@ -315,7 +319,8 @@ class ExerciseEditorDialog(
                         "Start percentage must be between 10 and 100.",
                         "Procent startowy musi wynosić od 10 do 100.",
                         "Startprozentsatz muss zwischen 10 und 100 liegen.",
-                        "El porcentaje inicial debe estar entre 10 y 100."
+                        "El porcentaje inicial debe estar entre 10 y 100.",
+                        "A porcentagem inicial deve estar entre 10 e 100."
                     )
                     tvError.visibility = View.VISIBLE
                     return@setOnClickListener
@@ -332,7 +337,8 @@ class ExerciseEditorDialog(
                             "Direct start value must be > 0 or empty.",
                             "Bezpośrednia wartość startowa musi być > 0 lub pusta.",
                             "Direkter Startwert muss > 0 oder leer sein.",
-                            "El valor inicial directo debe ser > 0 o vacío."
+                            "El valor inicial directo debe ser > 0 o vacío.",
+                            "O valor inicial direto deve ser > 0 ou vazio."
                         )
                         tvError.visibility = View.VISIBLE
                         return@setOnClickListener
@@ -347,7 +353,8 @@ class ExerciseEditorDialog(
                         "Number of sets must be between 1 and 20.",
                         "Liczba serii musi wynosić od 1 do 20.",
                         "Anzahl Sätze muss zwischen 1 und 20 liegen.",
-                        "El número de series debe estar entre 1 y 20."
+                        "El número de series debe estar entre 1 y 20.",
+                        "O número de séries deve estar entre 1 e 20."
                     )
                     tvError.visibility = View.VISIBLE
                     return@setOnClickListener
@@ -360,7 +367,8 @@ class ExerciseEditorDialog(
                         "Progression step must be between 1 and 1000.",
                         "Krok progresji musi wynosić od 1 do 1000.",
                         "Steigerungsschritt muss zwischen 1 und 1000 liegen.",
-                        "El paso de progresión debe estar entre 1 y 1000."
+                        "El paso de progresión debe estar entre 1 y 1000.",
+                        "O passo de progressão deve estar entre 1 e 1000."
                     )
                     tvError.visibility = View.VISIBLE
                     return@setOnClickListener
@@ -373,7 +381,8 @@ class ExerciseEditorDialog(
                         "Streak to progress must be between 1 and 30.",
                         "Seria do progresji musi wynosić od 1 do 30.",
                         "Serie für Steigerung muss zwischen 1 und 30 liegen.",
-                        "La racha para subir debe estar entre 1 y 30."
+                        "La racha para subir debe estar entre 1 y 30.",
+                        "A sequência para subir deve estar entre 1 e 30."
                     )
                     tvError.visibility = View.VISIBLE
                     return@setOnClickListener
@@ -386,7 +395,8 @@ class ExerciseEditorDialog(
                         "Easy day reduction must be between 5% and 70%.",
                         "Redukcja w lekki dzień musi wynosić od 5% do 70%.",
                         "Reduzierung am leichten Tag muss zwischen 5% und 70% liegen.",
-                        "La reducción en día suave debe estar entre 5% y 70%."
+                        "La reducción en día suave debe estar entre 5% y 70%.",
+                        "A redução no dia leve deve estar entre 5% e 70%."
                     )
                     tvError.visibility = View.VISIBLE
                     return@setOnClickListener
@@ -399,7 +409,8 @@ class ExerciseEditorDialog(
                         "Pyramid drop must be between 5% and 40%.",
                         "Spadek piramidy musi wynosić od 5% do 40%.",
                         "Pyramidenabfall muss zwischen 5% und 40% liegen.",
-                        "La caída de pirámide debe estar entre 5% y 40%."
+                        "La caída de pirámide debe estar entre 5% y 40%.",
+                        "A queda da pirâmide deve estar entre 5% e 40%."
                     )
                     tvError.visibility = View.VISIBLE
                     return@setOnClickListener
@@ -412,7 +423,8 @@ class ExerciseEditorDialog(
                         "Rest between sets must be between 0 and 600 sec.",
                         "Przerwa między seriami musi wynosić od 0 do 600 s.",
                         "Pause zwischen Sätzen muss zwischen 0 und 600 Sek. liegen.",
-                        "El descanso entre series debe estar entre 0 y 600 seg."
+                        "El descanso entre series debe estar entre 0 y 600 seg.",
+                        "O descanso entre séries deve estar entre 0 e 600 seg."
                     )
                     tvError.visibility = View.VISIBLE
                     return@setOnClickListener
@@ -429,7 +441,8 @@ class ExerciseEditorDialog(
                             "Added weight must be between 0 and 500 kg (or empty).",
                             "Dodatkowy ciężar musi być od 0 do 500 kg (lub pusty).",
                             "Zusatzgewicht muss zwischen 0 und 500 kg liegen (oder leer).",
-                            "El peso adicional debe estar entre 0 y 500 kg (o vacío)."
+                            "El peso adicional debe estar entre 0 y 500 kg (o vacío).",
+                            "A carga adicional deve estar entre 0 e 500 kg (ou vazia)."
                         )
                         tvError.visibility = View.VISIBLE
                         return@setOnClickListener

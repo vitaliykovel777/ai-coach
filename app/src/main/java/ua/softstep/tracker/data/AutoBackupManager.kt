@@ -118,7 +118,8 @@ object AutoBackupManager {
                         "Choose a backup folder first",
                         "Najpierw wybierz folder kopii",
                         "Bitte zuerst einen Backup-Ordner wählen",
-                        "Elige primero una carpeta de respaldo"
+                        "Elige primero una carpeta de respaldo",
+                        "Escolha primeiro uma pasta de backup"
                     )
                 )
             }
@@ -136,7 +137,8 @@ object AutoBackupManager {
                             "Backup saved to “$folder/$BACKUP_FILENAME” ✓",
                             "Kopia zapisana w „$folder/$BACKUP_FILENAME” ✓",
                             "Backup gespeichert in „$folder/$BACKUP_FILENAME“ ✓",
-                            "Copia guardada en «$folder/$BACKUP_FILENAME» ✓"
+                            "Copia guardada en «$folder/$BACKUP_FILENAME» ✓",
+                            "Backup salvo em «$folder/$BACKUP_FILENAME» ✓"
                         )
                     )
                 } else {
