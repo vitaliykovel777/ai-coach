@@ -32,9 +32,9 @@ enum class ExerciseType(
         fun fromCode(raw: String?): ExerciseType? {
             if (raw == null) return null
             return when (raw.trim().uppercase()) {
-                "REPS", "REP", "ПОВТОРЕННЯ" -> REPS
-                "SECONDS", "SEC", "TIME", "СЕКУНДИ" -> SECONDS
-                "CYCLES", "CYCLE", "ЦИКЛИ" -> CYCLES
+                "REPS", "REP", "REPETITIONS", "COUNT", "ПОВТОРЕННЯ", "ПОВТ", "POWT", "WDH", "REPETICIONES", "REPETIÇÕES" -> REPS
+                "SECONDS", "SECOND", "SEC", "SECS", "TIME", "TIMED", "DURATION", "HOLD", "СЕКУНДИ", "СЕК", "SEK", "SEG", "SEGUNDOS" -> SECONDS
+                "CYCLES", "CYCLE", "ЦИКЛИ", "CYKLE", "ZYKLEN", "CICLOS" -> CYCLES
                 else -> null
             }
         }

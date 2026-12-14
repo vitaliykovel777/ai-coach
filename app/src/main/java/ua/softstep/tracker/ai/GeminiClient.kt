@@ -76,7 +76,7 @@ object GeminiClient {
                 systemInstruction = systemPrompt,
                 messages = history.takeLast(10),
                 forceRefreshModels = false,
-                maxOutputTokens = 2400
+                maxOutputTokens = 4096
             )
             mainHandler.post { callback(result) }
         }
@@ -247,9 +247,20 @@ Keep it brief and practical. Respond $langReq.
      * Checks if a Gemini response contains a valid SoftStep JSON plan that can be imported in 1 tap.
      */
     fun extractValidPlanJson(replyText: String): String? {
-        if (!replyText.contains("\"exercises\"")) return null
-        val parsed = JsonCodec.parseImportJson(replyText, allowEmptyExercises = false)
-        return if (parsed is JsonImportResult.Success) replyText else null
+        if (!replyText.contains("\"exercises\"") && !replyText.contains("\"name\"")) return null
+        val extracted = JsonCodec.extractJsonPayload(replyText)
+        if (extracted.isBlank()) return null
+        val parsed = JsonCodec.parseImportJson(extracted, allowEmptyExercises = false)
+        return if (parsed is JsonImportResult.Success) extracted else null
+    }
+
+    /**
+     * Extracts any JSON-looking block from an AI reply (even if incomplete) so the user can still copy or inspect it.
+     */
+    fun extractRawJsonCandidate(replyText: String): String? {
+        if (!replyText.contains("{") || (!replyText.contains("\"exercises\"") && !replyText.contains("```"))) return null
+        val extracted = JsonCodec.extractJsonPayload(replyText)
+        return if (extracted.startsWith("{") || extracted.startsWith("[")) extracted else null
     }
 
     /**

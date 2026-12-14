@@ -115,8 +115,8 @@ class TodayTabController(
 
         if (summary.globalEasyDay) {
             btnGlobalEasy.text = I18n.tr("Легкий ✓", "Easy ✓", "Lekki ✓", "Leicht ✓", "Suave ✓", "Leve ✓")
-            btnGlobalEasy.background = ThemeManager.pillEasyBg(context, c)
-            btnGlobalEasy.setTextColor(c.easyAccent)
+            btnGlobalEasy.background = ThemeManager.pillDoneBg(context, c)
+            btnGlobalEasy.setTextColor(c.accent)
         } else {
             btnGlobalEasy.text = I18n.tr("Легкий день", "Easy day", "Lekki dzień", "Leichter Tag", "Día suave", "Dia leve")
             btnGlobalEasy.background = ThemeManager.pillOutlineBg(context, c)
@@ -125,8 +125,8 @@ class TodayTabController(
 
         if (summary.isSkippedToday) {
             btnSkipToday.text = I18n.tr("Пропущено ✓", "Skipped ✓", "Pominięto ✓", "Überspr. ✓", "Omitido ✓", "Pulado ✓")
-            btnSkipToday.background = ThemeManager.pillEasyBg(context, c)
-            btnSkipToday.setTextColor(c.easyAccent)
+            btnSkipToday.background = ThemeManager.pillDoneBg(context, c)
+            btnSkipToday.setTextColor(c.accent)
         } else {
             btnSkipToday.text = I18n.tr("Пропустити", "Skip day", "Pomiń dzień", "Überspringen", "Omitir", "Pular")
             btnSkipToday.background = ThemeManager.pillOutlineBg(context, c)
@@ -135,8 +135,8 @@ class TodayTabController(
 
         if (summary.isPausedToday) {
             btnTakePause.text = I18n.tr("Пауза ✓", "Paused ✓", "Pauza ✓", "Pause ✓", "Pausa ✓", "Pausa ✓")
-            btnTakePause.background = ThemeManager.pillEasyBg(context, c)
-            btnTakePause.setTextColor(c.easyAccent)
+            btnTakePause.background = ThemeManager.pillDoneBg(context, c)
+            btnTakePause.setTextColor(c.accent)
         } else {
             btnTakePause.text = I18n.tr("Взяти паузу", "Take pause", "Zrób pauzę", "Pause", "Pausa", "Pausa")
             btnTakePause.background = ThemeManager.pillOutlineBg(context, c)

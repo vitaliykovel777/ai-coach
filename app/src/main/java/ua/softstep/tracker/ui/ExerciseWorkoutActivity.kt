@@ -328,8 +328,7 @@ class ExerciseWorkoutActivity : Activity() {
 
         // Header card
         headerCard.background = when {
-            isEasy || isDeload -> ThemeManager.cardEasyBg(this, c)
-            isDone -> ThemeManager.cardDoneBg(this, c)
+            isEasy || isDeload || isDone -> ThemeManager.cardDoneBg(this, c)
             else -> ThemeManager.cardBg(this, c)
         }
         tvBadge.text = when {
@@ -361,7 +360,7 @@ class ExerciseWorkoutActivity : Activity() {
                 "ВИКОНАННЯ ВПРАВИ", "WORKOUT SESSION", "SESJA ĆWICZENIA", "ÜBUNGSAUSFÜHRUNG", "SESIÓN DE EJERCICIO", "SESSÃO DE TREINO"
             )
         }
-        tvBadge.setTextColor(if (isEasy || isDeload) c.easyAccent else c.accent)
+        tvBadge.setTextColor(c.accent)
 
         tvTitle.text = ex.name
         tvTitle.setTextColor(c.textPrimary)
@@ -444,7 +443,7 @@ class ExerciseWorkoutActivity : Activity() {
         } else {
             normFormatted
         }
-        tvNorm.setTextColor(if (isEasy || isDeload) c.easyAccent else c.accent)
+        tvNorm.setTextColor(c.accent)
 
         tvSetsCounter.text = "${entry.completedSets} / ${entry.plannedSets}"
         tvSetsCounter.setTextColor(if (isDone) c.accent else c.textSecondary)
@@ -608,7 +607,7 @@ class ExerciseWorkoutActivity : Activity() {
         val dp8 = UiHelpers.dp(this, 8)
         val dp46 = UiHelpers.dp(this, 46)
         val radius = UiHelpers.dp(this, 12).toFloat()
-        val doneFill = if (isEasy) c.easyAccent else c.accent
+        val doneFill = c.accent
 
         for (setIdx in 1..entry.plannedSets) {
             val completed = setIdx <= entry.completedSets
@@ -658,7 +657,7 @@ class ExerciseWorkoutActivity : Activity() {
             tvEffortTitle.setTextColor(c.textPrimary)
             styleEffortChip(btnEffortEasy, entry.effortRating == "EASY", c.accent, c)
             styleEffortChip(btnEffortOk, entry.effortRating == "COMFORTABLE", c.accent, c)
-            styleEffortChip(btnEffortHard, entry.effortRating == "HARD", c.easyAccent, c)
+            styleEffortChip(btnEffortHard, entry.effortRating == "HARD", c.accent, c)
 
             btnEffortEasy.setOnClickListener {
                 val fb = repository.setEffortRating(ex.id, "EASY", today)
@@ -735,8 +734,8 @@ class ExerciseWorkoutActivity : Activity() {
                 "Difícil / Reduzir (suavizar meta −${ex.easyDayReductionPercent}%)"
             )
         }
-        btnHardRollback.background = if (isEasy) ThemeManager.pillEasyBg(this, c) else ThemeManager.pillOutlineBg(this, c)
-        btnHardRollback.setTextColor(c.easyAccent)
+        btnHardRollback.background = if (isEasy) ThemeManager.pillDoneBg(this, c) else ThemeManager.pillOutlineBg(this, c)
+        btnHardRollback.setTextColor(if (isEasy) c.accent else c.textPrimary)
         btnHardRollback.setOnClickListener {
             stopExTimer()
             stopRestTimer()
@@ -863,7 +862,7 @@ class ExerciseWorkoutActivity : Activity() {
             return
         }
         aiCard.visibility = View.VISIBLE
-        aiCard.background = if (highlightHard) ThemeManager.cardEasyBg(this, c) else ThemeManager.cardBg(this, c)
+        aiCard.background = if (highlightHard) ThemeManager.cardDoneBg(this, c) else ThemeManager.cardBg(this, c)
         tvWorkoutAiTitle.text = if (highlightHard) {
             I18n.tr(
                 "✨ Було важко? Порада ШІ по вправі",
@@ -883,7 +882,7 @@ class ExerciseWorkoutActivity : Activity() {
                 "✨ Dica de IA para este exercício"
             )
         }
-        tvWorkoutAiTitle.setTextColor(if (highlightHard) c.easyAccent else c.accent)
+        tvWorkoutAiTitle.setTextColor(c.accent)
 
         val cached = GeminiConfig.getExerciseAdviceCache(this, today.toString(), exId)
         btnWorkoutAiAsk.isEnabled = !loadingAiAdvice
@@ -892,12 +891,8 @@ class ExerciseWorkoutActivity : Activity() {
             cached != null -> I18n.tr("↻ Оновити", "↻ Refresh", "↻ Odśwież", "↻ Aktualisieren", "↻ Actualizar", "↻ Atualizar")
             else -> I18n.tr("Порада ШІ", "AI advice", "Porada AI", "KI-Tipp", "Consejo IA", "Dica IA")
         }
-        btnWorkoutAiAsk.background = if (highlightHard && cached == null) {
-            ThemeManager.pillEasyBg(this, c)
-        } else {
-            ThemeManager.pillDoneBg(this, c)
-        }
-        btnWorkoutAiAsk.setTextColor(if (highlightHard && cached == null) c.easyAccent else c.accent)
+        btnWorkoutAiAsk.background = ThemeManager.pillDoneBg(this, c)
+        btnWorkoutAiAsk.setTextColor(c.accent)
 
         if (!cached.isNullOrBlank()) {
             tvWorkoutAiBody.visibility = View.VISIBLE

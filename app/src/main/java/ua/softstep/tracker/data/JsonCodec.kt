@@ -88,12 +88,15 @@ object JsonCodec {
         }
 
         val root = try {
-            JSONObject(cleaned)
+            parseRootObjectLenient(cleaned)
         } catch (e: JSONException) {
             return JsonImportResult.Error("Помилка синтаксису JSON: ${e.message}")
         }
 
         val exArray = root.optJSONArray("exercises")
+            ?: root.optJSONObject("plan")?.optJSONArray("exercises")
+            ?: root.optJSONObject("workoutPlan")?.optJSONArray("exercises")
+            ?: root.optJSONObject("data")?.optJSONArray("exercises")
             ?: return JsonImportResult.Error("Відсутній обов’язковий масив \"exercises\".")
 
         if (exArray.length() == 0 && !allowEmptyExercises) {
@@ -114,7 +117,8 @@ object JsonCodec {
 
             val rawType = item.optString("type", "REPS")
             val type = ExerciseType.fromCode(rawType)
-                ?: return JsonImportResult.Error(
+                ?: if (rawType.isBlank()) ExerciseType.REPS
+                else return JsonImportResult.Error(
                     "Вправа #${i + 1} («$name»): невідомий тип \"$rawType\". Доступні: REPS, SECONDS, CYCLES."
                 )
 
@@ -128,11 +132,11 @@ object JsonCodec {
             val note = item.optString("note", "").trim()
             val enabled = item.optBoolean("enabled", true)
 
-            val daysResult = parseDaySet(item.optJSONArray("days"), allowEmpty = true)
+            val daysResult = parseDayValue(item.opt("days"), allowEmpty = true)
             if (daysResult.second != null) {
                 return JsonImportResult.Error("Вправа #${i + 1} («$name»): ${daysResult.second}")
             }
-            val optDaysResult = parseDaySet(item.optJSONArray("optionalDays"), allowEmpty = true)
+            val optDaysResult = parseDayValue(item.opt("optionalDays"), allowEmpty = true)
             if (optDaysResult.second != null) {
                 return JsonImportResult.Error("Вправа #${i + 1} («$name»): optionalDays — ${optDaysResult.second}")
             }
@@ -140,83 +144,46 @@ object JsonCodec {
             val days = daysResult.first
             val optionalDays = optDaysResult.first - days
 
-            val reminderTime = item.optString("reminderTime", "18:00").trim()
-            if (!TIME_REGEX.matches(reminderTime)) {
-                return JsonImportResult.Error(
-                    "Вправа #${i + 1} («$name»): некоректний формат часу \"$reminderTime\" (очікується HH:mm)."
-                )
-            }
+            val reminderTime = normalizeTimeOrDefault(item.optString("reminderTime", "18:00"))
             val reminderEnabled = item.optBoolean("reminderEnabled", true)
 
-            val comfortableMax = item.optInt("comfortableMax", 10)
-            if (comfortableMax !in 1..10000) {
-                return JsonImportResult.Error(
-                    "Вправа #${i + 1} («$name»): comfortableMax має бути від 1 до 10000."
-                )
-            }
+            val needsCalibration = item.optBoolean("needsCalibration", false)
+            val fallbackMax = if (type == ExerciseType.SECONDS) 30 else 10
+            val rawMax = item.optInt("comfortableMax", fallbackMax)
+            val comfortableMax = if (rawMax <= 0) fallbackMax else rawMax.coerceIn(1, 10000)
 
-            val startPercent = item.optInt("startPercent", 65)
-            if (startPercent !in 10..100) {
-                return JsonImportResult.Error(
-                    "Вправа #${i + 1} («$name»): startPercent має бути від 10 до 100."
-                )
-            }
+            val rawStartPct = item.optInt("startPercent", 65)
+            val startPercent = if (rawStartPct <= 0) 65 else rawStartPct.coerceIn(10, 100)
 
             val directStartValue = if (item.has("directStartValue") && !item.isNull("directStartValue")) {
                 val v = item.optInt("directStartValue", -1)
-                if (v <= 0) {
-                    return JsonImportResult.Error(
-                        "Вправа #${i + 1} («$name»): directStartValue має бути більше 0 або null."
-                    )
-                }
-                v
+                if (v > 0) v.coerceAtMost(10000) else null
             } else {
                 null
             }
 
-            val sets = item.optInt("sets", 2)
-            if (sets !in 1..20) {
-                return JsonImportResult.Error(
-                    "Вправа #${i + 1} («$name»): кількість підходів (sets) має бути від 1 до 20."
-                )
-            }
+            val rawSets = item.optInt("sets", 2)
+            val sets = if (rawSets <= 0) 2 else rawSets.coerceIn(1, 20)
 
-            val progressionStep = item.optInt("progressionStep", if (type == ExerciseType.SECONDS) 5 else 1)
-            if (progressionStep !in 1..1000) {
-                return JsonImportResult.Error(
-                    "Вправа #${i + 1} («$name»): progressionStep має бути від 1 до 1000."
-                )
-            }
+            val defaultStep = if (type == ExerciseType.SECONDS) 5 else 1
+            val rawStep = item.optInt("progressionStep", defaultStep)
+            val progressionStep = if (rawStep <= 0) defaultStep else rawStep.coerceIn(1, 1000)
 
-            val streakRequired = item.optInt("successStreakToProgress", 2)
-            if (streakRequired !in 1..30) {
-                return JsonImportResult.Error(
-                    "Вправа #${i + 1} («$name»): successStreakToProgress має бути від 1 до 30."
-                )
-            }
+            val rawStreak = item.optInt("successStreakToProgress", 2)
+            val streakRequired = if (rawStreak <= 0) 2 else rawStreak.coerceIn(1, 30)
 
-            val easyReduction = item.optInt("easyDayReductionPercent", 25)
-            if (easyReduction !in 5..70) {
-                return JsonImportResult.Error(
-                    "Вправа #${i + 1} («$name»): easyDayReductionPercent має бути від 5 до 70."
-                )
-            }
+            val rawEasyRed = item.optInt("easyDayReductionPercent", 25)
+            val easyReduction = if (rawEasyRed <= 0) 25 else rawEasyRed.coerceIn(5, 70)
 
             val defaultTarget = Exercise.calculateStartTarget(comfortableMax, startPercent, directStartValue)
             val currentTarget = if (item.has("currentTarget") && !item.isNull("currentTarget")) {
                 val ct = item.optInt("currentTarget", defaultTarget)
-                if (ct < 1) {
-                    return JsonImportResult.Error(
-                        "Вправа #${i + 1} («$name»): currentTarget має бути ≥ 1."
-                    )
-                }
-                ct
+                if (ct >= 1) ct.coerceAtMost(10000) else defaultTarget
             } else {
                 defaultTarget
             }
 
             val consecutiveSuccesses = item.optInt("consecutiveSuccesses", 0).coerceAtLeast(0)
-            val needsCalibration = item.optBoolean("needsCalibration", false)
             val pyramidEnabled = item.optBoolean("pyramidEnabled", false)
             val pyramidDropPercent = item.optInt("pyramidDropPercent", 15).coerceIn(5, 40)
             val restSeconds = item.optInt("restSeconds", 90).coerceIn(0, 600)
@@ -446,6 +413,38 @@ object JsonCodec {
         return set
     }
 
+    private fun normalizeTimeOrDefault(raw: String?): String {
+        val s = raw?.trim().orEmpty()
+        if (TIME_REGEX.matches(s)) return s
+        val loose = Regex("^(\\d{1,2}):(\\d{1,2})(?::\\d{1,2})?$").matchEntire(s)
+        if (loose != null) {
+            val h = loose.groupValues[1].toIntOrNull()
+            val m = loose.groupValues[2].toIntOrNull()
+            if (h != null && m != null && h in 0..23 && m in 0..59) {
+                return String.format(java.util.Locale.US, "%02d:%02d", h, m)
+            }
+        }
+        return "18:00"
+    }
+
+    private fun parseDayValue(raw: Any?, allowEmpty: Boolean): Pair<Set<Int>, String?> {
+        if (raw == null || raw === JSONObject.NULL) {
+            return if (allowEmpty) emptySet<Int>() to null
+            else emptySet<Int>() to "відсутній список днів тижня."
+        }
+        if (raw is JSONArray) return parseDaySet(raw, allowEmpty)
+        if (raw is String) {
+            val tokens = raw.split(',', ';', '/', ' ').map { it.trim() }.filter { it.isNotEmpty() }
+            val result = linkedSetOf<Int>()
+            for (t in tokens) {
+                val day = parseDayString(t) ?: return emptySet<Int>() to "некоректний день тижня \"$t\"."
+                result.add(day)
+            }
+            return result to null
+        }
+        return if (allowEmpty) emptySet<Int>() to null else emptySet<Int>() to "некоректний формат днів."
+    }
+
     private fun parseDaySet(arr: JSONArray?, allowEmpty: Boolean): Pair<Set<Int>, String?> {
         if (arr == null) {
             return if (allowEmpty) emptySet<Int>() to null
@@ -469,36 +468,149 @@ object JsonCodec {
     }
 
     private fun parseDayString(raw: String): Int? {
-        val s = raw.trim().lowercase()
+        val s = raw.trim().lowercase().trimEnd('.')
         s.toIntOrNull()?.let { if (it in 1..7) return it }
         return when (s) {
-            "mon", "monday", "пн", "понеділок" -> 1
-            "tue", "tuesday", "вт", "вівторок" -> 2
-            "wed", "wednesday", "ср", "середа" -> 3
-            "thu", "thursday", "чт", "четвер" -> 4
-            "fri", "friday", "пт", "п'ятниця", "п’ятниця" -> 5
-            "sat", "saturday", "сб", "субота" -> 6
-            "sun", "sunday", "нд", "неділя" -> 7
+            "mon", "monday", "пн", "понеділок", "pn", "poniedziałek", "mo", "montag", "lun", "lunes", "seg", "segunda", "segunda-feira" -> 1
+            "tue", "tuesday", "вт", "вівторок", "wt", "wtorek", "di", "dienstag", "mar", "martes", "ter", "terça", "terça-feira" -> 2
+            "wed", "wednesday", "ср", "середа", "śr", "sr", "środa", "mi", "mittwoch", "mié", "mie", "miércoles", "qua", "quarta", "quarta-feira" -> 3
+            "thu", "thursday", "чт", "четвер", "cz", "czwartek", "do", "donnerstag", "jue", "jueves", "qui", "quinta", "quinta-feira" -> 4
+            "fri", "friday", "пт", "п'ятниця", "п’ятниця", "pt", "piątek", "fr", "freitag", "vie", "viernes", "sex", "sexta", "sexta-feira" -> 5
+            "sat", "saturday", "сб", "субота", "sb", "sobota", "sa", "samstag", "sáb", "sab", "sábado", "sabado" -> 6
+            "sun", "sunday", "нд", "неділя", "nd", "niedziela", "so", "sonntag", "dom", "domingo" -> 7
             else -> null
         }
     }
 
-    private fun extractJsonPayload(raw: String): String {
+    /**
+     * Public helper: extracts the cleaned JSON payload from raw text or AI chat replies.
+     */
+    fun extractJsonPayload(raw: String): String {
         val trimmed = raw.trim()
         if (trimmed.isEmpty()) return ""
-        // Strip markdown ```json ... ``` fenced block if user copied directly from an AI chat
-        val fenceRegex = Regex("```(?:json)?\\s*([\\s\\S]*?)```", RegexOption.IGNORE_CASE)
-        val match = fenceRegex.find(trimmed)
-        if (match != null) {
-            return match.groupValues[1].trim()
+
+        // 1. Check all closed markdown fenced blocks and prefer one containing "exercises"
+        val fenceRegex = Regex("```(?:json|js|javascript)?\\s*([\\s\\S]*?)```", RegexOption.IGNORE_CASE)
+        val fencedBlocks = fenceRegex.findAll(trimmed).map { it.groupValues[1].trim() }.toList()
+        val preferredFence = fencedBlocks.firstOrNull { it.contains("\"exercises\"") }
+            ?: fencedBlocks.firstOrNull { it.startsWith("{") || it.startsWith("[") }
+        if (preferredFence != null) {
+            return sanitizeLlmJson(preferredFence)
         }
-        // Fallback: if surrounded by conversational text, extract from first '{' to last '}'
+
+        // 2. Handle an unclosed ```json fence (e.g., if model omitted closing ```)
+        val openFenceIdx = Regex("```(?:json)?\\s*", RegexOption.IGNORE_CASE).find(trimmed)
+        if (openFenceIdx != null) {
+            val afterFence = trimmed.substring(openFenceIdx.range.last + 1).trim()
+            val extracted = findBalancedJsonBlock(afterFence) ?: afterFence
+            if (extracted.startsWith("{") || extracted.startsWith("[")) {
+                return sanitizeLlmJson(extracted)
+            }
+        }
+
+        // 3. Scan for a balanced JSON object containing "exercises"
+        val balanced = findBalancedJsonBlock(trimmed)
+        if (balanced != null) {
+            return sanitizeLlmJson(balanced)
+        }
+
+        // 4. Fallback: first '{' to last '}'
         val firstBrace = trimmed.indexOf('{')
         val lastBrace = trimmed.lastIndexOf('}')
         if (firstBrace >= 0 && lastBrace > firstBrace) {
-            return trimmed.substring(firstBrace, lastBrace + 1).trim()
+            return sanitizeLlmJson(trimmed.substring(firstBrace, lastBrace + 1).trim())
         }
-        return trimmed
+        return sanitizeLlmJson(trimmed)
+    }
+
+    private fun parseRootObjectLenient(cleaned: String): JSONObject {
+        val t = cleaned.trim()
+        return if (t.startsWith("[")) {
+            JSONObject().put("schemaVersion", 2).put("exercises", JSONArray(t))
+        } else {
+            JSONObject(t)
+        }
+    }
+
+    private fun findBalancedJsonBlock(text: String): String? {
+        var bestFallback: String? = null
+        var i = 0
+        while (i < text.length) {
+            if (text[i] == '{') {
+                var depth = 0
+                var inStr = false
+                var escaped = false
+                var j = i
+                while (j < text.length) {
+                    val ch = text[j]
+                    if (inStr) {
+                        if (escaped) {
+                            escaped = false
+                        } else if (ch == '\\') {
+                            escaped = true
+                        } else if (ch == '"') {
+                            inStr = false
+                        }
+                    } else {
+                        when (ch) {
+                            '"' -> inStr = true
+                            '{' -> depth++
+                            '}' -> {
+                                depth--
+                                if (depth == 0) {
+                                    val candidate = text.substring(i, j + 1)
+                                    if (candidate.contains("\"exercises\"")) return candidate
+                                    if (bestFallback == null && candidate.length > 20) bestFallback = candidate
+                                    break
+                                }
+                            }
+                        }
+                    }
+                    j++
+                }
+            }
+            i++
+        }
+        return bestFallback
+    }
+
+    private fun sanitizeLlmJson(json: String): String {
+        // Remove single-line // comments outside string literals
+        val sb = StringBuilder(json.length)
+        var inStr = false
+        var escaped = false
+        var i = 0
+        while (i < json.length) {
+            val ch = json[i]
+            if (inStr) {
+                sb.append(ch)
+                if (escaped) {
+                    escaped = false
+                } else if (ch == '\\') {
+                    escaped = true
+                } else if (ch == '"') {
+                    inStr = false
+                }
+                i++
+            } else {
+                if (ch == '"') {
+                    inStr = true
+                    sb.append(ch)
+                    i++
+                } else if (ch == '/' && i + 1 < json.length && json[i + 1] == '/') {
+                    // Skip until newline
+                    i += 2
+                    while (i < json.length && json[i] != '\n') i++
+                } else {
+                    sb.append(ch)
+                    i++
+                }
+            }
+        }
+        // Remove trailing commas before } or ]
+        return sb.toString()
+            .replace(Regex(",\\s*([}\\]])"), "$1")
+            .trim()
     }
 
     private fun generateSlugId(name: String, index: Int): String {

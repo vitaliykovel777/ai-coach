@@ -285,8 +285,9 @@ class AiChatTabController(
 
             // Show clean readable text (shorten raw JSON block visually if valid plan detected)
             val validPlanJson = if (!isUser) GeminiClient.extractValidPlanJson(msg.text) else null
+            val rawJsonCandidate = if (!isUser && validPlanJson == null) GeminiClient.extractRawJsonCandidate(msg.text) else null
             val displayText = if (validPlanJson != null) {
-                stripJsonFenceForDisplay(msg.text)
+                stripJsonFenceForDisplay(msg.text, validPlanJson)
             } else {
                 msg.text
             }
@@ -296,34 +297,160 @@ class AiChatTabController(
                 textSize = 13.5f
                 setTextColor(if (isUser) c.onAccent else c.textPrimary)
                 setLineSpacing(UiHelpers.dp(context, 2).toFloat(), 1f)
+                setTextIsSelectable(true)
             })
 
-            if (validPlanJson != null) {
-                bubble.addView(TextView(context).apply {
-                    text = I18n.tr(
-                        "✓ Застосувати цей план у додаток",
-                        "✓ Apply this plan to the app",
-                        "✓ Zastosuj ten plan w aplikacji",
-                        "✓ Diesen Plan in der App übernehmen",
-                        "✓ Aplicar este plan en la app",
-                        "✓ Aplicar este plano no app"
-                    )
-                    textSize = 13f
-                    setTypeface(typeface, Typeface.BOLD)
-                    gravity = Gravity.CENTER
-                    background = ThemeManager.pillPrimaryBg(context, c)
-                    setTextColor(c.onAccent)
-                    setPadding(UiHelpers.dp(context, 14), UiHelpers.dp(context, 10), UiHelpers.dp(context, 14), UiHelpers.dp(context, 10))
+            if (!isUser) {
+                val jsonToCopy = validPlanJson ?: rawJsonCandidate
+                if (validPlanJson != null) {
+                    bubble.addView(TextView(context).apply {
+                        text = I18n.tr(
+                            "✓ Застосувати цей план у додаток",
+                            "✓ Apply this plan to the app",
+                            "✓ Zastosuj ten plan w aplikacji",
+                            "✓ Diesen Plan in der App übernehmen",
+                            "✓ Aplicar este plan en la app",
+                            "✓ Aplicar este plano no app"
+                        )
+                        textSize = 13f
+                        setTypeface(typeface, Typeface.BOLD)
+                        gravity = Gravity.CENTER
+                        background = ThemeManager.pillPrimaryBg(context, c)
+                        setTextColor(c.onAccent)
+                        setPadding(UiHelpers.dp(context, 14), UiHelpers.dp(context, 10), UiHelpers.dp(context, 14), UiHelpers.dp(context, 10))
+                        layoutParams = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT
+                        ).apply {
+                            topMargin = UiHelpers.dp(context, 10)
+                        }
+                        setOnClickListener {
+                            confirmAndApplyPlan(validPlanJson, c)
+                        }
+                    })
+                }
+
+                val actionsRow = LinearLayout(context).apply {
+                    orientation = LinearLayout.HORIZONTAL
                     layoutParams = LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
                         LinearLayout.LayoutParams.WRAP_CONTENT
                     ).apply {
-                        topMargin = UiHelpers.dp(context, 10)
+                        topMargin = UiHelpers.dp(context, 8)
                     }
-                    setOnClickListener {
-                        confirmAndApplyPlan(validPlanJson, c)
+                }
+
+                if (jsonToCopy != null) {
+                    actionsRow.addView(TextView(context).apply {
+                        text = I18n.tr(
+                            "📋 Копіювати JSON",
+                            "📋 Copy JSON",
+                            "📋 Kopiuj JSON",
+                            "📋 JSON kopieren",
+                            "📋 Copiar JSON",
+                            "📋 Copiar JSON"
+                        )
+                        textSize = 12f
+                        setTypeface(typeface, Typeface.BOLD)
+                        gravity = Gravity.CENTER
+                        background = ThemeManager.pillDoneBg(context, c)
+                        setTextColor(c.accent)
+                        setPadding(UiHelpers.dp(context, 10), UiHelpers.dp(context, 8), UiHelpers.dp(context, 10), UiHelpers.dp(context, 8))
+                        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                        setOnClickListener {
+                            copyToClipboard("AI Coach Plan JSON", jsonToCopy, I18n.tr(
+                                "JSON плану скопійовано ✓",
+                                "Plan JSON copied ✓",
+                                "JSON planu skopiowany ✓",
+                                "Plan-JSON kopiert ✓",
+                                "JSON del plan copiado ✓",
+                                "JSON do plano copiado ✓"
+                            ))
+                        }
+                    })
+
+                    if (validPlanJson == null) {
+                        actionsRow.addView(TextView(context).apply {
+                            text = I18n.tr(
+                                "Застосувати",
+                                "Apply",
+                                "Zastosuj",
+                                "Übernehmen",
+                                "Aplicar",
+                                "Aplicar"
+                            )
+                            textSize = 12f
+                            setTypeface(typeface, Typeface.BOLD)
+                            gravity = Gravity.CENTER
+                            background = ThemeManager.pillOutlineBg(context, c)
+                            setTextColor(c.accent)
+                            setPadding(UiHelpers.dp(context, 10), UiHelpers.dp(context, 8), UiHelpers.dp(context, 10), UiHelpers.dp(context, 8))
+                            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                                marginStart = UiHelpers.dp(context, 8)
+                            }
+                            setOnClickListener {
+                                confirmAndApplyPlan(jsonToCopy, c)
+                            }
+                        })
+                    } else {
+                        actionsRow.addView(TextView(context).apply {
+                            text = I18n.tr(
+                                "Копіювати текст",
+                                "Copy text",
+                                "Kopiuj tekst",
+                                "Text kopieren",
+                                "Copiar texto",
+                                "Copiar texto"
+                            )
+                            textSize = 12f
+                            gravity = Gravity.CENTER
+                            background = ThemeManager.pillOutlineBg(context, c)
+                            setTextColor(c.textSecondary)
+                            setPadding(UiHelpers.dp(context, 10), UiHelpers.dp(context, 8), UiHelpers.dp(context, 10), UiHelpers.dp(context, 8))
+                            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                                marginStart = UiHelpers.dp(context, 8)
+                            }
+                            setOnClickListener {
+                                copyToClipboard("AI Coach Reply", msg.text, I18n.tr(
+                                    "Відповідь скопійовано ✓",
+                                    "Reply copied ✓",
+                                    "Odpowiedź skopiowana ✓",
+                                    "Antwort kopiert ✓",
+                                    "Respuesta copiada ✓",
+                                    "Resposta copiada ✓"
+                                ))
+                            }
+                        })
                     }
-                })
+                } else {
+                    actionsRow.gravity = Gravity.END
+                    actionsRow.addView(TextView(context).apply {
+                        text = I18n.tr(
+                            "📋 Копіювати",
+                            "📋 Copy",
+                            "📋 Kopiuj",
+                            "📋 Kopieren",
+                            "📋 Copiar",
+                            "📋 Copiar"
+                        )
+                        textSize = 11.5f
+                        gravity = Gravity.CENTER
+                        background = ThemeManager.pillOutlineBg(context, c)
+                        setTextColor(c.textSecondary)
+                        setPadding(UiHelpers.dp(context, 10), UiHelpers.dp(context, 6), UiHelpers.dp(context, 10), UiHelpers.dp(context, 6))
+                        setOnClickListener {
+                            copyToClipboard("AI Coach Reply", msg.text, I18n.tr(
+                                "Відповідь скопійовано ✓",
+                                "Reply copied ✓",
+                                "Odpowiedź skopiowana ✓",
+                                "Antwort kopiert ✓",
+                                "Respuesta copiada ✓",
+                                "Resposta copiada ✓"
+                            ))
+                        }
+                    })
+                }
+                bubble.addView(actionsRow)
             }
 
             wrapper.addView(bubble)
@@ -342,9 +469,18 @@ class AiChatTabController(
         messagesScroll.post { messagesScroll.fullScroll(View.FOCUS_DOWN) }
     }
 
-    private fun stripJsonFenceForDisplay(raw: String): String {
-        val fenceRegex = Regex("```(?:json)?\\s*[\\s\\S]*?```", RegexOption.IGNORE_CASE)
-        val withoutJson = fenceRegex.replace(raw, "").trim()
+    private fun copyToClipboard(label: String, content: String, toastMessage: String) {
+        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        cm.setPrimaryClip(ClipData.newPlainText(label, content))
+        Toast.makeText(context, toastMessage, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun stripJsonFenceForDisplay(raw: String, extractedJson: String): String {
+        val fenceRegex = Regex("```(?:json|js|javascript)?\\s*[\\s\\S]*?```", RegexOption.IGNORE_CASE)
+        var withoutJson = fenceRegex.replace(raw, "").trim()
+        if (withoutJson == raw.trim() && extractedJson.isNotBlank()) {
+            withoutJson = raw.replace(extractedJson, "").replace(Regex("```(?:json)?", RegexOption.IGNORE_CASE), "").trim()
+        }
         return if (withoutJson.isNotEmpty()) {
             "$withoutJson\n\n[" + I18n.tr("Готовий JSON-план сформовано — натисніть кнопку нижче", "JSON plan ready — tap the button below", "Plan JSON gotowy — kliknij przycisk poniżej", "JSON-Plan bereit — tippe auf den Button unten", "Plan JSON listo — toca el botón de abajo", "Plano JSON pronto — toque no botão abaixo") + "]"
         } else {
