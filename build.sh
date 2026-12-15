@@ -57,8 +57,8 @@ build_variant() {
         --java "$GEN_DIR" \
         --min-sdk-version 26 \
         --target-sdk-version 35 \
-        --version-code 26 \
-        --version-name "2.0.2" \
+        --version-code 27 \
+        --version-name "2.0.3" \
         "${AAPT_EXTRA_FLAGS[@]}" \
         "$RES_ZIP"
 

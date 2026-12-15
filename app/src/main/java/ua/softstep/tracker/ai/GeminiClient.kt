@@ -18,7 +18,10 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 import java.time.LocalDate
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 
 sealed class GeminiResult {
     data class Success(val replyText: String, val usedModelId: String = "") : GeminiResult()
@@ -27,7 +30,7 @@ sealed class GeminiResult {
 
 sealed class GeminiModelsResult {
     data class Success(val models: List<GeminiModelOption>) : GeminiModelsResult()
-    data class Error(val message: String) : GeminiModelsResult()
+    data class Error(val message: String, val code: Int = -1) : GeminiModelsResult()
 }
 
 object GeminiClient {
@@ -105,16 +108,162 @@ object GeminiClient {
         }
         val testMessages = listOf(ChatMessage("user", "Reply with one word: OK"))
         executor.execute {
-            val result = executeAutoModel(
+            val result = raceConnectionTest(
                 context = appCtx,
                 apiKey = key,
-                systemInstruction = "Fitness app assistant.",
-                messages = testMessages,
-                forceRefreshModels = true,
-                maxOutputTokens = 32
+                testMessages = testMessages
             )
             mainHandler.post { callback(result) }
         }
+    }
+
+    /**
+     * Fast, timeout-resistant connection test:
+     * 1. Validates API key via GET /models (~0.4s) and caches live available models.
+     * 2. Races up to 4 diverse fast Flash / Flash-Lite models in parallel — first HTTP 200 wins
+     *    immediately and is saved as the active auto model.
+     */
+    private fun raceConnectionTest(
+        context: Context,
+        apiKey: String,
+        testMessages: List<ChatMessage>
+    ): GeminiResult {
+        val totalStart = System.currentTimeMillis()
+        GeminiConfig.appendAiLog(context, "START testConnection (parallel race)")
+
+        val live = fetchAvailableModelsSync(apiKey)
+        val liveList = when (live) {
+            is GeminiModelsResult.Success -> {
+                GeminiConfig.saveCachedModels(context, live.models)
+                GeminiConfig.appendAiLog(
+                    context,
+                    "GET /models OK (${System.currentTimeMillis() - totalStart}ms): count=${live.models.size}, top=${live.models.take(6).joinToString { it.id }}"
+                )
+                live.models.map { it.id }
+            }
+            is GeminiModelsResult.Error -> {
+                GeminiConfig.appendAiLog(context, "GET /models ERR: ${live.message}")
+                if (live.code == 400 || live.code == 401 || live.code == 403 || live.code == CODE_NO_INTERNET) {
+                    return GeminiResult.Error(live.message)
+                }
+                emptyList()
+            }
+        }
+
+        val raceCandidates = selectDiverseCandidates(
+            preferredModel = GeminiConfig.getResolvedAutoModelId(context),
+            availableModels = liveList,
+            limit = 4
+        )
+        GeminiConfig.appendAiLog(context, "Racing models: ${raceCandidates.joinToString()}")
+
+        val winner = AtomicReference<GeminiResult.Success?>(null)
+        val fatalErr = AtomicReference<String?>(null)
+        val lastErr = AtomicReference<String?>(null)
+        val doneLatch = CountDownLatch(1)
+        val remainingLatch = CountDownLatch(raceCandidates.size)
+
+        for (modelId in raceCandidates) {
+            executor.execute {
+                try {
+                    if (winner.get() != null) return@execute
+                    val res = executeGenerateContentFast(
+                        context = context,
+                        apiKey = apiKey,
+                        modelId = modelId,
+                        systemInstruction = "",
+                        messages = testMessages,
+                        maxOutputTokens = 16
+                    )
+                    if (res.replyText != null) {
+                        val win = GeminiResult.Success(res.replyText, modelId)
+                        if (winner.compareAndSet(null, win)) {
+                            GeminiConfig.setResolvedAutoModelId(context, modelId)
+                            GeminiConfig.appendAiLog(
+                                context,
+                                "RACE WINNER model=$modelId total=${System.currentTimeMillis() - totalStart}ms"
+                            )
+                            doneLatch.countDown()
+                        }
+                    } else {
+                        if (res.code == 401 || res.code == 403 || res.code == CODE_NO_INTERNET) {
+                            fatalErr.compareAndSet(null, res.errorMessage)
+                            doneLatch.countDown()
+                        } else {
+                            lastErr.compareAndSet(null, res.errorMessage)
+                        }
+                    }
+                } finally {
+                    remainingLatch.countDown()
+                    if (remainingLatch.count == 0L) {
+                        doneLatch.countDown()
+                    }
+                }
+            }
+        }
+
+        try {
+            doneLatch.await(22, TimeUnit.SECONDS)
+        } catch (_: InterruptedException) {
+            // ignore
+        }
+
+        winner.get()?.let { return it }
+        fatalErr.get()?.let { return GeminiResult.Error(it) }
+
+        val triedList = raceCandidates.joinToString(", ")
+        val baseErr = lastErr.get() ?: I18n.tr(
+            "Перевищено час очікування відповіді від Gemini. Спробуйте ще раз за хвилину.",
+            "Gemini response timed out. Please try again in a moment.",
+            "Przekroczono czas oczekiwania na Gemini. Spróbuj ponownie za chwilę.",
+            "Zeitüberschreitung bei Gemini. Bitte gleich erneut versuchen.",
+            "Tiempo de espera agotado en Gemini. Inténtalo de nuevo en un momento.",
+            "Tempo esgotado no Gemini. Tente novamente em instantes."
+        )
+        val errMsg = "$baseErr [$triedList]"
+        GeminiConfig.appendAiLog(context, "RACE FAILED total=${System.currentTimeMillis() - totalStart}ms err=$errMsg")
+        return GeminiResult.Error(errMsg)
+    }
+
+    /**
+     * Picks up to [limit] diverse LIVE models strictly from Google's /models response
+     * (never injects retired hardcoded versions when live models are available).
+     */
+    private fun selectDiverseCandidates(
+        preferredModel: String,
+        availableModels: List<String>,
+        limit: Int = 5
+    ): List<String> {
+        val pool = LinkedHashSet<String>()
+        if (availableModels.isNotEmpty()) {
+            pool.addAll(availableModels)
+        } else {
+            for (m in GeminiConfig.FALLBACK_MODELS) pool.add(m.id)
+        }
+
+        val picked = LinkedHashSet<String>()
+        if (preferredModel.isNotBlank() && pool.contains(preferredModel)) {
+            picked.add(preferredModel)
+        }
+
+        fun pickFirst(predicate: (String) -> Boolean) {
+            val found = pool.firstOrNull { !picked.contains(it) && predicate(it.lowercase()) }
+            if (found != null) picked.add(found)
+        }
+
+        // 1. Live flash-lite alias + top versioned flash-lite (fastest, highest free quota)
+        pickFirst { it == "gemini-flash-lite-latest" }
+        pickFirst { it.contains("flash-lite") && !it.endsWith("-latest") && !it.contains("-preview") }
+        pickFirst { it.contains("flash-lite") }
+        // 2. Top versioned flash models + flash-latest (diverse versions, not just one alias)
+        pickFirst { it.contains("flash") && !it.contains("flash-lite") && !it.endsWith("-latest") && !it.contains("-preview") }
+        pickFirst { it == "gemini-flash-latest" }
+        // 3. Fill remaining slots with next top live ranked models
+        for (m in pool) {
+            if (picked.size >= limit) break
+            picked.add(m)
+        }
+        return picked.take(limit)
     }
 
     fun analyzeToday(
@@ -280,14 +429,11 @@ Keep it brief and practical. Respond $langReq.
             context,
             "START req: msgs=${messages.size}, sysLen=${systemInstruction.length}, maxTok=$maxOutputTokens, forceRefresh=$forceRefreshModels"
         )
-        val candidates = LinkedHashSet<String>()
         val resolved = GeminiConfig.getResolvedAutoModelId(context)
-        if (resolved.isNotBlank() && !forceRefreshModels) {
-            candidates.add(resolved)
-        }
+        var availableIds: List<String> = emptyList()
 
         var refreshedLive = false
-        if (forceRefreshModels || candidates.isEmpty()) {
+        if (forceRefreshModels || (resolved.isBlank() && GeminiConfig.getCachedModels(context).isEmpty())) {
             val mStart = System.currentTimeMillis()
             val live = fetchAvailableModelsSync(apiKey)
             val mElapsed = System.currentTimeMillis() - mStart
@@ -295,34 +441,34 @@ Keep it brief and practical. Respond $langReq.
             when (live) {
                 is GeminiModelsResult.Success -> {
                     GeminiConfig.saveCachedModels(context, live.models)
+                    availableIds = live.models.map { it.id }
                     GeminiConfig.appendAiLog(
                         context,
                         "GET /models OK (${mElapsed}ms): count=${live.models.size}, top=${live.models.take(6).joinToString { it.id }}"
                     )
-                    for (m in live.models.take(5)) candidates.add(m.id)
                 }
                 is GeminiModelsResult.Error -> {
                     GeminiConfig.appendAiLog(context, "GET /models ERR (${mElapsed}ms): ${live.message}")
-                    if (live.message.contains("Невірний API-ключ") || live.message.contains("403") || live.message.contains("інтернету")) {
+                    if (live.code == 400 || live.code == 401 || live.code == 403 || live.code == CODE_NO_INTERNET) {
                         return GeminiResult.Error(live.message)
                     }
-                    for (m in GeminiConfig.FALLBACK_MODELS) candidates.add(m.id)
                 }
             }
         } else {
-            for (m in GeminiConfig.getCachedModels(context).take(4)) {
-                candidates.add(m.id)
-            }
-            for (m in GeminiConfig.FALLBACK_MODELS) {
-                candidates.add(m.id)
-            }
-            GeminiConfig.appendAiLog(context, "Using cached candidates: ${candidates.take(4).joinToString()}")
+            availableIds = GeminiConfig.getCachedModels(context).map { it.id }
         }
+
+        val candidates = selectDiverseCandidates(
+            preferredModel = if (forceRefreshModels) "" else resolved,
+            availableModels = availableIds,
+            limit = 5
+        )
+        GeminiConfig.appendAiLog(context, "Candidates: ${candidates.joinToString()}")
 
         val tried = HashSet<String>()
         var lastError: String? = null
 
-        for (modelId in candidates.toList().take(4)) {
+        for (modelId in candidates) {
             if (!tried.add(modelId)) continue
             val res = executeGenerateContentFast(context, apiKey, modelId, systemInstruction, messages, maxOutputTokens)
             if (res.replyText != null) {
@@ -416,8 +562,9 @@ Keep it brief and practical. Respond $langReq.
 
     private fun shouldDisableThinking(modelId: String): Boolean {
         val lower = modelId.lowercase()
-        // Only send thinkingBudget=0 to 2.5-flash models (3.x and latest aliases may differ)
-        return lower.contains("2.5-flash")
+        // Disable hidden thinking tokens on all Flash / Flash-Lite models (2.5+, 3.x, latest aliases)
+        // for fast mobile latency. If a specific model rejects thinkingConfig (HTTP 400), we auto-retry without it.
+        return lower.contains("flash") && !lower.startsWith("gemini-1.") && !lower.startsWith("gemini-2.0")
     }
 
     private fun fetchAvailableModelsSync(apiKey: String): GeminiModelsResult {
@@ -440,7 +587,7 @@ Keep it brief and practical. Respond $langReq.
             }
 
             if (code !in 200..299) {
-                return GeminiModelsResult.Error(parseGoogleError(body, code))
+                return GeminiModelsResult.Error(parseGoogleError(body, code), code)
             }
 
             val root = JSONObject(body)
@@ -468,11 +615,17 @@ Keep it brief and practical. Respond $langReq.
                 GeminiModelsResult.Success(sorted)
             }
         } catch (_: java.net.UnknownHostException) {
-            GeminiModelsResult.Error("Немає підключення до інтернету.")
+            GeminiModelsResult.Error(
+                I18n.tr("Немає підключення до інтернету.", "No internet connection.", "Brak połączenia z internetem.", "Keine Internetverbindung.", "Sin conexión a internet.", "Sem conexão com a internet."),
+                CODE_NO_INTERNET
+            )
         } catch (_: java.net.SocketTimeoutException) {
-            GeminiModelsResult.Error("Перевищено час очікування відповіді від Google.")
+            GeminiModelsResult.Error(
+                I18n.tr("Перевищено час очікування відповіді від Google.", "Timed out waiting for Google.", "Przekroczono czas oczekiwania na Google.", "Zeitüberschreitung bei Google.", "Tiempo de espera agotado con Google.", "Tempo esgotado ao aguardar o Google."),
+                CODE_TIMEOUT
+            )
         } catch (e: Exception) {
-            GeminiModelsResult.Error("Помилка отримання моделей: ${e.message ?: "невідома помилка"}")
+            GeminiModelsResult.Error("Помилка отримання моделей: ${e.message ?: "невідома помилка"}", CODE_OTHER_ERR)
         } finally {
             conn?.disconnect()
         }
@@ -549,16 +702,22 @@ Keep it brief and practical. Respond $langReq.
             val endpoint = "https://generativelanguage.googleapis.com/v1beta/models/$encodedModel:generateContent?key=$encodedKey"
             conn = (URL(endpoint).openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
-                connectTimeout = 8_000
-                readTimeout = if (maxOutputTokens <= 100) 10_000 else 18_000
+                connectTimeout = 10_000
+                readTimeout = when {
+                    maxOutputTokens <= 100 -> 20_000
+                    maxOutputTokens <= 1000 -> 25_000
+                    else -> 35_000
+                }
                 doOutput = true
                 setRequestProperty("Content-Type", "application/json; charset=UTF-8")
             }
 
             val body = JSONObject().apply {
-                put("system_instruction", JSONObject().apply {
-                    put("parts", JSONArray().put(JSONObject().put("text", systemInstruction)))
-                })
+                if (systemInstruction.isNotBlank()) {
+                    put("system_instruction", JSONObject().apply {
+                        put("parts", JSONArray().put(JSONObject().put("text", systemInstruction)))
+                    })
+                }
                 val contents = JSONArray()
                 for (msg in messages) {
                     contents.put(JSONObject().apply {
@@ -571,7 +730,12 @@ Keep it brief and practical. Respond $langReq.
                     put("temperature", 0.5)
                     put("maxOutputTokens", maxOutputTokens)
                     if (disableThinking) {
-                        put("thinkingConfig", JSONObject().put("thinkingBudget", 0))
+                        val lowerModel = modelId.lowercase()
+                        if (lowerModel.contains("gemini-3")) {
+                            put("thinkingConfig", JSONObject().put("thinkingLevel", "MINIMAL"))
+                        } else {
+                            put("thinkingConfig", JSONObject().put("thinkingBudget", 0))
+                        }
                     }
                 })
             }
@@ -591,7 +755,11 @@ Keep it brief and practical. Respond $langReq.
             val elapsed = System.currentTimeMillis() - t0
 
             if (code !in 200..299) {
-                val thinkingErr = code == 400 && responseText.contains("thinking", ignoreCase = true)
+                val thinkingErr = code == 400 && (
+                    responseText.contains("thinking", ignoreCase = true) ||
+                        responseText.contains("budget", ignoreCase = true) ||
+                        responseText.contains("level", ignoreCase = true)
+                    )
                 val shortErr = responseText.replace("\n", " ").take(180)
                 GeminiConfig.appendAiLog(
                     context,

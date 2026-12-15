@@ -29,10 +29,8 @@ object GeminiConfig {
     private const val AI_LOG_FILE_NAME = "softstep_ai_debug.log"
 
     val FALLBACK_MODELS: List<GeminiModelOption> = listOf(
-        GeminiModelOption("gemini-2.5-flash", "Gemini 2.5 Flash"),
-        GeminiModelOption("gemini-2.5-flash-lite", "Gemini 2.5 Flash-Lite"),
-        GeminiModelOption("gemini-flash-latest", "Gemini Flash"),
-        GeminiModelOption("gemini-flash-lite-latest", "Gemini Flash-Lite")
+        GeminiModelOption("gemini-flash-lite-latest", "Gemini Flash-Lite"),
+        GeminiModelOption("gemini-flash-latest", "Gemini Flash")
     )
 
     fun getApiKey(context: Context): String =
